@@ -31,7 +31,7 @@
       --border-strong: rgba(249, 168, 212, 0.50);
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
+- { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -409,10 +409,10 @@
       display: grid;
       grid-template-columns: 1.12fr 0.88fr;
       gap: 18px;
-      align-items: stretch;
+      align-items: start;
     }
     @media (max-width: 1120px) {
-      .grid { grid-template-columns: 1fr; align-items: start; }
+      .grid { grid-template-columns: 1fr; }
     }
 
     .split-queues {
@@ -463,12 +463,6 @@
       padding: 18px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 28px rgba(244, 114, 182, 0.10);
       min-width: 0;
-    }
-
-    .songbook-card {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
     }
 
     .card-header {
@@ -659,20 +653,6 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-    }
-
-    .songbook-card #song-list {
-      flex: 1 1 auto;
-      min-height: 240px;
-      max-height: none;
-    }
-    @media (max-width: 1120px) {
-      .songbook-card { height: auto; }
-      .songbook-card #song-list {
-        flex: none;
-        min-height: 0;
-        max-height: 440px;
-      }
     }
 
     li {
@@ -1212,7 +1192,7 @@
         </div>
       </div>
 
-      <div class="card songbook-card">
+      <div class="card">
         <div class="card-header">
           <div class="card-title">
             <span>스트리머 노래 리스트</span>
