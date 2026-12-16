@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>스트리머 노래책 & 신청곡 플레이어 v2.3</title>
+  <title>스트리머 노래책 & 신청곡 플레이어 v2.4</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <style>
@@ -2514,7 +2514,6 @@
         const reqBy = req.requester ? `${escapeHtml(req.requester)} · ` : "";
         const statusText = isDone ? "완료" : (isLive ? "라이브 대기" : "유튜브 대기");
         const rawSafeMemo = memo.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-        const safeRequester = (req.requester || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         const displaySafeMemo = `[유튜브] ${memo}`.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
         const li = document.createElement("li");
@@ -2529,10 +2528,6 @@
             }
             <button class="ghost mini" onclick="openCandidatePicker({ title: '${rawSafeMemo}', queueType: 'youtube', reqId: '${req.id}', autoPlay: true })">후보/링크</button>
           `
-          : "";
-
-        const liveToYtHtml = isLive && allowed
-          ? `<button class="yt mini" onclick="promoteLiveToYoutube('${rawSafeMemo}', '${safeRequester}')">유튜브로</button>`
           : "";
 
         li.innerHTML = `
@@ -2550,7 +2545,6 @@
             ${allowed ? `<button class="ghost mini" title="위로" ${req.originalIdx === 0 ? "disabled" : ""} onclick="moveQueueItem('${type}', ${req.originalIdx}, -1)">▲</button>` : ""}
             ${allowed ? `<button class="ghost mini" title="아래로" ${req.originalIdx === sourceList.length - 1 ? "disabled" : ""} onclick="moveQueueItem('${type}', ${req.originalIdx}, 1)">▼</button>` : ""}
             ${ytActionsHtml}
-            ${liveToYtHtml}
             <button class="${isDone ? "ghost" : "ok"} mini" ${allowed ? "" : "disabled"} onclick="toggleCompleteQueueItem('${type}', '${req.id}', ${!isDone})">${isDone ? "해제" : "완료"}</button>
             <button class="danger mini" ${allowed ? "" : "disabled"} onclick="deleteQueueItem('${type}', '${req.id}')">삭제</button>
           </div>
