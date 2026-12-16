@@ -552,7 +552,7 @@
             <span class="pill" id="song-count">0곡</span>
           </div>
           <div class="header-tools">
-            <button class="purple mini" onclick="pickRandomSong()">🎲 랜덤 선곡</button>
+            <button class="purple mini" id="btn-random-song" onclick="pickRandomSong()">🎲 랜덤 선곡</button>
           </div>
         </div>
 
@@ -577,7 +577,7 @@
           <input type="text" id="new-song-url" placeholder="유튜브 링크 (비워두면 자동검색)" onkeydown="if(event.key==='Enter') addSong()" />
           <button id="btn-add-song" onclick="addSong()">+ 추가</button>
         </div>
-        <div class="hint" id="manage-hint">링크를 비워두면 입력한 가수 - 제목으로 유튜브 영상을 자동 검색해 연결합니다.</div>
+        <div class="hint" id="manage-hint">로그인 후 노래 리스트가 표시됩니다.</div>
 
         <ul id="song-list"></ul>
 
@@ -666,6 +666,7 @@
     let songsRef = null;
     let requestsRef = null;
     let settingsRef = null;
+    let subscribedSongsBjId = null;
     let allSongs = [];
     let requestQueue = [];
     let isRequestsOpen = true;
@@ -683,6 +684,38 @@
       return isAuthorizedAdmin(currentGoogleUser);
     }
 
+    function detachSongsSubscription() {
+      if (songsRef) {
+        off(songsRef);
+        songsRef = null;
+      }
+      subscribedSongsBjId = null;
+      allSongs = [];
+    }
+
+    function syncSongsSubscription() {
+      const allowed = canManageChannel();
+      if (!allowed) {
+        detachSongsSubscription();
+        return;
+      }
+
+      if (subscribedSongsBjId === activeBjId && songsRef) {
+        return;
+      }
+
+      detachSongsSubscription();
+      subscribedSongsBjId = activeBjId;
+      songsRef = ref(db, `streamers/${activeBjId}/songs`);
+
+      onValue(songsRef, (snap) => {
+        if (!canManageChannel() || subscribedSongsBjId !== activeBjId) return;
+        const val = snap.val();
+        allSongs = val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : [];
+        refreshUi();
+      });
+    }
+
     window.setReqFilter = function (mode) {
       reqFilter = mode;
       ["all", "pending", "done"].forEach((k) => {
@@ -693,14 +726,16 @@
     };
 
     function refreshUi() {
+      const allowed = canManageChannel();
+      const visibleSongCount = allowed ? allSongs.length : 0;
       const remainingCount = requestQueue.filter((r) => !r.completed).length;
-      document.getElementById("song-count").textContent = `${allSongs.length}곡`;
+
+      document.getElementById("song-count").textContent = `${visibleSongCount}곡`;
       document.getElementById("req-count").textContent = `${remainingCount}곡 대기 / 총 ${requestQueue.length}곡`;
 
       const dot = document.getElementById("req-status-dot");
       dot.classList.toggle("closed", !isRequestsOpen);
 
-      const allowed = canManageChannel();
       let statusText = "보기·신청 모드";
       if (currentGoogleUser) {
         statusText = allowed
@@ -719,18 +754,22 @@
       const btnOpen = document.getElementById("btn-toggle-open");
       const btnClearDone = document.getElementById("btn-clear-done");
       const backupBar = document.getElementById("backup-bar");
+      const btnRandom = document.getElementById("btn-random-song");
       btnOpen.style.display = allowed ? "inline-block" : "none";
       btnClearDone.style.display = allowed ? "inline-block" : "none";
       backupBar.style.display = allowed ? "flex" : "none";
+      btnRandom.disabled = !allowed;
       btnOpen.textContent = isRequestsOpen ? "신청 마감하기" : "신청 다시 열기";
       btnOpen.className = isRequestsOpen ? "ghost mini" : "ok mini";
 
       document.getElementById("btn-add-song").disabled = !allowed;
       document.getElementById("new-song").disabled = !allowed;
       document.getElementById("new-song-url").disabled = !allowed;
+      document.getElementById("search-box").disabled = !allowed;
+      document.getElementById("song-sort").disabled = !allowed;
       document.getElementById("manage-hint").textContent = allowed
         ? "관리 모드가 활성화되었습니다. 순서 변경, 신청 마감, 백업이 가능합니다."
-        : "노래 추가/삭제 및 대기열 관리는 Google 로그인 후 가능합니다.";
+        : "로그인 전이거나 로그아웃 상태에서는 노래 리스트가 숨겨집니다. Google 로그인 후 확인하세요.";
 
       const authEl = document.getElementById("auth-controls");
       if (currentGoogleUser) {
@@ -744,28 +783,21 @@
     }
 
     function subscribeChannel(bjId) {
-      if (songsRef) off(songsRef);
       if (requestsRef) off(requestsRef);
       if (settingsRef) off(settingsRef);
+      detachSongsSubscription();
 
       activeBjId = bjId;
-      songsRef = ref(db, `streamers/${activeBjId}/songs`);
       requestsRef = ref(db, `streamers/${activeBjId}/requests`);
       settingsRef = ref(db, `streamers/${activeBjId}/settings`);
-      allSongs = [];
       requestQueue = [];
       isRequestsOpen = true;
+      syncSongsSubscription();
       refreshUi();
 
       onValue(settingsRef, (snap) => {
         const val = snap.val() || {};
         isRequestsOpen = val.requestsOpen !== false;
-        refreshUi();
-      });
-
-      onValue(songsRef, (snap) => {
-        const val = snap.val();
-        allSongs = val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : [];
         refreshUi();
       });
 
@@ -832,6 +864,9 @@
     window.logoutGoogle = async function () {
       try {
         await signOut(auth);
+        currentGoogleUser = null;
+        detachSongsSubscription();
+        refreshUi();
         showToast("로그아웃되었습니다.");
       } catch {
         showToast("로그아웃 중 오류가 발생했습니다.");
@@ -840,6 +875,7 @@
 
     onAuthStateChanged(auth, (user) => {
       currentGoogleUser = user || null;
+      syncSongsSubscription();
       refreshUi();
     });
 
@@ -862,11 +898,17 @@
     // 5. 노래 리스트 & 대기열 동작
     // ==========================================
     window.renderSongs = function () {
-      const q = (document.getElementById("search-box").value || "").trim().toLowerCase();
-      const sortMode = document.getElementById("song-sort").value;
       const ul = document.getElementById("song-list");
       const allowed = canManageChannel();
       ul.innerHTML = "";
+
+      if (!allowed) {
+        ul.innerHTML = `<li><span class="sub">Google 로그인 시 노래 리스트가 표시됩니다.</span></li>`;
+        return;
+      }
+
+      const q = (document.getElementById("search-box").value || "").trim().toLowerCase();
+      const sortMode = document.getElementById("song-sort").value;
 
       let list = allSongs.filter((s) => (s.title || "").toLowerCase().includes(q));
       if (sortMode === "alpha") {
@@ -895,9 +937,9 @@
           </div>
           <div class="actions">
             <button class="ok mini" onclick="quickRequest('${song.id}', '${safeTitle}', '${videoId}')">대기열 추가</button>
-            ${!videoId && allowed ? `<button class="yt mini" onclick="autoBindSong('${song.id}', '${safeTitle}')">자동검색</button>` : ""}
-            <button class="ghost mini" ${allowed ? "" : "disabled"} onclick="linkSongYoutube('${song.id}', '${videoId}')">${videoId ? "링크수정" : "직접링크"}</button>
-            <button class="danger mini" ${allowed ? "" : "disabled"} onclick="deleteSong('${song.id}')">삭제</button>
+            ${!videoId ? `<button class="yt mini" onclick="autoBindSong('${song.id}', '${safeTitle}')">자동검색</button>` : ""}
+            <button class="ghost mini" onclick="linkSongYoutube('${song.id}', '${videoId}')">${videoId ? "링크수정" : "직접링크"}</button>
+            <button class="danger mini" onclick="deleteSong('${song.id}')">삭제</button>
           </div>
         `;
         ul.appendChild(li);
@@ -972,6 +1014,7 @@
     };
 
     window.pickRandomSong = function () {
+      if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
       if (!allSongs.length) return showToast("노래 리스트에 등록된 곡이 없습니다.");
       const randomSong = allSongs[Math.floor(Math.random() * allSongs.length)];
       window.quickRequest(randomSong.id, randomSong.title, randomSong.videoId || "");
@@ -1186,6 +1229,7 @@
     };
 
     window.exportSongsJson = function () {
+      if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
       const data = allSongs.map(({ title, videoId }) => ({ title, videoId: videoId || "" }));
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
@@ -1196,7 +1240,7 @@
     };
 
     window.importSongsJson = function () {
-      if (!canManageChannel()) return;
+      if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
       const input = document.createElement("input");
       input.type = "file";
       input.accept = "application/json";
