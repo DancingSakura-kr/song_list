@@ -43,7 +43,6 @@
       min-height: 100vh;
     }
 
-    /* 커스텀 스크롤바 */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb {
@@ -447,7 +446,6 @@
       flex-wrap: wrap;
     }
 
-    /* 토스트 알림 */
     .toast-box {
       position: fixed;
       right: 20px;
@@ -486,9 +484,8 @@
           <span class="brand-dot" id="req-status-dot"></span>
           <span>SOOP 노래책 & 신청곡</span>
         </div>
-        <span class="pill">채널: <strong id="active-bj-label">-</strong></span>
         <span class="pill">상태: <strong id="auth-status-label">보기·신청 모드</strong></span>
-        <button class="ghost" onclick="copyShareUrl()">채널 링크 복사</button>
+        <button class="ghost" onclick="copyShareUrl()">링크 복사</button>
       </div>
       <div class="bar-group" id="auth-controls">
         <button class="ok" onclick="startSoopLogin()">SOOP 로그인</button>
@@ -682,7 +679,6 @@
 
     function refreshUi() {
       const remainingCount = requestQueue.filter((r) => !r.completed).length;
-      document.getElementById("active-bj-label").textContent = activeBjId;
       document.getElementById("song-count").textContent = `${allSongs.length}곡`;
       document.getElementById("req-count").textContent = `${remainingCount}곡 대기 / 총 ${requestQueue.length}곡`;
 
@@ -691,9 +687,8 @@
 
       const allowed = canManageChannel();
       document.getElementById("auth-status-label").textContent =
-        allowed ? `${loggedInStreamerId} (관리 가능)` : (loggedInStreamerId ? `${loggedInStreamerId} 로그인됨` : "보기·신청 모드");
+        allowed ? "스트리머 관리 모드" : (loggedInStreamerId ? "로그인됨" : "보기·신청 모드");
 
-      // 신청 마감 UI 반영 (스트리머 본인은 마감 상태에서도 직접 추가 가능)
       const canAddReq = isRequestsOpen || allowed;
       document.getElementById("closed-banner").classList.toggle("show", !isRequestsOpen);
       document.getElementById("req-nick").disabled = !canAddReq;
@@ -714,13 +709,13 @@
       document.getElementById("new-song").disabled = !allowed;
       document.getElementById("new-song-url").disabled = !allowed;
       document.getElementById("manage-hint").textContent = allowed
-        ? `'${activeBjId}' 채널 관리 모드가 활성화되었습니다. 순서 변경, 신청 마감, 백업이 가능합니다.`
-        : `노래 추가/삭제 및 대기열 관리는 '${activeBjId}' 스트리머로 로그인해야 가능합니다.`;
+        ? "관리 모드가 활성화되었습니다. 순서 변경, 신청 마감, 백업이 가능합니다."
+        : "노래 추가/삭제 및 대기열 관리는 스트리머 로그인 후 가능합니다.";
 
       const authEl = document.getElementById("auth-controls");
       if (loggedInStreamerId) {
         authEl.innerHTML = `
-          ${activeBjId !== loggedInStreamerId ? `<button class="ghost" onclick="goMyChannel()">내 채널(?bj=${loggedInStreamerId})</button>` : ""}
+          ${activeBjId !== loggedInStreamerId ? `<button class="ghost" onclick="goMyChannel()">내 노래책으로 이동</button>` : ""}
           <button class="ghost" onclick="logoutStreamer()">로그아웃</button>
         `;
       } else {
@@ -822,7 +817,7 @@
       } else {
         refreshUi();
       }
-      showToast(`${cleanId} 스트리머로 로그인되었습니다.`);
+      showToast("스트리머 로그인이 완료되었습니다.");
     };
 
     window.devLogin = function () {
@@ -848,7 +843,7 @@
       const url = new URL(window.location.href);
       url.searchParams.set("bj", activeBjId);
       navigator.clipboard.writeText(url.toString())
-        .then(() => showToast("채널 링크가 클립보드에 복사되었습니다."))
+        .then(() => showToast("링크가 클립보드에 복사되었습니다."))
         .catch(() => prompt("링크를 복사하세요:", url.toString()));
     };
 
@@ -906,7 +901,7 @@
     };
 
     window.addSong = async function () {
-      if (!canManageChannel()) return showToast("현재 채널의 스트리머 인증이 필요합니다.");
+      if (!canManageChannel()) return showToast("스트리머 인증이 필요합니다.");
       const input = document.getElementById("new-song");
       const urlInput = document.getElementById("new-song-url");
       const btn = document.getElementById("btn-add-song");
