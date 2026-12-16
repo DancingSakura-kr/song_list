@@ -76,20 +76,48 @@
       text-shadow: 0 0 14px rgba(244, 114, 182, 0.45);
     }
 
+    .roulette-reel-wrap {
+      position: relative;
+      border-radius: 13px;
+      overflow: hidden;
+      background: rgba(26, 14, 38, 0.88);
+      border: 1px solid rgba(249, 168, 212, 0.38);
+    }
+
+    .roulette-reel-wrap::before,
+    .roulette-reel-wrap::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 16px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .roulette-reel-wrap::before {
+      top: 0;
+      background: linear-gradient(to bottom, rgba(16, 9, 25, 0.78), transparent);
+    }
+
+    .roulette-reel-wrap::after {
+      bottom: 0;
+      background: linear-gradient(to top, rgba(16, 9, 25, 0.78), transparent);
+    }
+
     .roulette-reel {
+      position: relative;
+      z-index: 1;
       min-height: 76px;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 12px 16px;
-      border-radius: 13px;
-      background: rgba(26, 14, 38, 0.88);
-      border: 1px solid rgba(249, 168, 212, 0.38);
       font-size: 1.32rem;
       font-weight: 800;
       color: var(--text);
       word-break: keep-all;
-      will-change: transform, opacity;
+      will-change: transform, opacity, filter;
       transition:
         color 0.18s ease,
         box-shadow 0.28s ease,
@@ -101,20 +129,24 @@
       color: var(--sakura-bright);
     }
 
-    .roulette-stage.is-won .roulette-reel {
-      transform: scale(1.04);
-      opacity: 1;
-      color: #ffffff;
+    .roulette-stage.is-won .roulette-reel-wrap {
       border-color: var(--sakura-bright);
       background: linear-gradient(135deg, rgba(236, 72, 153, 0.42), rgba(168, 85, 247, 0.36));
       box-shadow: 0 0 30px rgba(244, 114, 182, 0.52);
+    }
+
+    .roulette-stage.is-won .roulette-reel {
+      transform: scale(1.04);
+      opacity: 1;
+      filter: blur(0px);
+      color: #ffffff;
       animation: rouletteWinPop 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes rouletteWinPop {
-      0% { transform: scale(0.93); }
-      65% { transform: scale(1.07); }
-      100% { transform: scale(1.04); }
+      0% { transform: scale(0.93); filter: blur(2px); }
+      65% { transform: scale(1.07); filter: blur(0px); }
+      100% { transform: scale(1.04); filter: blur(0px); }
     }
 
     .roulette-status {
@@ -129,7 +161,9 @@
   <div class="overlay-wrap" id="overlay-wrap">
     <div class="roulette-stage is-spinning" id="roulette-stage">
       <div class="roulette-pointer" id="roulette-pointer">▼ SPINNING ROULETTE ▼</div>
-      <div class="roulette-reel" id="roulette-reel">두근두근...</div>
+      <div class="roulette-reel-wrap">
+        <div class="roulette-reel" id="roulette-reel">두근두근...</div>
+      </div>
       <div class="roulette-status" id="roulette-status">랜덤 선곡을 추첨하는 중입니다</div>
     </div>
   </div>
@@ -196,7 +230,7 @@
         : [];
       const pool = rawCandidates.length ? rawCandidates : [winnerTitle];
 
-      const totalSteps = Math.min(28, Math.max(16, pool.length * 2));
+      const totalSteps = Math.min(30, Math.max(18, pool.length * 2));
       const spinSequence = [];
       for (let i = 0; i < totalSteps - 1; i++) {
         let pick = pool[Math.floor(Math.random() * pool.length)];
@@ -214,9 +248,10 @@
       reelEl.textContent = spinSequence[0];
       reelEl.style.transform = "";
       reelEl.style.opacity = "";
+      reelEl.style.filter = "";
       wrapEl.classList.add("is-visible");
 
-      const duration = 2600;
+      const duration = 2700;
       const startTime = performance.now();
       let lastRenderedIndex = 0;
 
@@ -231,11 +266,18 @@
           Math.floor(eased * spinSequence.length)
         );
         const stepProgress = (eased * spinSequence.length) - idx;
-        const slideOffset = (1 - stepProgress) * 14 * (1 - rawProgress * 0.65);
-        const opacityWave = 0.72 + 0.28 * Math.sin(stepProgress * Math.PI);
 
-        reelEl.style.transform = `translateY(${slideOffset.toFixed(2)}px)`;
-        reelEl.style.opacity = opacityWave.toFixed(3);
+        // 속도가 빠를수록(rawProgress가 작고 step 전환이 활발할수록) 블러와 수직 이동이 커짐
+        const speedFactor = Math.pow(1 - rawProgress, 1.45);
+        const motionPulse = Math.sin(stepProgress * Math.PI);
+        const blurPx = (0.4 + speedFactor * 4.4) * (0.45 + 0.55 * motionPulse);
+        const slideOffset = (1 - stepProgress) * (6 + speedFactor * 16);
+        const stretchY = 1 + speedFactor * 0.08 * motionPulse;
+        const opacityVal = 0.74 + 0.26 * (1 - speedFactor * 0.55) * (0.75 + 0.25 * motionPulse);
+
+        reelEl.style.transform = `translateY(${slideOffset.toFixed(2)}px) scaleY(${stretchY.toFixed(3)})`;
+        reelEl.style.opacity = opacityVal.toFixed(3);
+        reelEl.style.filter = `blur(${blurPx.toFixed(2)}px)`;
 
         if (idx !== lastRenderedIndex) {
           lastRenderedIndex = idx;
@@ -252,6 +294,7 @@
         reelEl.textContent = winnerTitle;
         reelEl.style.transform = "";
         reelEl.style.opacity = "";
+        reelEl.style.filter = "";
 
         stageEl.classList.remove("is-spinning");
         stageEl.classList.add("is-won");
