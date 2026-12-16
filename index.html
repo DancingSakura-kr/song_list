@@ -679,7 +679,7 @@
       if (canManageChannel()) {
         update(ref(db, `streamers/${activeBjId}/requests/${reqId}`), { videoId });
       }
-      playRequest(videoId, `[${catLabel}] ${memo}`);
+      playRequest(videoId, `[${catLabel}] ${memo}`, reqId);
     };
 
     window.linkRequestYoutube = function (reqId, currentVideoId) {
@@ -730,7 +730,7 @@
           </div>
           <div class="actions">
             ${req.videoId
-              ? `<button class="ok" onclick="playRequest('${req.videoId}', '${displaySafeMemo}')">재생</button>`
+              ? `<button class="ok" onclick="playRequest('${req.videoId}', '${displaySafeMemo}', '${req.id}')">재생</button>`
               : `<button class="yt" onclick="autoSearchAndPlayRequest('${req.id}', '${rawSafeMemo}', ${isLive})">자동검색 재생</button>`
             }
             ${allowed ? `<button class="ghost" onclick="linkRequestYoutube('${req.id}', '${req.videoId || ""}')">${req.videoId ? "링크수정" : "직접링크"}</button>` : ""}
@@ -743,8 +743,13 @@
 
     window.completeRequest = function (reqId) {
       if (!canManageChannel()) return alert("현재 채널의 스트리머 인증이 필요합니다.");
+      if (window.__currentPlayingReqId === reqId) {
+        window.__currentPlayingReqId = null;
+      }
       remove(ref(db, `streamers/${activeBjId}/requests/${reqId}`));
     };
+
+    window.canManageChannelNow = () => canManageChannel();
 
     function extractVideoId(url) {
       if (!url) return "";
@@ -769,6 +774,8 @@
 
   <script>
     let ytPlayer = null;
+    window.__currentPlayingReqId = null;
+
     const tag = document.createElement("script");
     tag.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(tag);
@@ -781,7 +788,9 @@
         playerVars: { autoplay: 1, controls: 1 },
         events: {
           onStateChange: (e) => {
-            if (e.data === YT.PlayerState.ENDED) nextSong();
+            if (e.data === YT.PlayerState.ENDED) {
+              finishCurrentAndAdvance();
+            }
           }
         }
       });
@@ -792,7 +801,10 @@
       if (el) el.innerHTML = `<strong>${title || "재생 대기 중"}</strong>`;
     }
 
-    function playRequest(videoId, title) {
+    function playRequest(videoId, title, reqId = null) {
+      if (reqId) {
+        window.__currentPlayingReqId = reqId;
+      }
       if (ytPlayer && videoId) {
         ytPlayer.loadVideoById(videoId);
         setNowPlayingText(title);
@@ -807,21 +819,40 @@
       if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
     }
 
-    function nextSong() {
+    function finishCurrentAndAdvance() {
       const queue = window.getRequestQueue ? window.getRequestQueue() : [];
-      if (!queue || !queue.length) return alert("대기 중인 신청곡이 없습니다.");
-      if (window.completeRequest) window.completeRequest(queue[0].id);
-      if (queue.length > 1) {
-        const nextItem = queue[1];
+      const canManage = window.canManageChannelNow ? window.canManageChannelNow() : false;
+      const activeReqId = window.__currentPlayingReqId;
+
+      const finishedIndex = activeReqId
+        ? queue.findIndex((item) => item.id === activeReqId)
+        : (queue.length ? 0 : -1);
+
+      const finishedItem = finishedIndex >= 0 ? queue[finishedIndex] : null;
+      const nextItem = finishedIndex >= 0 ? queue[finishedIndex + 1] : queue[0];
+
+      window.__currentPlayingReqId = null;
+
+      if (finishedItem && canManage && window.completeRequest) {
+        window.completeRequest(finishedItem.id);
+      }
+
+      if (nextItem) {
         const prefix = nextItem.category === "라이브" ? "[라이브]" : "[신청곡]";
         if (nextItem.videoId) {
-          playRequest(nextItem.videoId, `${prefix} ${nextItem.memo}`);
+          playRequest(nextItem.videoId, `${prefix} ${nextItem.memo}`, nextItem.id);
         } else {
           setNowPlayingText(`${prefix} ${nextItem.memo}`);
         }
       } else {
         setNowPlayingText("재생 대기 중");
       }
+    }
+
+    function nextSong() {
+      const queue = window.getRequestQueue ? window.getRequestQueue() : [];
+      if (!queue || !queue.length) return alert("대기 중인 신청곡이 없습니다.");
+      finishCurrentAndAdvance();
     }
   </script>
 </body>
