@@ -82,15 +82,121 @@
     }
     ::-webkit-scrollbar-thumb:hover { background: rgba(249, 168, 212, 0.55); }
 
-    @keyframes zoomOpen {
-      from {
-        opacity: 0;
-        transform: scale(0.92);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
+    /* 진입 로딩 오버레이 */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(244, 114, 182, 0.22), transparent 38%),
+        radial-gradient(circle at 24% 28%, rgba(139, 92, 246, 0.14), transparent 52%),
+        rgba(5, 3, 10, 0.78);
+      backdrop-filter: blur(10px);
+      opacity: 1;
+      transform: scale(1);
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.65s;
+    }
+    .loading-overlay.is-done {
+      opacity: 0;
+      transform: scale(1.14);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-ring-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loader-outer-ring {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1px solid rgba(249, 168, 212, 0.30);
+      box-shadow: 0 0 36px rgba(244, 114, 182, 0.22);
+      animation: loaderSpinCW 1.6s linear 1 forwards;
+    }
+
+    .loader-arc-cw {
+      position: absolute;
+      inset: 20px;
+      border-radius: 50%;
+      border: 2.5px solid transparent;
+      border-top-color: var(--sakura-bright);
+      border-right-color: var(--sakura);
+      box-shadow: 0 0 24px rgba(244, 114, 182, 0.28);
+      animation: loaderSpinCW 1.6s cubic-bezier(0.42, 0, 0.58, 1) 1 forwards;
+    }
+
+    .loader-arc-ccw {
+      position: absolute;
+      inset: 36px;
+      border-radius: 50%;
+      border: 2px dashed rgba(251, 207, 232, 0.72);
+      animation: loaderSpinCCW 1.6s linear 1 forwards;
+    }
+
+    .loader-pulse {
+      position: absolute;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 1.5px solid var(--sakura-bright);
+      animation: loaderPulseWave 1.6s cubic-bezier(0.16, 1, 0.3, 1) 1 forwards;
+    }
+
+    .loader-core {
+      position: relative;
+      z-index: 2;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(251, 207, 232, 0.75);
+      background: radial-gradient(circle at 36% 30%, rgba(251, 207, 232, 0.28), rgba(22, 10, 32, 0.95) 74%);
+      box-shadow:
+        0 0 42px rgba(244, 114, 182, 0.45),
+        inset 0 0 20px rgba(249, 168, 212, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: loaderCoreBreath 1.6s ease-in-out 1 forwards;
+    }
+
+    .loader-hint {
+      margin-top: 14px;
+      font-size: 0.86rem;
+      color: var(--sub);
+      letter-spacing: -0.01em;
+      text-shadow: 0 0 18px rgba(244, 114, 182, 0.45);
+    }
+
+    @keyframes loaderSpinCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes loaderSpinCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes loaderPulseWave {
+      0% { transform: scale(1); opacity: 0.85; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+    @keyframes loaderCoreBreath {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
     }
 
     .wrap {
@@ -103,8 +209,15 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      transform-origin: center center;
-      animation: zoomOpen 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+      opacity: 0;
+      transform: translateY(10px) scale(0.99);
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .wrap.is-ready {
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
 
     .card {
@@ -121,8 +234,6 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      transform-origin: center top;
-      animation: zoomOpen 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
     }
 
     .topbar {
@@ -133,8 +244,6 @@
       gap: 12px;
       flex-wrap: wrap;
       padding: 12px 18px;
-      transform-origin: center center;
-      animation: zoomOpen 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     .brand {
@@ -322,6 +431,34 @@
   <div class="space-vignette"></div>
   <div class="made-by-badge">Made By 꾸림</div>
 
+  <div class="loading-overlay" id="loading-overlay" aria-hidden="true">
+    <div class="loader-ring-wrap">
+      <div class="loader-outer-ring"></div>
+      <div class="loader-arc-cw"></div>
+      <div class="loader-arc-ccw"></div>
+      <span class="loader-pulse"></span>
+      <span class="loader-core">
+        <svg width="52" height="52" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="viewerSakuraGrad" x1="12" y1="10" x2="68" y2="70" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FDF2F8" />
+              <stop offset="48%" stop-color="#F9A8D4" />
+              <stop offset="100%" stop-color="#EC4899" />
+            </linearGradient>
+          </defs>
+          <path d="M40 10C45.5 16.5 51 22 48 34C44.5 36.5 35.5 36.5 32 34C29 22 34.5 16.5 40 10Z" fill="url(#viewerSakuraGrad)" />
+          <path d="M68.5 30.7C65.8 38.8 64.5 46.2 52.5 48.5C49.2 45.8 46.5 37.2 48 33C57.5 29 63 30.2 68.5 30.7Z" fill="url(#viewerSakuraGrad)" />
+          <path d="M57.6 64.2C49.5 62.2 42.5 61.5 36 51.5C37.2 47.4 44.2 42.2 48.5 43.2C56.8 50.5 57.2 56.5 57.6 64.2Z" fill="url(#viewerSakuraGrad)" />
+          <path d="M22.4 64.2C22.8 56.5 23.2 50.5 31.5 43.2C35.8 42.2 42.8 47.4 44 51.5C37.5 61.5 30.5 62.2 22.4 64.2Z" fill="url(#viewerSakuraGrad)" />
+          <path d="M11.5 30.7C17 30.2 22.5 29 32 33C33.5 37.2 30.8 45.8 27.5 48.5C15.5 46.2 14.2 38.8 11.5 30.7Z" fill="url(#viewerSakuraGrad)" />
+          <circle cx="40" cy="41.5" r="5" fill="#BE185D" />
+          <circle cx="40" cy="41.5" r="2.4" fill="#FDE68A" />
+        </svg>
+      </span>
+    </div>
+    <div class="loader-hint">노래책을 불러오는 중...</div>
+  </div>
+
   <div class="wrap" id="viewer-wrap">
     <div class="card topbar">
       <div class="brand">
@@ -457,6 +594,26 @@
 
     const COPY_PREFIX = "𓊆𝐵𝑔𝑚 𝑅𝑒𝑞𝑢𝑒𝑠𝑡𓊇 ";
     let songs = [];
+    let isInitialLoadDone = false;
+    const loaderStartTime = performance.now();
+    const MIN_LOADER_MS = 1200;
+
+    function finishInitialLoading() {
+      if (isInitialLoadDone) return;
+      const elapsed = performance.now() - loaderStartTime;
+      const remain = Math.max(0, MIN_LOADER_MS - elapsed);
+
+      setTimeout(() => {
+        if (isInitialLoadDone) return;
+        isInitialLoadDone = true;
+        const overlay = document.getElementById("loading-overlay");
+        const wrap = document.getElementById("viewer-wrap");
+        if (overlay) overlay.classList.add("is-done");
+        if (wrap) wrap.classList.add("is-ready");
+      }, remain);
+    }
+
+    setTimeout(finishInitialLoading, 4000);
 
     function showToast(msg) {
       const box = document.getElementById("toast-box");
@@ -543,12 +700,14 @@
     if (!bjId) {
       updateHeader();
       renderSongbook();
+      finishInitialLoading();
     } else {
       onValue(ref(db, `streamers/${bjId}/songs`), (snap) => {
         const val = snap.val();
         songs = val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : [];
         updateHeader();
         renderSongbook();
+        finishInitialLoading();
       });
     }
   </script>
