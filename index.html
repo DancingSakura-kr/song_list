@@ -13,6 +13,7 @@
       --danger: #ef4444;
       --ok: #10b981;
       --warn: #f59e0b;
+      --yt: #ff0033;
       --text: #f3f4f6;
       --sub: #9ca3af;
       --border: #2b313e;
@@ -146,6 +147,7 @@
     button.danger { background: var(--danger); }
     button.ok { background: var(--ok); }
     button.warn { background: var(--warn); color: #111; }
+    button.yt { background: var(--yt); color: #fff; }
     ul {
       list-style: none;
       margin: 0;
@@ -193,6 +195,17 @@
       background: rgba(59, 130, 246, 0.16);
       color: #93c5fd;
       border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+    .yt-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(255, 0, 51, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(255, 0, 51, 0.35);
     }
     .sub { font-size: 0.78rem; color: var(--sub); }
     .actions {
@@ -289,10 +302,11 @@
         </div>
 
         <div class="row">
-          <input type="text" id="new-song" placeholder="새 노래 추가: 가수 - 제목" onkeydown="if(event.key==='Enter') addSong()" />
+          <input type="text" id="new-song" placeholder="새 노래: 가수 - 제목" onkeydown="if(event.key==='Enter') addSong()" />
+          <input type="text" id="new-song-url" placeholder="유튜브 MR 링크 (선택)" onkeydown="if(event.key==='Enter') addSong()" />
           <button id="btn-add-song" onclick="addSong()">+ 추가</button>
         </div>
-        <div class="hint" id="manage-hint">스트리머 인증 후 노래 추가/삭제 및 대기열 정리가 가능합니다.</div>
+        <div class="hint" id="manage-hint">스트리머 인증 후 노래 추가/삭제 및 유튜브 링크 연결이 가능합니다.</div>
 
         <ul id="song-list"></ul>
       </div>
@@ -302,7 +316,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import {
-      getDatabase, ref, push, onValue, remove, set, off
+      getDatabase, ref, push, onValue, remove, set, update, off
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
     // ==========================================
@@ -369,9 +383,10 @@
         allowed ? `${loggedInStreamerId} (관리 가능)` : (loggedInStreamerId ? `${loggedInStreamerId} 로그인됨` : "보기·신청 모드");
       document.getElementById("btn-add-song").disabled = !allowed;
       document.getElementById("new-song").disabled = !allowed;
+      document.getElementById("new-song-url").disabled = !allowed;
       document.getElementById("manage-hint").textContent = allowed
-        ? `'${activeBjId}' 채널 노래책 추가/삭제 및 신청곡 완료 처리가 열려 있습니다.`
-        : `노래 추가/삭제와 신청곡 정리는 '${activeBjId}' 스트리머로 로그인해야 가능합니다.`;
+        ? `'${activeBjId}' 채널 노래책 추가/삭제, 유튜브 링크 연결 및 대기열 정리가 열려 있습니다.`
+        : `노래 추가/삭제 및 유튜브 연결은 '${activeBjId}' 스트리머로 로그인해야 가능합니다.`;
 
       const authEl = document.getElementById("auth-controls");
       if (loggedInStreamerId) {
@@ -484,12 +499,20 @@
 
       list.forEach((song) => {
         const title = song.title || "";
+        const videoId = song.videoId || "";
         const safeTitle = title.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         const li = document.createElement("li");
         li.innerHTML = `
-          <div class="meta"><strong>${escapeHtml(title)}</strong></div>
+          <div class="meta">
+            <div class="title-line">
+              <strong>${escapeHtml(title)}</strong>
+              ${videoId ? `<span class="yt-pill">YT 연결됨</span>` : ""}
+            </div>
+            <span class="sub">${videoId ? `유튜브 ID: ${escapeHtml(videoId)}` : "유튜브 MR 미연결"}</span>
+          </div>
           <div class="actions">
-            <button class="ghost" onclick="quickRequest('${safeTitle}')">대기열 추가</button>
+            <button class="ghost" onclick="quickRequest('${safeTitle}', '${videoId}')">대기열 추가</button>
+            <button class="yt" ${allowed ? "" : "disabled"} onclick="linkSongYoutube('${song.id}', '${videoId}')">${videoId ? "링크수정" : "유튜브연결"}</button>
             <button class="danger" ${allowed ? "" : "disabled"} onclick="deleteSong('${song.id}')">삭제</button>
           </div>
         `;
@@ -501,10 +524,34 @@
       if (!canManageChannel()) return alert("현재 채널의 스트리머 인증이 필요합니다.");
       if (!isFirebaseConfigured) return alert("먼저 firebaseConfig에 실제 Firebase 값을 입력해주세요.");
       const input = document.getElementById("new-song");
+      const urlInput = document.getElementById("new-song-url");
       const title = input.value.trim();
+      const rawUrl = urlInput.value.trim();
       if (!title) return alert("가수 - 제목을 입력해주세요.");
-      push(songsRef, { title, createdAt: Date.now() });
+
+      const videoId = extractVideoId(rawUrl);
+      if (rawUrl && !videoId) {
+        return alert("유효한 유튜브 링크가 아닙니다. 주소를 다시 확인해 주세요.");
+      }
+
+      push(songsRef, { title, videoId, createdAt: Date.now() });
       input.value = "";
+      urlInput.value = "";
+    };
+
+    window.linkSongYoutube = function (songId, currentVideoId) {
+      if (!canManageChannel()) return alert("현재 채널의 스트리머 인증이 필요합니다.");
+      const defaultUrl = currentVideoId ? `https://youtu.be/${currentVideoId}` : "";
+      const input = prompt("연결할 유튜브 링크를 붙여넣으세요 (비우고 확인하면 연결 해제):", defaultUrl);
+      if (input === null) return;
+      const trimmed = input.trim();
+      if (!trimmed) {
+        update(ref(db, `streamers/${activeBjId}/songs/${songId}`), { videoId: "" });
+        return;
+      }
+      const videoId = extractVideoId(trimmed);
+      if (!videoId) return alert("유튜브 링크에서 영상 ID를 찾지 못했습니다.");
+      update(ref(db, `streamers/${activeBjId}/songs/${songId}`), { videoId });
     };
 
     window.deleteSong = function (songId) {
@@ -514,11 +561,11 @@
     };
 
     // 오른쪽 스트리머 노래 리스트에서 대기열로 추가 -> '라이브' 카테고리
-    window.quickRequest = function (title) {
+    window.quickRequest = function (title, videoId = "") {
       if (!isFirebaseConfigured) return alert("먼저 firebaseConfig에 실제 Firebase 값을 입력해주세요.");
       push(requestsRef, {
         memo: title,
-        videoId: "",
+        videoId: videoId || "",
         category: "라이브",
         createdAt: Date.now()
       });
@@ -534,6 +581,10 @@
       if (!memo) return alert("신청곡 메모(가수 - 제목)를 입력해주세요.");
 
       const videoId = extractVideoId(url);
+      if (url && !videoId) {
+        return alert("유효한 유튜브 링크가 아닙니다. 주소를 다시 확인해 주세요.");
+      }
+
       push(requestsRef, {
         memo,
         videoId,
@@ -542,6 +593,22 @@
       });
       memoEl.value = "";
       urlEl.value = "";
+    };
+
+    // 대기열 항목에 유튜브 링크 연결/수정
+    window.linkRequestYoutube = function (reqId, currentVideoId) {
+      if (!canManageChannel()) return alert("현재 채널의 스트리머 인증이 필요합니다.");
+      const defaultUrl = currentVideoId ? `https://youtu.be/${currentVideoId}` : "";
+      const input = prompt("이 대기열 곡에 연결할 유튜브 링크를 입력하세요:", defaultUrl);
+      if (input === null) return;
+      const trimmed = input.trim();
+      if (!trimmed) {
+        update(ref(db, `streamers/${activeBjId}/requests/${reqId}`), { videoId: "" });
+        return;
+      }
+      const videoId = extractVideoId(trimmed);
+      if (!videoId) return alert("유튜브 링크에서 영상 ID를 찾지 못했습니다.");
+      update(ref(db, `streamers/${activeBjId}/requests/${reqId}`), { videoId });
     };
 
     function renderRequests() {
@@ -559,9 +626,9 @@
         const isLive = req.category === "라이브";
         const catLabel = isLive ? "라이브" : "신청곡";
         const catClass = isLive ? "cat-live" : "cat-req";
-        const subText = isLive
-          ? "스트리머 라이브"
-          : (req.videoId ? `유튜브 ID: ${escapeHtml(req.videoId)}` : "메모 전용");
+        const subText = req.videoId
+          ? `${isLive ? "스트리머 라이브" : "신청곡"} · 유튜브 ID: ${escapeHtml(req.videoId)}`
+          : (isLive ? "스트리머 라이브 (유튜브 미연결)" : "메모 전용 (유튜브 미연결)");
         const safeMemo = `[${catLabel}] ${memo}`.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
         const li = document.createElement("li");
@@ -575,7 +642,11 @@
             <span class="sub">${subText}</span>
           </div>
           <div class="actions">
-            ${req.videoId ? `<button class="ok" onclick="playRequest('${req.videoId}', '${safeMemo}')">재생</button>` : ""}
+            ${req.videoId
+              ? `<button class="ok" onclick="playRequest('${req.videoId}', '${safeMemo}')">재생</button>`
+              : `<button class="yt" ${allowed ? "" : "disabled"} onclick="linkRequestYoutube('${req.id}', '')">유튜브연결</button>`
+            }
+            ${req.videoId && allowed ? `<button class="ghost" onclick="linkRequestYoutube('${req.id}', '${req.videoId}')">링크수정</button>` : ""}
             <button class="danger" ${allowed ? "" : "disabled"} onclick="completeRequest('${req.id}')">완료</button>
           </div>
         `;
@@ -591,7 +662,7 @@
 
     function extractVideoId(url) {
       if (!url) return "";
-      const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/))([^&?]+)/);
+      const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/|live\/))([^&?/]+)/);
       return m ? m[1] : "";
     }
 
