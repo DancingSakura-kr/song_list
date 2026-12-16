@@ -796,18 +796,6 @@
       border: 1px solid rgba(16, 185, 129, 0.5);
       flex-shrink: 0;
     }
-    .yt-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 1px 6px;
-      border-radius: 5px;
-      font-size: 0.68rem;
-      font-weight: 600;
-      background: rgba(255, 0, 51, 0.16);
-      color: #fda4af;
-      border: 1px solid rgba(255, 0, 51, 0.35);
-      flex-shrink: 0;
-    }
 
     .sub {
       font-size: 0.74rem;
@@ -976,6 +964,67 @@
       gap: 8px;
       flex-wrap: wrap;
       padding-top: 6px;
+    }
+
+    /* 랜덤 룰렛 애니메이션 모달 */
+    .roulette-card {
+      max-width: 480px;
+      text-align: center;
+    }
+    .roulette-stage {
+      position: relative;
+      padding: 26px 18px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(244, 114, 182, 0.24), rgba(14, 8, 24, 0.96) 75%);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 0 34px rgba(244, 114, 182, 0.20), inset 0 0 24px rgba(168, 85, 247, 0.14);
+      overflow: hidden;
+    }
+    .roulette-pointer {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--sakura-bright);
+      margin-bottom: 10px;
+    }
+    .roulette-reel {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: rgba(28, 16, 40, 0.88);
+      border: 1px solid rgba(249, 168, 212, 0.35);
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text);
+      word-break: keep-all;
+      transition: transform 0.09s ease, color 0.15s ease, box-shadow 0.25s ease;
+    }
+    .roulette-stage.is-spinning .roulette-reel {
+      transform: translateY(-2px) scale(0.985);
+      color: var(--sakura-bright);
+    }
+    .roulette-stage.is-won .roulette-reel {
+      transform: scale(1.04);
+      color: #ffffff;
+      border-color: var(--sakura-bright);
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.36), rgba(168, 85, 247, 0.30));
+      box-shadow: 0 0 28px rgba(244, 114, 182, 0.45);
+      animation: roulettePop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes roulettePop {
+      0% { transform: scale(0.92); }
+      65% { transform: scale(1.07); }
+      100% { transform: scale(1.04); }
+    }
+    .roulette-status {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--sub);
+      min-height: 20px;
     }
 
     .toast-box {
@@ -1183,6 +1232,27 @@
             <button class="ghost mini" onclick="exportSongsJson()">JSON 내보내기</button>
             <button class="ghost mini" onclick="importSongsJson()">JSON 불러오기</button>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 랜덤 선곡 룰렛 애니메이션 모달 -->
+  <div class="modal-backdrop" id="roulette-modal" onclick="if(event.target===this) closeRouletteModal()">
+    <div class="modal-card roulette-card">
+      <div class="modal-header">
+        <div class="modal-title">🎲 랜덤 선곡 룰렛</div>
+        <button class="ghost mini" id="btn-roulette-close" onclick="closeRouletteModal()">✕ 닫기</button>
+      </div>
+      <div class="roulette-stage is-spinning" id="roulette-stage">
+        <div class="roulette-pointer">▼ PICKING SONG ▼</div>
+        <div class="roulette-reel" id="roulette-reel">두근두근...</div>
+        <div class="roulette-status" id="roulette-status">노래 리스트에서 곡을 고르는 중입니다</div>
+      </div>
+      <div class="modal-footer">
+        <button class="ghost mini" id="btn-roulette-respin" onclick="spinRouletteAnimation()">🔄 다시 돌리기</button>
+        <div class="actions">
+          <button class="ok" id="btn-roulette-add-now" onclick="addRouletteWinnerNow()">라이브 대기열에 추가</button>
         </div>
       </div>
     </div>
@@ -1467,6 +1537,11 @@
     let isTransitioningToDashboard = false;
     let currentCandidateContext = null;
     let editingSongId = null;
+
+    let rouletteTimer = null;
+    let rouletteAutoAddTimer = null;
+    let rouletteWinnerSong = null;
+    let isRouletteSpinning = false;
 
     function getQueueRef(type) {
       return type === "live" ? liveRequestsRef : ytRequestsRef;
@@ -1914,6 +1989,101 @@
       }
     }
 
+    function clearRouletteTimers() {
+      if (rouletteTimer) {
+        clearTimeout(rouletteTimer);
+        rouletteTimer = null;
+      }
+      if (rouletteAutoAddTimer) {
+        clearTimeout(rouletteAutoAddTimer);
+        rouletteAutoAddTimer = null;
+      }
+    }
+
+    window.closeRouletteModal = function () {
+      clearRouletteTimers();
+      isRouletteSpinning = false;
+      document.getElementById("roulette-modal").classList.remove("is-open");
+    };
+
+    window.addRouletteWinnerNow = function () {
+      if (!rouletteWinnerSong) return;
+      clearRouletteTimers();
+      const title = rouletteWinnerSong.title;
+      rouletteWinnerSong = null;
+      window.closeRouletteModal();
+      window.addSongToQueue("live", title);
+    };
+
+    window.spinRouletteAnimation = function () {
+      if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+      if (!allSongs.length) return showToast("노래 리스트에 등록된 곡이 없습니다.");
+
+      clearRouletteTimers();
+      isRouletteSpinning = true;
+      rouletteWinnerSong = null;
+
+      const stage = document.getElementById("roulette-stage");
+      const pointer = document.querySelector(".roulette-pointer");
+      const reel = document.getElementById("roulette-reel");
+      const status = document.getElementById("roulette-status");
+      const respinBtn = document.getElementById("btn-roulette-respin");
+      const addNowBtn = document.getElementById("btn-roulette-add-now");
+
+      stage.classList.remove("is-won");
+      stage.classList.add("is-spinning");
+      pointer.textContent = "▼ SPINNING ROULETTE ▼";
+      status.textContent = "랜덤 신곡을 추첨하는 중...";
+      respinBtn.disabled = true;
+      addNowBtn.disabled = true;
+
+      const targetSong = allSongs[Math.floor(Math.random() * allSongs.length)];
+      const totalSteps = Math.min(34, Math.max(18, allSongs.length * 2));
+      let step = 0;
+
+      function tick() {
+        if (!isRouletteSpinning) return;
+        const isFinalStep = step >= totalSteps - 1;
+        const shownSong = isFinalStep
+          ? targetSong
+          : allSongs[Math.floor(Math.random() * allSongs.length)];
+
+        reel.textContent = shownSong.title || "제목 없음";
+
+        if (isFinalStep) {
+          isRouletteSpinning = false;
+          rouletteWinnerSong = targetSong;
+          stage.classList.remove("is-spinning");
+          stage.classList.add("is-won");
+          pointer.textContent = "★ 당첨 곡 ★";
+          status.textContent = "잠시 후 라이브 대기열에 자동으로 추가됩니다!";
+          respinBtn.disabled = false;
+          addNowBtn.disabled = false;
+
+          rouletteAutoAddTimer = setTimeout(() => {
+            if (rouletteWinnerSong && document.getElementById("roulette-modal").classList.contains("is-open")) {
+              window.addRouletteWinnerNow();
+            }
+          }, 1350);
+          return;
+        }
+
+        step++;
+        const progress = step / totalSteps;
+        const delay = Math.round(42 + Math.pow(progress, 2.3) * 210);
+        rouletteTimer = setTimeout(tick, delay);
+      }
+
+      tick();
+    };
+
+    window.pickRandomSong = function () {
+      if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+      if (!allSongs.length) return showToast("노래 리스트에 등록된 곡이 없습니다.");
+      document.getElementById("roulette-modal").classList.add("is-open");
+      window.spinRouletteAnimation();
+    };
+
     window.startGoogleLogin = async function () {
       setGateLoading(true, "Google 로그인 팝업 여는 중...");
       try {
@@ -2112,14 +2282,6 @@
       showToast("노래 리스트를 전체 삭제했습니다.");
     };
 
-    window.pickRandomSong = function () {
-      if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
-      if (!allSongs.length) return showToast("노래 리스트에 등록된 곡이 없습니다.");
-      const randomSong = allSongs[Math.floor(Math.random() * allSongs.length)];
-      window.addSongToQueue("live", randomSong.title);
-      showToast(`🎲 랜덤 선곡(라이브): ${randomSong.title}`);
-    };
-
     window.addSongToQueue = async function (targetType, title) {
       if (!isRequestsOpen && !canManageChannel()) {
         return showToast("현재 신청곡 접수가 마감되었습니다.");
@@ -2197,23 +2359,6 @@
       }
     };
 
-    window.autoSearchAndPlayQueueItem = async function (type, reqId, memo) {
-      if (type !== "youtube") return;
-      if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
-      if (!hasYoutubeApiKey) {
-        window.openYoutubeSearchTab(memo);
-        return;
-      }
-      const videoId = await searchYoutubeVideoId(memo);
-      if (!videoId) {
-        showToast("검색 결과가 없어 후보 창을 엽니다.");
-        window.openCandidatePicker({ title: memo, queueType: type, reqId, autoPlay: true });
-        return;
-      }
-      update(ref(db, `streamers/${activeBjId}/${getQueuePath(type)}/${reqId}`), { videoId });
-      playRequest(videoId, `[유튜브] ${memo}`, reqId);
-    };
-
     window.moveQueueItem = function (type, index, direction) {
       if (!canManageChannel()) return;
       const list = getQueueList(type);
@@ -2272,7 +2417,7 @@
           ? `
             ${req.videoId
               ? `<button class="ok mini" onclick="playRequest('${req.videoId}', '${displaySafeMemo}', '${req.id}')">재생</button>`
-              : `<button class="yt mini" onclick="autoSearchAndPlayQueueItem('youtube', '${req.id}', '${rawSafeMemo}')">원곡재생</button>`
+              : ""
             }
             <button class="ghost mini" onclick="openCandidatePicker({ title: '${rawSafeMemo}', queueType: 'youtube', reqId: '${req.id}', autoPlay: true })">후보/링크</button>
           `
@@ -2285,7 +2430,6 @@
               <span class="cat-badge ${catClass}">${catLabel}</span>
               ${isPlaying ? `<span class="playing-badge">▶ 재생 중</span>` : ""}
               ${isDone ? `<span class="done-badge">완료</span>` : ""}
-              ${!isLive && req.videoId ? `<span class="yt-pill">YT</span>` : ""}
               <strong class="song-title-text">${escapeHtml(memo)}</strong>
             </div>
             ${req.requester ? `<span class="sub">${reqBy}${statusText}</span>` : ""}
