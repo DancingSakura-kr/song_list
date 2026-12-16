@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OBS 랜덤 선곡 룰렛 오버레이</title>
+  <title>선곡 룰렛 송출 오버레이</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <style>
@@ -13,17 +13,20 @@
       --purple: #a855f7;
       --text: #fff5f9;
       --sub: #e2cce0;
-      --border-strong: rgba(249, 168, 212, 0.65);
+      --border-strong: rgba(249, 168, 212, 0.62);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
-    html, body {
+    html,
+    body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
-      background: transparent !important;
+      background: transparent;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
       color: var(--text);
       overflow: hidden;
@@ -32,23 +35,15 @@
       justify-content: center;
     }
 
-    body.pos-top {
-      align-items: flex-start;
-      padding-top: 36px;
-    }
-
-    body.pos-bottom {
-      align-items: flex-end;
-      padding-bottom: 36px;
-    }
-
     .overlay-wrap {
       width: 100%;
       max-width: 560px;
-      padding: 16px;
+      padding: 20px;
       opacity: 0;
-      transform: translateY(14px) scale(0.95);
-      transition: opacity 0.28s ease, transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(14px) scale(0.96);
+      transition:
+        opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
       pointer-events: none;
     }
 
@@ -59,17 +54,17 @@
 
     .roulette-stage {
       position: relative;
-      padding: 26px 22px;
+      padding: 28px 22px;
       border-radius: 18px;
       background:
-        radial-gradient(circle at 50% 25%, rgba(244, 114, 182, 0.30), rgba(14, 8, 24, 0.92) 76%);
+        radial-gradient(circle at 50% 35%, rgba(244, 114, 182, 0.28), rgba(14, 8, 24, 0.92) 76%);
       border: 1.5px solid var(--border-strong);
       box-shadow:
-        0 18px 44px rgba(0, 0, 0, 0.55),
-        0 0 36px rgba(244, 114, 182, 0.28),
+        0 20px 48px rgba(0, 0, 0, 0.55),
+        0 0 36px rgba(244, 114, 182, 0.24),
         inset 0 0 24px rgba(168, 85, 247, 0.16);
       text-align: center;
-      backdrop-filter: blur(10px);
+      overflow: hidden;
     }
 
     .roulette-pointer {
@@ -78,7 +73,7 @@
       letter-spacing: 0.1em;
       color: var(--sakura-bright);
       margin-bottom: 12px;
-      text-shadow: 0 0 14px rgba(244, 114, 182, 0.55);
+      text-shadow: 0 0 14px rgba(244, 114, 182, 0.45);
     }
 
     .roulette-reel {
@@ -88,32 +83,36 @@
       justify-content: center;
       padding: 12px 16px;
       border-radius: 13px;
-      background: rgba(24, 14, 35, 0.90);
-      border: 1px solid rgba(249, 168, 212, 0.42);
+      background: rgba(26, 14, 38, 0.88);
+      border: 1px solid rgba(249, 168, 212, 0.38);
       font-size: 1.32rem;
       font-weight: 800;
       color: var(--text);
       word-break: keep-all;
-      line-height: 1.35;
-      transition: transform 0.08s ease, color 0.15s ease, box-shadow 0.25s ease, background 0.25s ease;
+      will-change: transform, opacity;
+      transition:
+        color 0.18s ease,
+        box-shadow 0.28s ease,
+        border-color 0.28s ease,
+        background 0.28s ease;
     }
 
     .roulette-stage.is-spinning .roulette-reel {
-      transform: translateY(-2px) scale(0.985);
       color: var(--sakura-bright);
     }
 
     .roulette-stage.is-won .roulette-reel {
       transform: scale(1.04);
+      opacity: 1;
       color: #ffffff;
       border-color: var(--sakura-bright);
-      background: linear-gradient(135deg, rgba(236, 72, 153, 0.45), rgba(168, 85, 247, 0.38));
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.42), rgba(168, 85, 247, 0.36));
       box-shadow: 0 0 30px rgba(244, 114, 182, 0.52);
-      animation: roulettePop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: rouletteWinPop 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    @keyframes roulettePop {
-      0% { transform: scale(0.92); }
+    @keyframes rouletteWinPop {
+      0% { transform: scale(0.93); }
       65% { transform: scale(1.07); }
       100% { transform: scale(1.04); }
     }
@@ -121,9 +120,8 @@
     .roulette-status {
       margin-top: 12px;
       font-size: 0.86rem;
-      font-weight: 600;
       color: var(--sub);
-      min-height: 22px;
+      min-height: 20px;
     }
   </style>
 </head>
@@ -154,18 +152,12 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const params = new URLSearchParams(window.location.search);
-    const bjId = (params.get("bj") || "sakuradansu")
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]/g, "") || "sakuradansu";
-    const hideDelayMs = Math.max(1000, Number(params.get("hideAfter") || 3500));
-    const pos = (params.get("pos") || "center").toLowerCase();
-    const isPreviewMode = params.get("preview") === "1";
-
-    if (pos === "top" || pos === "bottom") {
-      document.body.classList.add(`pos-${pos}`);
+    function sanitizeId(raw) {
+      return (raw || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
     }
+
+    const params = new URLSearchParams(window.location.search);
+    const bjId = sanitizeId(params.get("bj")) || "sakuradansu";
 
     const wrapEl = document.getElementById("overlay-wrap");
     const stageEl = document.getElementById("roulette-stage");
@@ -173,94 +165,124 @@
     const reelEl = document.getElementById("roulette-reel");
     const statusEl = document.getElementById("roulette-status");
 
-    let spinTimer = null;
+    let rafId = null;
     let hideTimer = null;
+    let isSpinning = false;
     let lastHandledSpinId = null;
-    let isInitialSnapshot = true;
+    let initialized = false;
 
     function clearTimers() {
-      if (spinTimer) { clearTimeout(spinTimer); spinTimer = null; }
-      if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+      }
     }
 
-    function runOverlaySpin(payload, options = {}) {
-      const stayVisible = Boolean(options.stayVisible);
+    function easeOutQuart(t) {
+      return 1 - Math.pow(1 - t, 4);
+    }
+
+    function runSmoothRoulette(payload) {
       clearTimers();
+      isSpinning = true;
 
-      const candidates = Array.isArray(payload.candidates) && payload.candidates.length
-        ? payload.candidates
-        : [payload.winnerTitle || "추천 곡"];
-      const winnerTitle = payload.winnerTitle || candidates[0];
+      const winnerTitle = String(payload?.winnerTitle || "제목 없음").trim() || "제목 없음";
+      const rawCandidates = Array.isArray(payload?.candidates)
+        ? payload.candidates.map((c) => String(c || "").trim()).filter(Boolean)
+        : [];
+      const pool = rawCandidates.length ? rawCandidates : [winnerTitle];
 
-      wrapEl.classList.add("is-visible");
+      const totalSteps = Math.min(28, Math.max(16, pool.length * 2));
+      const spinSequence = [];
+      for (let i = 0; i < totalSteps - 1; i++) {
+        let pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && pick === spinSequence[spinSequence.length - 1]) {
+          pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+        }
+        spinSequence.push(pick);
+      }
+      spinSequence.push(winnerTitle);
+
       stageEl.classList.remove("is-won");
       stageEl.classList.add("is-spinning");
       pointerEl.textContent = "▼ SPINNING ROULETTE ▼";
       statusEl.textContent = "랜덤 선곡을 추첨하는 중입니다";
+      reelEl.textContent = spinSequence[0];
+      reelEl.style.transform = "";
+      reelEl.style.opacity = "";
+      wrapEl.classList.add("is-visible");
 
-      const totalSteps = Math.min(34, Math.max(18, candidates.length * 2));
-      let step = 0;
+      const duration = 2600;
+      const startTime = performance.now();
+      let lastRenderedIndex = 0;
 
-      function tick() {
-        const isFinal = step >= totalSteps - 1;
-        reelEl.textContent = isFinal
-          ? winnerTitle
-          : candidates[Math.floor(Math.random() * candidates.length)];
+      function frame(now) {
+        if (!isSpinning) return;
+        const elapsed = now - startTime;
+        const rawProgress = Math.min(1, elapsed / duration);
+        const eased = easeOutQuart(rawProgress);
 
-        if (isFinal) {
-          stageEl.classList.remove("is-spinning");
-          stageEl.classList.add("is-won");
-          pointerEl.textContent = "★ 당첨 곡 ★";
-          statusEl.textContent = stayVisible
-            ? "미리보기 모드 (위치·크기 확인용)"
-            : "라이브 대기열에 추가되었습니다!";
+        const idx = Math.min(
+          spinSequence.length - 1,
+          Math.floor(eased * spinSequence.length)
+        );
+        const stepProgress = (eased * spinSequence.length) - idx;
+        const slideOffset = (1 - stepProgress) * 14 * (1 - rawProgress * 0.65);
+        const opacityWave = 0.72 + 0.28 * Math.sin(stepProgress * Math.PI);
 
-          if (!stayVisible) {
-            hideTimer = setTimeout(() => {
-              wrapEl.classList.remove("is-visible");
-            }, hideDelayMs);
-          }
+        reelEl.style.transform = `translateY(${slideOffset.toFixed(2)}px)`;
+        reelEl.style.opacity = opacityWave.toFixed(3);
+
+        if (idx !== lastRenderedIndex) {
+          lastRenderedIndex = idx;
+          reelEl.textContent = spinSequence[idx];
+        }
+
+        if (rawProgress < 1) {
+          rafId = requestAnimationFrame(frame);
           return;
         }
 
-        step++;
-        const progress = step / totalSteps;
-        const delay = Math.round(42 + Math.pow(progress, 2.3) * 210);
-        spinTimer = setTimeout(tick, delay);
+        rafId = null;
+        isSpinning = false;
+        reelEl.textContent = winnerTitle;
+        reelEl.style.transform = "";
+        reelEl.style.opacity = "";
+
+        stageEl.classList.remove("is-spinning");
+        stageEl.classList.add("is-won");
+        pointerEl.textContent = "★ 당첨 곡 ★";
+        statusEl.textContent = "당첨된 곡입니다!";
+
+        hideTimer = setTimeout(() => {
+          wrapEl.classList.remove("is-visible");
+        }, 4200);
       }
 
-      tick();
+      rafId = requestAnimationFrame(frame);
     }
 
-    if (isPreviewMode) {
-      runOverlaySpin(
-        {
-          winnerTitle: "이문세 - 옛사랑",
-          candidates: [
-            "이문세 - 옛사랑",
-            "윤하 - 사건의 지평선",
-            "샤프 - 연극이 끝난 후",
-            "김필선 - 삿포로에 갈까요"
-          ]
-        },
-        { stayVisible: true }
-      );
-    }
-
-    const overlayRef = ref(db, `streamers/${bjId}/roulette_overlay`);
-    onValue(overlayRef, (snap) => {
+    onValue(ref(db, `streamers/${bjId}/roulette_overlay`), (snap) => {
       const val = snap.val();
       if (!val || !val.spinId) return;
 
-      if (isInitialSnapshot) {
-        isInitialSnapshot = false;
+      if (!initialized) {
+        initialized = true;
         lastHandledSpinId = val.spinId;
+        if (typeof val.createdAt === "number" && Date.now() - val.createdAt < 6000) {
+          runSmoothRoulette(val);
+        }
         return;
       }
 
-      if (val.spinId === lastHandledSpinId) return;
-      lastHandledSpinId = val.spinId;
-      runOverlaySpin(val, { stayVisible: isPreviewMode });
+      if (val.spinId !== lastHandledSpinId) {
+        lastHandledSpinId = val.spinId;
+        runSmoothRoulette(val);
+      }
     });
   </script>
 </body>
