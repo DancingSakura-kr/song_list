@@ -1146,7 +1146,6 @@
           <span class="brand-dot" id="req-status-dot"></span>
           <span>노래책 & 신청곡</span>
         </div>
-        <span class="pill">상태: <strong id="auth-status-label">관리자</strong></span>
         <button class="ghost" onclick="copyShareUrl()">링크 복사</button>
         <button class="purple" onclick="copyObsOverlayUrl()">OBS 오버레이 복사</button>
       </div>
@@ -1162,9 +1161,6 @@
             <span id="left-card-heading">유튜브 플레이어 & 분리 대기열</span>
             <span class="pill" id="yt-queue-count">유튜브 0곡</span>
             <span class="pill" id="live-queue-count">라이브 0곡</span>
-          </div>
-          <div class="header-tools">
-            <button class="ghost mini" id="btn-toggle-open" onclick="toggleRequestsOpen()">신청 마감하기</button>
           </div>
         </div>
 
@@ -1801,14 +1797,6 @@
       const dot = document.getElementById("req-status-dot");
       dot.classList.toggle("closed", !isRequestsOpen);
 
-      let statusText = "보기·신청 모드";
-      if (currentGoogleUser) {
-        statusText = allowed
-          ? `관리자 (${currentGoogleUser.displayName || currentGoogleUser.email})`
-          : `권한 없음 (${currentGoogleUser.email})`;
-      }
-      document.getElementById("auth-status-label").textContent = statusText;
-
       const canAddReq = isRequestsOpen || allowed;
       document.getElementById("closed-banner").classList.toggle("show", !isRequestsOpen);
       document.getElementById("req-nick").disabled = !canAddReq;
@@ -1816,7 +1804,6 @@
       document.getElementById("req-url").disabled = !canAddReq;
       document.getElementById("btn-add-req").disabled = !canAddReq;
 
-      const btnOpen = document.getElementById("btn-toggle-open");
       const btnClearDoneYt = document.getElementById("btn-clear-done-youtube");
       const btnClearAllYt = document.getElementById("btn-clear-all-youtube");
       const btnClearDoneLive = document.getElementById("btn-clear-done-live");
@@ -1825,7 +1812,6 @@
       const backupBar = document.getElementById("backup-bar");
       const btnRandom = document.getElementById("btn-random-song");
 
-      btnOpen.style.display = allowed ? "inline-block" : "none";
       btnClearDoneYt.style.display = allowed ? "inline-block" : "none";
       btnClearAllYt.style.display = allowed ? "inline-block" : "none";
       btnClearDoneLive.style.display = allowed ? "inline-block" : "none";
@@ -1837,8 +1823,6 @@
       btnClearAllSongs.disabled = !allowed || allSongs.length === 0;
       backupBar.style.display = allowed ? "flex" : "none";
       btnRandom.disabled = !allowed;
-      btnOpen.textContent = isRequestsOpen ? "신청 마감하기" : "신청 다시 열기";
-      btnOpen.className = isRequestsOpen ? "ghost mini" : "ok mini";
 
       document.getElementById("btn-add-song").disabled = !allowed;
       document.getElementById("new-song").disabled = !allowed;
@@ -2259,13 +2243,6 @@
       navigator.clipboard.writeText(url.toString())
         .then(() => showToast("링크가 클립보드에 복사되었습니다."))
         .catch(() => prompt("링크를 복사하세요:", url.toString()));
-    };
-
-    window.toggleRequestsOpen = function () {
-      if (!canManageChannel()) return;
-      const nextState = !isRequestsOpen;
-      update(settingsRef, { requestsOpen: nextState });
-      showToast(nextState ? "신청곡 접수를 다시 열었습니다." : "신청곡 접수를 마감했습니다.");
     };
 
     window.startInlineSongTitleEdit = function (songId) {
