@@ -474,7 +474,7 @@
       </div>
 
       <div class="hint">
-        노래 항목을 클릭하면 <strong>가수 - 제목</strong>이 클립보드에 복사됩니다.
+        노래 항목을 클릭하면 <strong>𓊆𝐵𝑔𝑚 𝑅𝑒𝑞𝑢𝑒𝑠𝑡𓊇 가수 - 제목</strong>이 클립보드에 복사됩니다.
       </div>
 
       <div class="row">
@@ -592,6 +592,7 @@
     const params = new URLSearchParams(window.location.search);
     const bjId = (params.get("bj") || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
 
+    const COPY_PREFIX = "𓊆𝐵𝑔𝑚 𝑅𝑒𝑞𝑢𝑒𝑠𝑡𓊇 ";
     let songs = [];
     let isInitialLoadDone = false;
     const loaderStartTime = performance.now();
@@ -646,17 +647,18 @@
 
     window.copySongTitle = async function (title) {
       if (!title) return;
+      const textToCopy = `${COPY_PREFIX}${title}`;
       try {
-        await navigator.clipboard.writeText(title);
+        await navigator.clipboard.writeText(textToCopy);
       } catch {
         const ta = document.createElement("textarea");
-        ta.value = title;
+        ta.value = textToCopy;
         document.body.appendChild(ta);
         ta.select();
         document.execCommand("copy");
         ta.remove();
       }
-      showToast(`복사됨: ${title}`);
+      showToast(`복사됨: ${textToCopy}`);
     };
 
     window.renderSongbook = function () {
@@ -685,7 +687,7 @@
       filtered.forEach((song) => {
         const title = song.title || "";
         const li = document.createElement("li");
-        li.title = "클릭하여 제목 복사";
+        li.title = "클릭하여 신청 문구 복사";
         li.onclick = () => window.copySongTitle(title);
         li.innerHTML = `
           <span class="song-title-text">${escapeHtml(title)}</span>
