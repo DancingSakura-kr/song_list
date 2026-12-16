@@ -321,7 +321,6 @@
     <div class="card">
       <div class="card-header">
         <div class="card-title">📖 노래책 목록</div>
-        <button class="ghost mini" onclick="copyShareLink()">시청자 링크 복사</button>
       </div>
 
       <div class="hint">
@@ -488,13 +487,6 @@
         ta.remove();
       }
       showToast(`복사됨: ${title}`);
-    };
-
-    window.copyShareLink = function () {
-      const url = window.location.href;
-      navigator.clipboard.writeText(url)
-        .then(() => showToast("시청자 노래책 주소가 복사되었습니다."))
-        .catch(() => prompt("주소를 복사하세요:", url));
     };
 
     window.renderSongbook = function () {
