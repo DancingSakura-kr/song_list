@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>시청자 노래책</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <style>
+    :root {
+      --bg: #06040b;
+      --bg-glow-1: rgba(244, 114, 182, 0.24);
+      --bg-glow-2: rgba(139, 92, 246, 0.20);
+      --bg-glow-3: rgba(56, 189, 248, 0.10);
+      --sakura: #f472b6;
+      --sakura-bright: #fbcfe8;
+      --card: rgba(18, 12, 26, 0.82);
+      --card-2: rgba(31, 20, 42, 0.90);
+      --card-hover: rgba(45, 29, 60, 0.96);
+      --accent: #ec4899;
+      --text: #fff5f9;
+      --sub: #cbb3c7;
+      --border: rgba(244, 114, 182, 0.22);
+      --border-strong: rgba(249, 168, 212, 0.50);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 48px;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 72% 55% at 50% 48%, var(--bg-glow-1), transparent 62%),
+        radial-gradient(ellipse 65% 50% at 18% 20%, var(--bg-glow-2), transparent 60%),
+        radial-gradient(ellipse 60% 55% at 84% 78%, rgba(219, 39, 119, 0.18), transparent 62%),
+        radial-gradient(circle at 76% 24%, var(--bg-glow-3), transparent 45%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .space-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .space-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(3, 2, 7, 0.72) 100%);
+    }
+
+    .made-by-badge {
+      position: fixed;
+      right: 16px;
+      bottom: 12px;
+      z-index: 9500;
+      pointer-events: none;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: rgba(251, 207, 232, 0.56);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75), 0 0 14px rgba(244, 114, 182, 0.18);
+      user-select: none;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(244, 114, 182, 0.30);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(249, 168, 212, 0.55); }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 28px rgba(244, 114, 182, 0.10);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--sakura-bright);
+      box-shadow: 0 0 12px var(--sakura-bright), 0 0 20px var(--sakura);
+      flex-shrink: 0;
+    }
+
+    .pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--sub);
+    }
+    .pill strong { color: var(--sakura-bright); font-weight: 700; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    input, select {
+      flex: 1;
+      min-width: 140px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    select { flex: 0 0 auto; cursor: pointer; }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--sakura-bright);
+      box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.22);
+    }
+
+    button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.08s ease, filter 0.15s ease;
+    }
+    button:hover:not(:disabled) { filter: brightness(1.14); }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button.ghost {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.ghost:hover:not(:disabled) {
+      background: var(--card-hover);
+      border-color: var(--border-strong);
+    }
+    button.mini { padding: 6px 9px; font-size: 0.76rem; border-radius: 8px; }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--sub);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 580px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: rgba(26, 15, 34, 0.84);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    li:hover {
+      background: rgba(41, 24, 52, 0.95);
+      border-color: var(--border-strong);
+    }
+    li.non-interactive {
+      cursor: default;
+    }
+
+    .song-title-text {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      line-height: 1.4;
+    }
+    li:hover .song-title-text {
+      color: var(--sakura-bright);
+    }
+
+    .copy-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(244, 114, 182, 0.18);
+      color: var(--sakura-bright);
+      border: 1px solid rgba(249, 168, 212, 0.35);
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--sub);
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .toast-box {
+      position: fixed;
+      right: 20px;
+      bottom: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 9999;
+      pointer-events: none;
+    }
+    .toast {
+      background: rgba(20, 10, 26, 0.96);
+      border: 1px solid rgba(249, 168, 212, 0.52);
+      color: #fff5f9;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), 0 0 20px rgba(244, 114, 182, 0.22);
+      animation: fadeSlide 0.2s ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <canvas class="space-canvas" id="space-canvas"></canvas>
+  <div class="space-vignette"></div>
+  <div class="made-by-badge">Made By 꾸림</div>
+
+  <div class="wrap">
+    <div class="card topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span id="channel-heading">시청자 노래책</span>
+      </div>
+      <span class="pill" id="song-count-pill">총 <strong>0</strong>곡</span>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📖 노래책 목록</div>
+        <button class="ghost mini" onclick="copyShareLink()">시청자 링크 복사</button>
+      </div>
+
+      <div class="hint">
+        노래 항목을 클릭하면 <strong>가수 - 제목</strong>이 클립보드에 복사됩니다.
+      </div>
+
+      <div class="row">
+        <input type="text" id="search-input" placeholder="가수 또는 노래 제목 검색..." oninput="renderSongbook()" />
+        <select id="sort-select" onchange="renderSongbook()" aria-label="정렬 기준">
+          <option value="alpha">가나다순</option>
+          <option value="recent">최신 등록순</option>
+        </select>
+      </div>
+
+      <ul id="songbook-list">
+        <li class="empty-state non-interactive">노래책을 불러오는 중입니다...</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="toast-box" id="toast-box"></div>
+
+  <script>
+    (function initSpaceCanvas() {
+      const canvas = document.getElementById("space-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      let width = 0;
+      let height = 0;
+      let stars = [];
+      let dust = [];
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const starCount = Math.min(200, Math.max(80, Math.floor((width * height) / 9000)));
+        const palette = ["#ffffff", "#fbcfe8", "#f9a8d4", "#ddd6fe", "#bae6fd"];
+        stars = Array.from({ length: starCount }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 1.5 + 0.35,
+          alpha: Math.random() * 0.7 + 0.2,
+          twinkleSpeed: Math.random() * 0.025 + 0.006,
+          phase: Math.random() * Math.PI * 2,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        }));
+
+        dust = Array.from({ length: 22 }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.2,
+          vy: (Math.random() - 0.5) * 0.15 - 0.05,
+          size: Math.random() * 2.2 + 1,
+          alpha: Math.random() * 0.32 + 0.1,
+          tint: Math.random() > 0.45 ? "244, 114, 182" : "168, 85, 247"
+        }));
+      }
+
+      function draw(now) {
+        ctx.clearRect(0, 0, width, height);
+        for (const s of stars) {
+          const pulse = 0.55 + 0.45 * Math.sin(now * s.twinkleSpeed + s.phase);
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, s.alpha * pulse);
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        for (const p of dust) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < -20) p.x = width + 20;
+          if (p.x > width + 20) p.x = -20;
+          if (p.y < -20) p.y = height + 20;
+          if (p.y > height + 20) p.y = -20;
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 4);
+          grad.addColorStop(0, `rgba(${p.tint}, ${p.alpha})`);
+          grad.addColorStop(1, `rgba(${p.tint}, 0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+      requestAnimationFrame(draw);
+    })();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDwLf3n5TvLE7-Da9vozLTY70uaH22sB_w",
+      authDomain: "soop-song-list.firebaseapp.com",
+      databaseURL: "https://soop-song-list-default-rtdb.firebaseio.com",
+      projectId: "soop-song-list",
+      storageBucket: "soop-song-list.firebasestorage.app",
+      messagingSenderId: "273925067388",
+      appId: "1:273925067388:web:9d6bc5f716b1c8f2146ff9",
+      measurementId: "G-Y4B6DFZF3X"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const bjId = (params.get("bj") || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+
+    let songs = [];
+    let channelName = "";
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      if (!box) return;
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s";
+        setTimeout(() => el.remove(), 260);
+      }, 2200);
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateHeader() {
+      const heading = document.getElementById("channel-heading");
+      const countPill = document.getElementById("song-count-pill");
+      const titleLabel = channelName ? `${channelName} 노래책` : "시청자 노래책";
+      heading.textContent = titleLabel;
+      document.title = titleLabel;
+      countPill.innerHTML = `총 <strong>${songs.length}</strong>곡`;
+    }
+
+    window.copySongTitle = async function (title) {
+      if (!title) return;
+      try {
+        await navigator.clipboard.writeText(title);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = title;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      showToast(`복사됨: ${title}`);
+    };
+
+    window.copyShareLink = function () {
+      const url = window.location.href;
+      navigator.clipboard.writeText(url)
+        .then(() => showToast("시청자 노래책 주소가 복사되었습니다."))
+        .catch(() => prompt("주소를 복사하세요:", url));
+    };
+
+    window.renderSongbook = function () {
+      const ul = document.getElementById("songbook-list");
+      if (!bjId) {
+        ul.innerHTML = `<li class="empty-state non-interactive">주소창에 <code>?bj=채널ID</code>를 붙여 접속해주세요.<br />예: <code>viewer.html?bj=abc123xyz</code></li>`;
+        return;
+      }
+
+      const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+      const sortMode = document.getElementById("sort-select").value;
+
+      let filtered = songs.filter((s) => (s.title || "").toLowerCase().includes(q));
+      if (sortMode === "recent") {
+        filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      } else {
+        filtered.sort((a, b) => (a.title || "").localeCompare(b.title || "", "ko"));
+      }
+
+      if (!filtered.length) {
+        ul.innerHTML = `<li class="empty-state non-interactive">${q ? "검색 결과가 없습니다." : "등록된 노래가 아직 없습니다."}</li>`;
+        return;
+      }
+
+      ul.innerHTML = "";
+      filtered.forEach((song) => {
+        const title = song.title || "";
+        const safeTitle = title.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        const li = document.createElement("li");
+        li.title = "클릭하여 제목 복사";
+        li.onclick = () => window.copySongTitle(title);
+        li.innerHTML = `
+          <span class="song-title-text">${escapeHtml(title)}</span>
+          <span class="copy-tag">복사</span>
+        `;
+        ul.appendChild(li);
+      });
+    };
+
+    if (!bjId) {
+      updateHeader();
+      renderSongbook();
+    } else {
+      onValue(ref(db, `streamers/${bjId}/profile`), (snap) => {
+        const prof = snap.val() || {};
+        channelName = prof.adminName || "";
+        updateHeader();
+      });
+
+      onValue(ref(db, `streamers/${bjId}/songs`), (snap) => {
+        const val = snap.val();
+        songs = val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : [];
+        updateHeader();
+        renderSongbook();
+      });
+    }
+  </script>
+</body>
+</html>
