@@ -166,6 +166,13 @@
       border-bottom: 1px solid var(--border);
     }
     li:last-child { border-bottom: none; }
+    li.is-done .meta {
+      opacity: 0.58;
+    }
+    li.is-done .song-title-text {
+      text-decoration: line-through;
+      color: var(--sub);
+    }
     .meta {
       display: flex;
       flex-direction: column;
@@ -197,6 +204,18 @@
       background: rgba(59, 130, 246, 0.16);
       color: #93c5fd;
       border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+    .done-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      flex-shrink: 0;
     }
     .yt-pill {
       display: inline-flex;
@@ -325,7 +344,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import {
-      getDatabase, ref, push, onValue, remove, set, update, off
+      getDatabase, ref, push, onValue, set, update, off
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
     // ==========================================
@@ -380,9 +399,10 @@
     }
 
     function refreshUi() {
+      const remainingCount = requestQueue.filter((r) => !r.completed).length;
       document.getElementById("active-bj-label").textContent = activeBjId;
       document.getElementById("song-count").textContent = `${allSongs.length}곡`;
-      document.getElementById("req-count").textContent = `${requestQueue.length}곡 대기`;
+      document.getElementById("req-count").textContent = `${remainingCount}곡 대기`;
 
       const allowed = canManageChannel();
       document.getElementById("auth-status-label").textContent =
@@ -391,8 +411,8 @@
       document.getElementById("new-song").disabled = !allowed;
       document.getElementById("new-song-url").disabled = !allowed;
       document.getElementById("manage-hint").textContent = allowed
-        ? `'${activeBjId}' 채널 노래책 추가/삭제 및 유튜브 자동 검색 연결이 활성화되었습니다.`
-        : `노래 추가/삭제 및 유튜브 링크 수정은 '${activeBjId}' 스트리머로 로그인해야 가능합니다.`;
+        ? `'${activeBjId}' 채널 노래책 추가/삭제, 완료 표시 및 유튜브 자동 검색이 활성화되었습니다.`
+        : `노래 추가/삭제 및 완료 처리는 '${activeBjId}' 스트리머로 로그인해야 가능합니다.`;
 
       const authEl = document.getElementById("auth-controls");
       if (loggedInStreamerId) {
@@ -614,7 +634,7 @@
 
     window.deleteSong = function (songId) {
       if (!canManageChannel()) return alert("현재 채널의 스트리머 인증이 필요합니다.");
-      remove(ref(db, `streamers/${activeBjId}/songs/${songId}`));
+      update(ref(db, `streamers/${activeBjId}/songs/${songId}`), null);
     };
 
     window.quickRequest = async function (songId, title, existingVideoId = "") {
@@ -629,6 +649,7 @@
         memo: title,
         videoId,
         category: "라이브",
+        completed: false,
         createdAt: Date.now()
       });
     };
@@ -658,6 +679,7 @@
         memo,
         videoId,
         category: "신청곡",
+        completed: false,
         createdAt: Date.now()
       });
       memoEl.value = "";
@@ -710,23 +732,26 @@
       requestQueue.forEach((req, idx) => {
         const memo = req.memo || "";
         const isLive = req.category === "라이브";
+        const isDone = Boolean(req.completed);
         const catLabel = isLive ? "라이브" : "신청곡";
         const catClass = isLive ? "cat-live" : "cat-req";
-        const subText = req.videoId
-          ? `${isLive ? "스트리머 라이브" : "신청곡"} · 유튜브 ID: ${escapeHtml(req.videoId)}`
-          : (isLive ? "스트리머 라이브 (유튜브 미연결)" : "메모 전용 (유튜브 미연결)");
+        const statusText = isDone ? "완료됨" : (isLive ? "스트리머 라이브" : "신청곡");
+        const ytText = req.videoId ? `유튜브 ID: ${escapeHtml(req.videoId)}` : "유튜브 미연결";
         const rawSafeMemo = memo.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         const displaySafeMemo = `[${catLabel}] ${memo}`.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
         const li = document.createElement("li");
+        if (isDone) li.classList.add("is-done");
+
         li.innerHTML = `
           <div class="meta">
             <div class="title-line">
               <strong>${idx + 1}.</strong>
               <span class="cat-badge ${catClass}">${catLabel}</span>
-              <strong>${escapeHtml(memo)}</strong>
+              ${isDone ? `<span class="done-badge">완료</span>` : ""}
+              <strong class="song-title-text">${escapeHtml(memo)}</strong>
             </div>
-            <span class="sub">${subText}</span>
+            <span class="sub">${statusText} · ${ytText}</span>
           </div>
           <div class="actions">
             ${req.videoId
@@ -734,20 +759,24 @@
               : `<button class="yt" onclick="autoSearchAndPlayRequest('${req.id}', '${rawSafeMemo}', ${isLive})">자동검색 재생</button>`
             }
             ${allowed ? `<button class="ghost" onclick="linkRequestYoutube('${req.id}', '${req.videoId || ""}')">${req.videoId ? "링크수정" : "직접링크"}</button>` : ""}
-            <button class="danger" ${allowed ? "" : "disabled"} onclick="completeRequest('${req.id}')">완료</button>
+            <button class="${isDone ? "ghost" : "danger"}" ${allowed ? "" : "disabled"} onclick="toggleCompleteRequest('${req.id}', ${!isDone})">${isDone ? "완료해제" : "완료"}</button>
           </div>
         `;
         ul.appendChild(li);
       });
     }
 
-    window.completeRequest = function (reqId) {
+    window.toggleCompleteRequest = function (reqId, nextCompleted) {
       if (!canManageChannel()) return alert("현재 채널의 스트리머 인증이 필요합니다.");
-      if (window.__currentPlayingReqId === reqId) {
+      if (nextCompleted && window.__currentPlayingReqId === reqId) {
         window.__currentPlayingReqId = null;
       }
-      remove(ref(db, `streamers/${activeBjId}/requests/${reqId}`));
+      update(ref(db, `streamers/${activeBjId}/requests/${reqId}`), {
+        completed: Boolean(nextCompleted)
+      });
     };
+
+    window.canManageChannelNow = () => canManageChannel();
 
     function extractVideoId(url) {
       if (!url) return "";
@@ -787,7 +816,7 @@
         events: {
           onStateChange: (e) => {
             if (e.data === YT.PlayerState.ENDED) {
-              advanceToNextKeepQueue();
+              markFinishedAndAdvance(true);
             }
           }
         }
@@ -817,15 +846,21 @@
       if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
     }
 
-    function advanceToNextKeepQueue() {
+    function markFinishedAndAdvance(markCompleted) {
       const queue = window.getRequestQueue ? window.getRequestQueue() : [];
+      const canManage = window.canManageChannelNow ? window.canManageChannelNow() : false;
       const activeReqId = window.__currentPlayingReqId;
 
       const currentIndex = activeReqId
         ? queue.findIndex((item) => item.id === activeReqId)
         : -1;
 
-      const nextItem = currentIndex >= 0 ? queue[currentIndex + 1] : null;
+      const currentItem = currentIndex >= 0 ? queue[currentIndex] : null;
+      const nextItem = queue.slice(currentIndex + 1).find((item) => !item.completed) || null;
+
+      if (markCompleted && currentItem && canManage && window.toggleCompleteRequest) {
+        window.toggleCompleteRequest(currentItem.id, true);
+      }
 
       if (nextItem) {
         const prefix = nextItem.category === "라이브" ? "[라이브]" : "[신청곡]";
@@ -844,7 +879,7 @@
     function nextSong() {
       const queue = window.getRequestQueue ? window.getRequestQueue() : [];
       if (!queue || !queue.length) return alert("대기 중인 신청곡이 없습니다.");
-      advanceToNextKeepQueue();
+      markFinishedAndAdvance(false);
     }
   </script>
 </body>
