@@ -161,6 +161,7 @@
       .replace(/[^a-z0-9_-]/g, "") || "sakuradansu";
     const hideDelayMs = Math.max(1000, Number(params.get("hideAfter") || 3500));
     const pos = (params.get("pos") || "center").toLowerCase();
+    const isPreviewMode = params.get("preview") === "1";
 
     if (pos === "top" || pos === "bottom") {
       document.body.classList.add(`pos-${pos}`);
@@ -182,8 +183,10 @@
       if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
     }
 
-    function runOverlaySpin(payload) {
+    function runOverlaySpin(payload, options = {}) {
+      const stayVisible = Boolean(options.stayVisible);
       clearTimers();
+
       const candidates = Array.isArray(payload.candidates) && payload.candidates.length
         ? payload.candidates
         : [payload.winnerTitle || "추천 곡"];
@@ -208,11 +211,15 @@
           stageEl.classList.remove("is-spinning");
           stageEl.classList.add("is-won");
           pointerEl.textContent = "★ 당첨 곡 ★";
-          statusEl.textContent = "라이브 대기열에 추가되었습니다!";
+          statusEl.textContent = stayVisible
+            ? "미리보기 모드 (위치·크기 확인용)"
+            : "라이브 대기열에 추가되었습니다!";
 
-          hideTimer = setTimeout(() => {
-            wrapEl.classList.remove("is-visible");
-          }, hideDelayMs);
+          if (!stayVisible) {
+            hideTimer = setTimeout(() => {
+              wrapEl.classList.remove("is-visible");
+            }, hideDelayMs);
+          }
           return;
         }
 
@@ -223,6 +230,21 @@
       }
 
       tick();
+    }
+
+    if (isPreviewMode) {
+      runOverlaySpin(
+        {
+          winnerTitle: "이문세 - 옛사랑",
+          candidates: [
+            "이문세 - 옛사랑",
+            "윤하 - 사건의 지평선",
+            "샤프 - 연극이 끝난 후",
+            "김필선 - 삿포로에 갈까요"
+          ]
+        },
+        { stayVisible: true }
+      );
     }
 
     const overlayRef = ref(db, `streamers/${bjId}/roulette_overlay`);
@@ -238,7 +260,7 @@
 
       if (val.spinId === lastHandledSpinId) return;
       lastHandledSpinId = val.spinId;
-      runOverlaySpin(val);
+      runOverlaySpin(val, { stayVisible: isPreviewMode });
     });
   </script>
 </body>
