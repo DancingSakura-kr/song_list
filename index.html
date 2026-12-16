@@ -50,7 +50,6 @@
       overflow-x: hidden;
     }
 
-    /* 우주 별빛 & 성운 레이어 */
     .space-canvas {
       position: fixed;
       inset: 0;
@@ -130,7 +129,6 @@
       transform: scale(0.97);
     }
 
-    /* 기울어진 우주 궤도 라인 */
     .ring-cosmic-tilt {
       position: absolute;
       width: 310px;
@@ -154,7 +152,6 @@
       animation: orbitTiltDot 9s linear infinite;
     }
 
-    /* 1. 최외곽 빛나는 노드 링 */
     .ring-outer-nodes {
       position: absolute;
       inset: 6px;
@@ -177,7 +174,6 @@
     .ring-outer-nodes span:nth-child(3) { left: -4.5px; top: 50%; margin-top: -4.5px; background: #c084fc; }
     .ring-outer-nodes span:nth-child(4) { right: -4.5px; top: 50%; margin-top: -4.5px; }
 
-    /* 2. 이중 세그먼트 호 링 (시계 방향) */
     .ring-arc-cw {
       position: absolute;
       inset: 22px;
@@ -191,7 +187,6 @@
       animation: ringSpinCW 7.5s linear infinite;
     }
 
-    /* 3. 역방향 빛의 궤도 링 (반시계 방향) */
     .ring-arc-ccw {
       position: absolute;
       inset: 40px;
@@ -202,7 +197,6 @@
       animation: ringSpinCCW 11s linear infinite;
     }
 
-    /* 4. 촘촘한 눈금 틱 링 */
     .ring-ticks {
       position: absolute;
       inset: 58px;
@@ -219,7 +213,6 @@
       animation: ringSpinCW 28s linear infinite;
     }
 
-    /* 중앙 심플 벚꽃 배지 (회전 없음) */
     .sakura-core {
       position: relative;
       z-index: 2;
@@ -323,7 +316,7 @@
       text-shadow: 0 0 20px rgba(244, 114, 182, 0.45);
     }
 
-    /* 메인 앱 컨테이너 (로그인 시 확대 등장) */
+    /* 메인 앱 컨테이너 */
     .wrap {
       position: relative;
       z-index: 2;
@@ -521,7 +514,7 @@
       flex-wrap: wrap;
     }
 
-    input, select {
+    input, select, textarea {
       flex: 1;
       min-width: 0;
       padding: 9px 12px;
@@ -533,13 +526,19 @@
       font-family: inherit;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
+    textarea {
+      width: 100%;
+      resize: vertical;
+      min-height: 150px;
+      line-height: 1.5;
+    }
     select { flex: 0 0 auto; cursor: pointer; }
-    input:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--sakura-bright);
       box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.22);
     }
-    input:disabled, select:disabled {
+    input:disabled, select:disabled, textarea:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
@@ -748,6 +747,92 @@
       flex-wrap: wrap;
     }
 
+    /* 메모장 텍스트 → JSON 가져오기 모달 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 6000;
+      background: rgba(4, 2, 8, 0.78);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      background: rgba(20, 12, 28, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(244, 114, 182, 0.20);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+    .mode-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 520px) {
+      .mode-selector { grid-template-columns: 1fr; }
+    }
+    .mode-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+    .mode-option input[type="radio"] {
+      flex: 0 0 auto;
+      margin-top: 2px;
+      accent-color: var(--accent);
+    }
+    .json-preview-box {
+      background: rgba(8, 5, 13, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      max-height: 140px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--sakura-bright);
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+    }
+
     .toast-box {
       position: fixed;
       right: 20px;
@@ -775,7 +860,6 @@
   </style>
 </head>
 <body>
-  <!-- 우주 별빛 & 은하수 입자 캔버스 -->
   <canvas class="space-canvas" id="space-canvas"></canvas>
   <div class="space-vignette"></div>
 
@@ -928,6 +1012,7 @@
         <div class="backup-bar" id="backup-bar">
           <span class="sub">노래책 백업 및 복원</span>
           <div class="actions">
+            <button class="ok mini" onclick="openMemoImportModal()">메모장 → JSON 적용</button>
             <button class="ghost mini" onclick="exportSongsJson()">JSON 내보내기</button>
             <button class="ghost mini" onclick="importSongsJson()">JSON 불러오기</button>
           </div>
@@ -936,10 +1021,73 @@
     </div>
   </div>
 
+  <!-- 메모장 텍스트 → JSON 자동 변환 & 적용 모달 -->
+  <div class="modal-backdrop" id="memo-import-modal" onclick="if(event.target===this) closeMemoImportModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">📝 메모장 텍스트 → JSON 자동 변환 & 적용</div>
+        <button class="ghost mini" onclick="closeMemoImportModal()">✕ 닫기</button>
+      </div>
+
+      <div class="hint" style="margin-bottom:0;">
+        메모장에 적어둔 노래 목록을 붙여넣거나 <code>.txt</code> 파일을 선택하세요. 한 줄당 한 곡으로 인식되며, 뒤에 <code>| 유튜브링크</code>를 붙이면 링크도 함께 연결됩니다.
+      </div>
+
+      <div class="row" style="margin-bottom:0;">
+        <button class="ghost mini" onclick="triggerTxtFileUpload()">📄 .txt 파일 불러오기</button>
+        <button class="ghost mini" onclick="fillSampleMemoText()">예시 채우기</button>
+        <span class="sub" id="parsed-song-summary" style="margin-left:auto;">인식된 곡: 0곡</span>
+      </div>
+
+      <textarea
+        id="memo-raw-input"
+        oninput="updateJsonPreview()"
+        placeholder="예시:
+아이유 - 밤편지
+요아소비 - 밤을 달리다 | https://youtu.be/x8VYWJFUhSI
+김필선 - 삿포로에 갈까요"
+      ></textarea>
+
+      <div class="mode-selector">
+        <label class="mode-option">
+          <input type="radio" name="import-mode" value="keep" checked onchange="updateJsonPreview()" />
+          <div>
+            <strong>기존 노래 유지(추가)</strong><br />
+            <span class="sub">현재 노래책 곡을 남기고 새 곡만 추가합니다.</span>
+          </div>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="import-mode" value="replace" onchange="updateJsonPreview()" />
+          <div>
+            <strong>기존 노래 삭제 후 적용</strong><br />
+            <span class="sub">현재 노래를 모두 지우고 변환된 곡으로 교체합니다.</span>
+          </div>
+        </label>
+      </div>
+
+      <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--sub); cursor:pointer;">
+        <input type="checkbox" id="skip-duplicate-songs" checked onchange="updateJsonPreview()" style="flex:0 0 auto;" />
+        <span>이미 등록된 동일 제목의 곡은 건너뛰기</span>
+      </label>
+
+      <div>
+        <div class="sub" style="margin-bottom:4px;">자동 변환된 JSON 미리보기</div>
+        <div class="json-preview-box" id="memo-json-preview">[]</div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="ghost mini" onclick="downloadConvertedJson()">JSON 파일 저장</button>
+        <div class="actions">
+          <button class="ghost" onclick="closeMemoImportModal()">취소</button>
+          <button class="ok" id="btn-apply-memo-json" onclick="applyConvertedMemoSongs()">노래책에 적용</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-box" id="toast-box"></div>
 
   <script>
-    // 우주 별빛, 은하수 먼지, 벚꽃 성운 파티클 렌더링
     (function initSpaceCanvas() {
       const canvas = document.getElementById("space-canvas");
       if (!canvas) return;
@@ -986,7 +1134,6 @@
       function draw(now) {
         ctx.clearRect(0, 0, width, height);
 
-        // 은하수 사선 글로우 띠
         const bandGrad = ctx.createLinearGradient(0, height * 0.85, width, height * 0.12);
         bandGrad.addColorStop(0, "rgba(139, 92, 246, 0)");
         bandGrad.addColorStop(0.35, "rgba(244, 114, 182, 0.045)");
@@ -995,7 +1142,6 @@
         ctx.fillStyle = bandGrad;
         ctx.fillRect(0, 0, width, height);
 
-        // 반짝이는 별들
         for (const s of stars) {
           const pulse = 0.55 + 0.45 * Math.sin(now * s.twinkleSpeed + s.phase);
           ctx.save();
@@ -1019,7 +1165,6 @@
           ctx.restore();
         }
 
-        // 부유하는 성운 입자
         for (const p of dust) {
           p.x += p.vx;
           p.y += p.vy;
@@ -1070,9 +1215,6 @@
     };
 
     const YOUTUBE_API_KEY = "AIzaSyB27VUnra2YpBUO2FxJJJR-PbH8qVDYPgo";
-
-    // 비워두면 Google 로그인한 모든 사용자가 관리 가능, 이메일을 넣으면 해당 계정만 관리 가능
-    // 예: const ADMIN_EMAILS = ["myemail@gmail.com"];
     const ADMIN_EMAILS = [];
 
     const hasYoutubeApiKey = Boolean(YOUTUBE_API_KEY && !YOUTUBE_API_KEY.startsWith("YOUR_"));
@@ -1766,6 +1908,190 @@
       showToast("대기열을 전체 삭제했습니다.");
     };
 
+    // ==========================================
+    // 6. 메모장 텍스트 → JSON 자동 변환 & 적용
+    // ==========================================
+    function parseMemoTextToSongArray(rawText) {
+      const text = (rawText || "").trim();
+      if (!text) return [];
+
+      // 이미 JSON 배열 형태인 경우 그대로 파싱
+      if (text.startsWith("[")) {
+        try {
+          const arr = JSON.parse(text);
+          if (Array.isArray(arr)) {
+            return arr
+              .map((item) => {
+                if (typeof item === "string") {
+                  return { title: item.trim(), videoId: "" };
+                }
+                if (item && item.title) {
+                  const vid = item.videoId
+                    ? (extractVideoId(String(item.videoId)) || String(item.videoId).trim())
+                    : "";
+                  return { title: String(item.title).trim(), videoId: vid };
+                }
+                return null;
+              })
+              .filter((x) => x && x.title);
+          }
+        } catch {
+          // 일반 줄바꿈 텍스트로 폴백
+        }
+      }
+
+      const lines = text.split(/\r?\n/);
+      const results = [];
+
+      for (const rawLine of lines) {
+        let line = rawLine.trim();
+        if (!line) continue;
+        // 앞쪽 번호 매기기(예: "1. ", "01) ") 제거
+        line = line.replace(/^\d+[\.)]\s*/, "").trim();
+        if (!line) continue;
+
+        let title = line;
+        let videoId = "";
+
+        // 구분자(| 또는 탭) 뒤의 유튜브 링크 추출
+        const sepMatch = line.match(/^(.+?)\s*(?:\||\t)\s*(.+)$/);
+        if (sepMatch) {
+          title = sepMatch[1].trim();
+          const rightPart = sepMatch[2].trim();
+          videoId = extractVideoId(rightPart) || "";
+        } else {
+          // 줄 끝 단독 유튜브 URL 분리
+          const urlMatch = line.match(/^(.*?)\s+(https?:\/\/(?:www\.)?(?:youtu\.be\/|youtube\.com\/)\S+)$/i);
+          if (urlMatch) {
+            title = urlMatch[1].trim();
+            videoId = extractVideoId(urlMatch[2].trim()) || "";
+          }
+        }
+
+        if (title) {
+          results.push({ title, videoId });
+        }
+      }
+
+      return results;
+    }
+
+    function getSelectedImportMode() {
+      const checked = document.querySelector('input[name="import-mode"]:checked');
+      return checked ? checked.value : "keep";
+    }
+
+    window.openMemoImportModal = function () {
+      if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+      document.getElementById("memo-import-modal").classList.add("is-open");
+      updateJsonPreview();
+      document.getElementById("memo-raw-input").focus();
+    };
+
+    window.closeMemoImportModal = function () {
+      document.getElementById("memo-import-modal").classList.remove("is-open");
+    };
+
+    window.fillSampleMemoText = function () {
+      document.getElementById("memo-raw-input").value =
+        "아이유 - 밤편지\n" +
+        "요아소비 - 밤을 달리다 | https://youtu.be/x8VYWJFUhSI\n" +
+        "10CM - 폰서트";
+      updateJsonPreview();
+    };
+
+    window.triggerTxtFileUpload = function () {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = ".txt,text/plain";
+      input.onchange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const text = await file.text();
+        document.getElementById("memo-raw-input").value = text;
+        updateJsonPreview();
+        showToast(`'${file.name}' 내용을 불러왔습니다.`);
+      };
+      input.click();
+    };
+
+    window.updateJsonPreview = function () {
+      const raw = document.getElementById("memo-raw-input").value;
+      const skipDup = document.getElementById("skip-duplicate-songs").checked;
+      const mode = getSelectedImportMode();
+      let parsed = parseMemoTextToSongArray(raw);
+
+      if (mode === "keep" && skipDup) {
+        const existingTitles = new Set(allSongs.map((s) => (s.title || "").trim().toLowerCase()));
+        parsed = parsed.filter((item) => !existingTitles.has(item.title.toLowerCase()));
+      }
+
+      document.getElementById("parsed-song-summary").textContent = `적용 대상: ${parsed.length}곡`;
+      document.getElementById("memo-json-preview").textContent = JSON.stringify(parsed, null, 2);
+      return parsed;
+    };
+
+    window.downloadConvertedJson = function () {
+      const parsed = updateJsonPreview();
+      if (!parsed.length) return showToast("변환된 곡이 없습니다.");
+      const blob = new Blob([JSON.stringify(parsed, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${activeBjId}_converted_songs.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("변환된 JSON 파일을 저장했습니다.");
+    };
+
+    window.applyConvertedMemoSongs = async function () {
+      if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+      const mode = getSelectedImportMode();
+      const parsed = updateJsonPreview();
+
+      if (!parsed.length && mode === "keep") {
+        return showToast("추가할 새 노래가 없습니다.");
+      }
+
+      if (mode === "replace") {
+        const ok = confirm(
+          `기존 등록된 ${allSongs.length}곡을 모두 삭제하고 새로 변환된 ${parsed.length}곡으로 덮어쓸까요?`
+        );
+        if (!ok) return;
+      }
+
+      const btn = document.getElementById("btn-apply-memo-json");
+      btn.disabled = true;
+      btn.textContent = "적용 중...";
+
+      try {
+        if (mode === "replace") {
+          await remove(songsRef);
+        }
+
+        const baseTime = Date.now();
+        for (let i = 0; i < parsed.length; i++) {
+          const item = parsed[i];
+          await push(songsRef, {
+            title: item.title,
+            videoId: item.videoId || "",
+            createdAt: baseTime + i
+          });
+        }
+
+        showToast(
+          mode === "replace"
+            ? `기존 곡 삭제 후 ${parsed.length}곡으로 적용 완료`
+            : `기존 곡 유지 · ${parsed.length}곡 추가 완료`
+        );
+        closeMemoImportModal();
+      } catch {
+        showToast("노래책 적용 중 오류가 발생했습니다.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "노래책에 적용";
+      }
+    };
+
     window.exportSongsJson = function () {
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
       const data = allSongs.map(({ title, videoId }) => ({ title, videoId: videoId || "" }));
@@ -1779,6 +2105,9 @@
 
     window.importSongsJson = function () {
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+      const keepExisting = confirm(
+        "기존 등록된 노래를 유지한 채 불러올까요?\n\n[확인] 기존 노래 유지 + 추가\n[취소] 기존 노래 삭제 후 새로 적용"
+      );
       const input = document.createElement("input");
       input.type = "file";
       input.accept = "application/json";
@@ -1789,18 +2118,26 @@
           const text = await file.text();
           const parsed = JSON.parse(text);
           if (!Array.isArray(parsed)) throw new Error("배열 형식이 아닙니다.");
+          if (!keepExisting) {
+            await remove(songsRef);
+          }
           let added = 0;
-          parsed.forEach((item) => {
+          const baseTime = Date.now();
+          for (const item of parsed) {
             if (item && item.title) {
-              push(songsRef, {
+              await push(songsRef, {
                 title: String(item.title).trim(),
                 videoId: item.videoId ? String(item.videoId).trim() : "",
-                createdAt: Date.now()
+                createdAt: baseTime + added
               });
               added++;
             }
-          });
-          showToast(`${added}곡을 노래책에 불러왔습니다.`);
+          }
+          showToast(
+            keepExisting
+              ? `기존 곡 유지 · ${added}곡 추가 완료`
+              : `기존 곡 삭제 후 ${added}곡 적용 완료`
+          );
         } catch {
           showToast("올바른 JSON 백업 파일이 아닙니다.");
         }
