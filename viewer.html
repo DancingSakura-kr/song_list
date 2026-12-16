@@ -100,9 +100,9 @@
       opacity: 1;
       transform: scale(1);
       transition:
-        opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-        visibility 0.45s;
+        opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+        visibility 0.55s;
     }
     .loading-overlay.is-done {
       opacity: 0;
@@ -210,8 +210,8 @@
       opacity: 0;
       transform: translateY(12px) scale(0.98);
       transition:
-        opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .wrap.is-ready {
       opacity: 1;
@@ -572,17 +572,25 @@
 
     let songs = [];
     let isInitialLoadDone = false;
+    const loaderStartTime = performance.now();
+    const MIN_LOADER_MS = 800;
 
     function finishInitialLoading() {
       if (isInitialLoadDone) return;
-      isInitialLoadDone = true;
-      const overlay = document.getElementById("loading-overlay");
-      const wrap = document.getElementById("viewer-wrap");
-      if (overlay) overlay.classList.add("is-done");
-      if (wrap) wrap.classList.add("is-ready");
+      const elapsed = performance.now() - loaderStartTime;
+      const remain = Math.max(0, MIN_LOADER_MS - elapsed);
+
+      setTimeout(() => {
+        if (isInitialLoadDone) return;
+        isInitialLoadDone = true;
+        const overlay = document.getElementById("loading-overlay");
+        const wrap = document.getElementById("viewer-wrap");
+        if (overlay) overlay.classList.add("is-done");
+        if (wrap) wrap.classList.add("is-ready");
+      }, remain);
     }
 
-    setTimeout(finishInitialLoading, 2500);
+    setTimeout(finishInitialLoading, 4000);
 
     function showToast(msg) {
       const box = document.getElementById("toast-box");
@@ -668,7 +676,7 @@
     if (!bjId) {
       updateHeader();
       renderSongbook();
-      setTimeout(finishInitialLoading, 350);
+      finishInitialLoading();
     } else {
       onValue(ref(db, `streamers/${bjId}/songs`), (snap) => {
         const val = snap.val();
