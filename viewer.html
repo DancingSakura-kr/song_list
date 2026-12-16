@@ -100,15 +100,16 @@
       opacity: 1;
       transform: scale(1);
       transition:
-        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-        visibility 0.65s;
+        opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .loading-overlay.is-finishing {
+      opacity: 0;
+      transform: scale(1.18);
+      pointer-events: none;
     }
     .loading-overlay.is-done {
-      opacity: 0;
-      transform: scale(1.14);
-      visibility: hidden;
-      pointer-events: none;
+      display: none;
     }
 
     .loader-ring-wrap {
@@ -118,6 +119,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: transform 0.58s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .loading-overlay.is-finishing .loader-ring-wrap {
+      transform: scale(1.08);
     }
 
     .loader-outer-ring {
@@ -180,6 +185,22 @@
       color: var(--sub);
       letter-spacing: -0.01em;
       text-shadow: 0 0 18px rgba(244, 114, 182, 0.45);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .loading-overlay.is-finishing .loader-hint {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    /* 마무리 가속 회전 */
+    .loading-overlay.is-finishing .loader-outer-ring {
+      animation: loaderAccelCW 0.58s cubic-bezier(0.55, 0.05, 0.85, 0.35) forwards;
+    }
+    .loading-overlay.is-finishing .loader-arc-cw {
+      animation: loaderAccelCW 0.58s cubic-bezier(0.65, 0, 0.9, 0.25) forwards;
+    }
+    .loading-overlay.is-finishing .loader-arc-ccw {
+      animation: loaderAccelCCW 0.58s cubic-bezier(0.65, 0, 0.9, 0.25) forwards;
     }
 
     @keyframes loaderSpinCW {
@@ -189,6 +210,14 @@
     @keyframes loaderSpinCCW {
       from { transform: rotate(360deg); }
       to { transform: rotate(0deg); }
+    }
+    @keyframes loaderAccelCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(720deg); }
+    }
+    @keyframes loaderAccelCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(-360deg); }
     }
     @keyframes loaderPulseWave {
       0% { transform: scale(1); opacity: 0.85; }
@@ -594,22 +623,30 @@
 
     const COPY_PREFIX = "𓊆𝐵𝑔𝑚 𝑅𝑒𝑞𝑢𝑒𝑠𝑡𓊇 ";
     let songs = [];
+    let isInitialLoadStarted = false;
     let isInitialLoadDone = false;
     const loaderStartTime = performance.now();
     const MIN_LOADER_MS = 1200;
 
     function finishInitialLoading() {
-      if (isInitialLoadDone) return;
+      if (isInitialLoadStarted || isInitialLoadDone) return;
+      isInitialLoadStarted = true;
+
       const elapsed = performance.now() - loaderStartTime;
       const remain = Math.max(0, MIN_LOADER_MS - elapsed);
 
       setTimeout(() => {
         if (isInitialLoadDone) return;
-        isInitialLoadDone = true;
         const overlay = document.getElementById("loading-overlay");
         const wrap = document.getElementById("viewer-wrap");
-        if (overlay) overlay.classList.add("is-done");
+        if (overlay) overlay.classList.add("is-finishing");
         if (wrap) wrap.classList.add("is-ready");
+
+        setTimeout(() => {
+          if (isInitialLoadDone) return;
+          isInitialLoadDone = true;
+          if (overlay) overlay.classList.add("is-done");
+        }, 620);
       }, remain);
     }
 
