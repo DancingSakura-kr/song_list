@@ -1147,7 +1147,6 @@
           <span class="brand-dot" id="req-status-dot"></span>
           <span>노래책 & 신청곡</span>
         </div>
-        <span class="pill" id="account-pill">계정: <strong>미연결</strong></span>
       </div>
       <div class="bar-group" id="auth-controls">
         <button class="ghost" onclick="logoutGoogle()">Google 로그아웃</button>
@@ -1667,7 +1666,7 @@
       if (!activeBjId) return showToast("로그인 후 사용할 수 있습니다.");
       const overlayUrl = buildObsOverlayUrl();
       navigator.clipboard.writeText(overlayUrl)
-        .then(() => showToast("현재 구글 계정 전용 룰렛 오버레이 주소가 복사되었습니다."))
+        .then(() => showToast("선곡 룰렛 송출 오버레이 주소가 복사되었습니다."))
         .catch(() => prompt("오버레이 주소를 복사하세요:", overlayUrl));
     };
 
@@ -1835,14 +1834,6 @@
 
     function refreshUi() {
       const allowed = canManageChannel();
-      const accountPill = document.getElementById("account-pill");
-      if (accountPill) {
-        const label = currentGoogleUser
-          ? (currentGoogleUser.displayName || currentGoogleUser.email || activeBjId)
-          : "미연결";
-        accountPill.innerHTML = `계정: <strong>${escapeHtml(label)}</strong>`;
-      }
-
       const visibleSongCount = allowed ? allSongs.length : 0;
       const ytPending = allowed ? youtubeQueue.filter((r) => !r.completed).length : 0;
       const livePending = allowed ? liveQueue.filter((r) => !r.completed).length : 0;
@@ -2263,7 +2254,7 @@
             updatedAt: Date.now()
           });
         }
-        showToast(`${user.displayName || user.email} 계정 전용 공간에 연결되었습니다.`);
+        showToast(`${user.displayName || user.email} 님으로 로그인되었습니다.`);
       } catch (err) {
         setGateLoading(false, "벚꽃을 클릭하여 Google 로그인");
         if (err?.code === "auth/popup-closed-by-user") {
