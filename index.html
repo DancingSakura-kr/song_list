@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>스트리머 노래책 & 신청곡 플레이어 v2.2</title>
+  <title>스트리머 노래책 & 신청곡 플레이어 v2.3</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <style>
@@ -468,6 +468,7 @@
     .songbook-card {
       display: flex;
       flex-direction: column;
+      height: auto !important;
     }
 
     .card-header {
@@ -700,9 +701,9 @@
       gap: 8px;
     }
 
-    #song-list.synced-song-list {
-      max-height: none;
-      min-height: 120px;
+    #song-list.fixed-song-list {
+      max-height: 440px;
+      height: 440px !important;
       overflow-y: auto;
     }
 
@@ -1292,7 +1293,7 @@
           <div class="hint" id="manage-hint">제목 위에 커서를 올리면 바로 수정할 수 있고, <strong>추가</strong>를 누르면 라이브 대기열에 들어갑니다. (단축키: Space 재생/일시정지, N 다음 곡)</div>
         </div>
 
-        <ul id="song-list" class="synced-song-list"></ul>
+        <ul id="song-list" class="fixed-song-list"></ul>
 
         <div class="backup-bar" id="backup-bar">
           <span class="sub">노래책 백업 및 복원</span>
@@ -1535,63 +1536,16 @@
     function syncSongbookHeightToPlayer() {
       const songbookCard = document.getElementById("songbook-card");
       const songList = document.getElementById("song-list");
-      const ytQueueBox = document.getElementById("yt-queue-box");
-      const topSection = document.getElementById("songbook-top-section");
-      const backupBar = document.getElementById("backup-bar");
-
-      if (!songbookCard || !songList || !ytQueueBox) return;
-
-      if (window.innerWidth <= 1120) {
-        songbookCard.style.height = "";
-        songList.style.height = "";
-        songList.style.maxHeight = "440px";
-        return;
+      if (songbookCard) {
+        songbookCard.style.height = "auto";
       }
-
-      const cardRect = songbookCard.getBoundingClientRect();
-      const ytRect = ytQueueBox.getBoundingClientRect();
-      if (ytRect.bottom <= 0 || cardRect.top <= 0) return;
-
-      const targetHeight = Math.round(ytRect.bottom - cardRect.top);
-      if (targetHeight <= 0) return;
-
-      songbookCard.style.height = `${targetHeight}px`;
-
-      const styles = window.getComputedStyle(songbookCard);
-      const padTop = parseFloat(styles.paddingTop) || 0;
-      const padBottom = parseFloat(styles.paddingBottom) || 0;
-      const topHeight = topSection ? topSection.getBoundingClientRect().height : 0;
-      const backupHeight =
-        backupBar && window.getComputedStyle(backupBar).display !== "none"
-          ? backupBar.getBoundingClientRect().height + 12
-          : 0;
-
-      const availableListHeight = Math.max(
-        110,
-        Math.floor(targetHeight - padTop - padBottom - topHeight - backupHeight)
-      );
-
-      songList.style.maxHeight = "none";
-      songList.style.height = `${availableListHeight}px`;
+      if (songList) {
+        songList.style.height = "440px";
+        songList.style.maxHeight = "440px";
+      }
     }
 
     window.syncSongbookHeightToPlayer = syncSongbookHeightToPlayer;
-
-    window.addEventListener("DOMContentLoaded", () => {
-      const ytQueueBox = document.getElementById("yt-queue-box");
-      const leftCard = ytQueueBox ? ytQueueBox.closest(".card") : null;
-      if (typeof ResizeObserver !== "undefined") {
-        const ro = new ResizeObserver(() => {
-          requestAnimationFrame(syncSongbookHeightToPlayer);
-        });
-        if (ytQueueBox) ro.observe(ytQueueBox);
-        if (leftCard) ro.observe(leftCard);
-      }
-      window.addEventListener("resize", () => {
-        requestAnimationFrame(syncSongbookHeightToPlayer);
-      });
-      requestAnimationFrame(syncSongbookHeightToPlayer);
-    });
   </script>
 
   <script type="module">
@@ -1738,7 +1692,6 @@
           const btn = document.getElementById("logo-login-btn");
           if (btn) btn.disabled = false;
           isTransitioningToDashboard = false;
-          requestAnimationFrame(() => window.syncSongbookHeightToPlayer && window.syncSongbookHeightToPlayer());
         }, 420);
       } else {
         gate.classList.remove("is-loading", "is-success-zoom");
@@ -1750,7 +1703,6 @@
         main.style.display = "flex";
         main.style.opacity = "1";
         main.style.transform = "scale(1)";
-        requestAnimationFrame(() => window.syncSongbookHeightToPlayer && window.syncSongbookHeightToPlayer());
       }
     }
 
@@ -1807,7 +1759,6 @@
         if (el) el.classList.toggle("active", k === mode);
       });
       renderQueue(type);
-      requestAnimationFrame(() => window.syncSongbookHeightToPlayer && window.syncSongbookHeightToPlayer());
     };
 
     function refreshUi() {
@@ -1878,7 +1829,6 @@
       renderSongs();
       renderQueue("youtube");
       renderQueue("live");
-      requestAnimationFrame(() => window.syncSongbookHeightToPlayer && window.syncSongbookHeightToPlayer());
     }
 
     function subscribeChannel(bjId) {
@@ -2919,7 +2869,6 @@
     window.refreshRequestsView = () => {
       renderQueue("youtube");
       renderQueue("live");
-      requestAnimationFrame(() => window.syncSongbookHeightToPlayer && window.syncSongbookHeightToPlayer());
     };
     window.getYoutubeQueue = () => youtubeQueue;
 
@@ -2968,7 +2917,6 @@
             updateVolumeUi(vol, e.target.isMuted());
             const autoEl = document.getElementById("auto-advance-toggle");
             if (autoEl) autoEl.checked = isAutoAdvanceEnabled;
-            requestAnimationFrame(() => window.syncSongbookHeightToPlayer && window.syncSongbookHeightToPlayer());
           },
           onStateChange: (e) => {
             if (e.data === YT.PlayerState.ENDED) {
