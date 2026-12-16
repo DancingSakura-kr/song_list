@@ -1332,11 +1332,6 @@
         <div class="roulette-reel" id="roulette-reel">두근두근...</div>
         <div class="roulette-status" id="roulette-status">노래 리스트에서 곡을 고르는 중입니다</div>
       </div>
-      <div class="modal-footer" style="justify-content:flex-end;">
-        <div class="actions">
-          <button class="ok" id="btn-roulette-add-now" onclick="addRouletteWinnerNow()">라이브 대기열에 추가</button>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -2177,13 +2172,11 @@
       const pointer = document.querySelector(".roulette-pointer");
       const reel = document.getElementById("roulette-reel");
       const status = document.getElementById("roulette-status");
-      const addNowBtn = document.getElementById("btn-roulette-add-now");
 
       stage.classList.remove("is-won");
       stage.classList.add("is-spinning");
       pointer.textContent = "▼ SPINNING ROULETTE ▼";
       status.textContent = "랜덤 신곡을 추첨하는 중...";
-      addNowBtn.disabled = true;
 
       const targetSong = allSongs[Math.floor(Math.random() * allSongs.length)];
 
@@ -2258,7 +2251,6 @@
         stage.classList.add("is-won");
         pointer.textContent = "★ 당첨 곡 ★";
         status.textContent = "잠시 후 라이브 대기열에 자동으로 추가됩니다!";
-        addNowBtn.disabled = false;
 
         rouletteAutoAddTimer = setTimeout(() => {
           if (rouletteWinnerSong && document.getElementById("roulette-modal").classList.contains("is-open")) {
