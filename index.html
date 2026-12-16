@@ -767,11 +767,6 @@
       color: #34d399;
       border: 1px solid rgba(16, 185, 129, 0.4);
     }
-    .cat-req {
-      background: rgba(255, 0, 51, 0.16);
-      color: #fda4af;
-      border: 1px solid rgba(255, 0, 51, 0.36);
-    }
     .playing-badge {
       display: inline-flex;
       align-items: center;
@@ -1112,7 +1107,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">
-            <span id="left-card-heading">🌸 유튜브 플레이어 & 분리 대기열</span>
+            <span id="left-card-heading"> 유튜브 플레이어 & 분리 대기열</span>
             <span class="pill" id="yt-queue-count">유튜브 0곡</span>
             <span class="pill" id="live-queue-count">라이브 0곡</span>
           </div>
@@ -1156,7 +1151,7 @@
           <div class="sub-queue-box">
             <div class="sub-queue-header">
               <div class="sub-queue-title">
-                <span>🎬 유튜브 대기리스트</span>
+                <span>유튜브 대기리스트</span>
                 <span class="pill" id="yt-list-badge" style="padding:3px 8px; font-size:0.72rem;">0곡</span>
               </div>
               <div class="actions">
@@ -1177,7 +1172,7 @@
           <div class="sub-queue-box">
             <div class="sub-queue-header">
               <div class="sub-queue-title">
-                <span>🎙️ 라이브 대기리스트</span>
+                <span>라이브 대기리스트</span>
                 <span class="pill" id="live-list-badge" style="padding:3px 8px; font-size:0.72rem;">0곡</span>
               </div>
               <div class="actions">
@@ -1200,7 +1195,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">
-            <span>🎤 스트리머 노래 리스트</span>
+            <span>스트리머 노래 리스트</span>
             <span class="pill" id="song-count">0곡</span>
           </div>
           <div class="header-tools">
@@ -2402,8 +2397,7 @@
         const isLive = type === "live";
         const isDone = Boolean(req.completed);
         const isPlaying = !isLive && playingId === req.id;
-        const catLabel = isLive ? "라이브" : "유튜브";
-        const catClass = isLive ? "cat-live" : "cat-req";
+        const badgeHtml = isLive ? `<span class="cat-badge cat-live">라이브</span>` : "";
         const reqBy = req.requester ? `${escapeHtml(req.requester)} · ` : "";
         const statusText = isDone ? "완료" : (isLive ? "라이브 대기" : "유튜브 대기");
         const rawSafeMemo = memo.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
@@ -2427,7 +2421,7 @@
           <div class="meta">
             <div class="title-line">
               <strong>${req.originalIdx + 1}.</strong>
-              <span class="cat-badge ${catClass}">${catLabel}</span>
+              ${badgeHtml}
               ${isPlaying ? `<span class="playing-badge">▶ 재생 중</span>` : ""}
               ${isDone ? `<span class="done-badge">완료</span>` : ""}
               <strong class="song-title-text">${escapeHtml(memo)}</strong>
