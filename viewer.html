@@ -586,11 +586,18 @@
       measurementId: "G-Y4B6DFZF3X"
     };
 
+    // 관리자 페이지에서 구글 로그인 후 저장하는 DB 경로 구조에 맞게 선택하세요.
+    // "users" -> users/{accountId}/songs
+    // "streamers" -> streamers/{accountId}/songs
+    const DB_PATH_MODE = "users";
+
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
     const params = new URLSearchParams(window.location.search);
-    const bjId = (params.get("bj") || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    // 구글 계정 UID(?uid=...) 우선, 기존 ?bj=... 파라미터도 지원
+    const rawAccountKey = (params.get("uid") || params.get("bj") || "").trim();
+    const accountKey = rawAccountKey.replace(/[^a-zA-Z0-9_-]/g, "");
 
     const COPY_PREFIX = "𓊆𝐵𝑔𝑚 𝑅𝑒𝑞𝑢𝑒𝑠𝑡𓊇 ";
     let songs = [];
@@ -663,8 +670,8 @@
 
     window.renderSongbook = function () {
       const ul = document.getElementById("songbook-list");
-      if (!bjId) {
-        ul.innerHTML = `<li class="empty-state non-interactive">주소창에 <code>?bj=채널ID</code>를 붙여 접속해주세요.<br />예: <code>viewer.html?bj=abc123xyz</code></li>`;
+      if (!accountKey) {
+        ul.innerHTML = `<li class="empty-state non-interactive">주소창에 <code>?uid=구글계정UID</code>를 붙여 접속해주세요.<br />예: <code>viewer.html?uid=abc123xyz</code></li>`;
         return;
       }
 
@@ -697,12 +704,13 @@
       });
     };
 
-    if (!bjId) {
+    if (!accountKey) {
       updateHeader();
       renderSongbook();
       finishInitialLoading();
     } else {
-      onValue(ref(db, `streamers/${bjId}/songs`), (snap) => {
+      const songsRef = ref(db, `${DB_PATH_MODE}/${accountKey}/songs`);
+      onValue(songsRef, (snap) => {
         const val = snap.val();
         songs = val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : [];
         updateHeader();
