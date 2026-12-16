@@ -1148,6 +1148,7 @@
         </div>
         <span class="pill">상태: <strong id="auth-status-label">관리자</strong></span>
         <button class="ghost" onclick="copyShareUrl()">링크 복사</button>
+        <button class="purple" onclick="copyObsOverlayUrl()">OBS 오버레이 복사</button>
       </div>
       <div class="bar-group" id="auth-controls">
         <button class="ghost" onclick="logoutGoogle()">Google 로그아웃</button>
@@ -1652,6 +1653,25 @@
       return isAuthorizedAdmin(currentGoogleUser);
     }
 
+    function buildObsOverlayUrl() {
+      const url = new URL(window.location.href);
+      const basePath = url.pathname.endsWith("/")
+        ? url.pathname
+        : url.pathname.replace(/[^/]*$/, "");
+      url.pathname = `${basePath}roulette_overlay.html`;
+      url.search = "";
+      url.hash = "";
+      url.searchParams.set("bj", activeBjId);
+      return url.toString();
+    }
+
+    window.copyObsOverlayUrl = function () {
+      const overlayUrl = buildObsOverlayUrl();
+      navigator.clipboard.writeText(overlayUrl)
+        .then(() => showToast("OBS 룰렛 오버레이 주소가 복사되었습니다."))
+        .catch(() => prompt("OBS 브라우저 소스에 넣을 오버레이 주소를 복사하세요:", overlayUrl));
+    };
+
     function setGateLoading(loading, hintText) {
       const gate = document.getElementById("login-gate");
       const btn = document.getElementById("logo-login-btn");
@@ -2122,7 +2142,6 @@
 
       const targetSong = allSongs[Math.floor(Math.random() * allSongs.length)];
 
-      // 방송 오버레이(roulette_overlay.html)로 실시간 추첨 신호 전송
       const spinId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const sampledCandidates = allSongs
         .map((s) => s.title)
