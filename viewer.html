@@ -100,13 +100,13 @@
       opacity: 1;
       transform: scale(1);
       transition:
-        opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-        visibility 0.55s;
+        opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+        visibility 0.45s;
     }
     .loading-overlay.is-done {
       opacity: 0;
-      transform: scale(1.25);
+      transform: scale(1.22);
       visibility: hidden;
       pointer-events: none;
     }
@@ -126,7 +126,7 @@
       border-radius: 50%;
       border: 1px solid rgba(249, 168, 212, 0.30);
       box-shadow: 0 0 36px rgba(244, 114, 182, 0.22);
-      animation: loaderSpinCW 14s linear infinite;
+      animation: loaderSpinCW 1.6s linear 1 forwards;
     }
 
     .loader-arc-cw {
@@ -137,7 +137,7 @@
       border-top-color: var(--sakura-bright);
       border-right-color: var(--sakura);
       box-shadow: 0 0 24px rgba(244, 114, 182, 0.28);
-      animation: loaderSpinCW 2.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      animation: loaderSpinCW 1.6s cubic-bezier(0.42, 0, 0.58, 1) 1 forwards;
     }
 
     .loader-arc-ccw {
@@ -145,7 +145,7 @@
       inset: 36px;
       border-radius: 50%;
       border: 2px dashed rgba(251, 207, 232, 0.72);
-      animation: loaderSpinCCW 3.4s linear infinite;
+      animation: loaderSpinCCW 1.6s linear 1 forwards;
     }
 
     .loader-pulse {
@@ -154,7 +154,7 @@
       height: 92px;
       border-radius: 50%;
       border: 1.5px solid var(--sakura-bright);
-      animation: loaderPulseWave 1.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      animation: loaderPulseWave 1.6s cubic-bezier(0.16, 1, 0.3, 1) 1 forwards;
     }
 
     .loader-core {
@@ -171,7 +171,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: loaderCoreBreath 1.8s ease-in-out infinite;
+      animation: loaderCoreBreath 1.6s ease-in-out 1 forwards;
     }
 
     .loader-hint {
@@ -192,7 +192,7 @@
     }
     @keyframes loaderPulseWave {
       0% { transform: scale(1); opacity: 0.85; }
-      100% { transform: scale(2.1); opacity: 0; }
+      100% { transform: scale(1.9); opacity: 0; }
     }
     @keyframes loaderCoreBreath {
       0%, 100% { transform: scale(1); }
@@ -210,8 +210,8 @@
       opacity: 0;
       transform: translateY(12px) scale(0.98);
       transition:
-        opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+        opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .wrap.is-ready {
       opacity: 1;
@@ -573,7 +573,7 @@
     let songs = [];
     let isInitialLoadDone = false;
     const loaderStartTime = performance.now();
-    const MIN_LOADER_MS = 2000;
+    const MIN_LOADER_MS = 1600;
 
     function finishInitialLoading() {
       if (isInitialLoadDone) return;
