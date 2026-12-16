@@ -1096,10 +1096,10 @@
 
         <div class="row">
           <input type="text" id="req-nick" style="flex: 0.45;" placeholder="닉네임 (선택)" onkeydown="if(event.key==='Enter') addRequest()" />
-          <input type="text" id="req-memo" placeholder="유튜브 신청곡: 가수 - 제목 (예: 쿠모 - 일기장)" onkeydown="if(event.key==='Enter') addRequest()" />
+          <input type="text" id="req-memo" placeholder="유튜브 신청곡: 가수 - 제목 (원곡 검색)" onkeydown="if(event.key==='Enter') addRequest()" />
         </div>
         <div class="row">
-          <input type="text" id="req-url" placeholder="유튜브 링크 (비워두면 입력어 그대로 검색)" onkeydown="if(event.key==='Enter') addRequest()" />
+          <input type="text" id="req-url" placeholder="유튜브 링크 (비워두면 원곡 그대로 검색)" onkeydown="if(event.key==='Enter') addRequest()" />
           <button class="yt" id="btn-add-req" onclick="addRequest()">+ 유튜브 대기열 추가</button>
         </div>
 
@@ -1169,7 +1169,7 @@
         </div>
 
         <div class="row">
-          <select id="search-suffix" style="flex:1;" title="자동 검색 시 뒤에 붙일 키워드">
+          <select id="search-suffix" style="flex:1;" title="라이브/노래책 자동 검색 시 뒤에 붙일 키워드">
             <option value="" selected>자동검색 키워드: 입력어 그대로 검색 (권장)</option>
             <option value="inst">자동검색 키워드: 가수 - 제목 + inst</option>
             <option value="inst MR">자동검색 키워드: 가수 - 제목 + inst MR</option>
@@ -1768,6 +1768,10 @@
             /\b(inst|instrumental|mr|반주|노래방|karaoke)\b/i.test(titleText)) {
           score += 20;
         }
+      } else {
+        if (/\b(inst|instrumental|mr|반주|노래방|karaoke|8d|sped up|slowed)\b/i.test(titleText)) {
+          score -= 30;
+        }
       }
 
       if (/\b(shorts|쇼츠|teaser|티저|preview|미리보기)\b/i.test(titleText)) {
@@ -2104,7 +2108,7 @@
           </div>
           <div class="actions">
             <button class="ok mini" onclick="addSongToQueue('live', '${song.id}', '${safeTitle}', '${videoId}')">라이브</button>
-            <button class="yt mini" onclick="addSongToQueue('youtube', '${song.id}', '${safeTitle}', '${videoId}')">유튜브</button>
+            <button class="yt mini" onclick="addSongToQueue('live', '${song.id}', '${safeTitle}', '${videoId}')">추가</button>
             <button class="ghost mini" onclick="openCandidatePicker({ title: '${safeTitle}', useSuffix: false, songId: '${song.id}', autoPlay: false })">후보/링크</button>
             <button class="danger mini" onclick="deleteSong('${song.id}')">삭제</button>
           </div>
@@ -2180,7 +2184,8 @@
 
       let videoId = existingVideoId || "";
       if (!videoId && hasYoutubeApiKey) {
-        videoId = await searchYoutubeVideoId(title, true);
+        const useInstSuffix = targetType === "live";
+        videoId = await searchYoutubeVideoId(title, useInstSuffix);
         if (videoId && songId && canManageChannel()) {
           update(ref(db, `streamers/${activeBjId}/songs/${songId}`), { videoId }).catch(() => {});
         }
@@ -2202,7 +2207,7 @@
         showToast(
           targetType === "live"
             ? `[라이브 대기열] '${title}' 추가됨`
-            : `[유튜브 대기열] '${title}' 추가됨`
+            : `[유튜브 대기열] '${title}' 원곡 추가됨`
         );
       } catch (err) {
         showToast(`대기열 추가 실패: ${err?.message || "Firebase 쓰기 권한을 확인하세요"}`);
@@ -2228,9 +2233,9 @@
       }
 
       btn.disabled = true;
-      btn.textContent = "검색 중...";
+      btn.textContent = "원곡 검색 중...";
       if (!videoId && hasYoutubeApiKey) {
-        videoId = await searchYoutubeVideoId(memo, true);
+        videoId = await searchYoutubeVideoId(memo, false);
       }
       btn.disabled = false;
       btn.textContent = "+ 유튜브 대기열 추가";
@@ -2248,7 +2253,7 @@
         });
         memoEl.value = "";
         urlEl.value = "";
-        showToast(`[유튜브 대기열] '${memo}' 등록 완료`);
+        showToast(`[유튜브 대기열] '${memo}' 원곡 등록 완료`);
       } catch (err) {
         showToast(`신청곡 등록 실패: ${err?.message || "Firebase 쓰기 권한을 확인하세요"}`);
       }
@@ -2261,7 +2266,8 @@
         window.openYoutubeSearchTab(memo, false);
         return;
       }
-      const videoId = await searchYoutubeVideoId(memo, true);
+      const useInstSuffix = type === "live";
+      const videoId = await searchYoutubeVideoId(memo, useInstSuffix);
       if (!videoId) {
         showToast("검색 결과가 없어 후보 창을 엽니다.");
         window.openCandidatePicker({ title: memo, useSuffix: false, queueType: type, reqId, autoPlay: true });
@@ -2342,7 +2348,7 @@
             ${allowed ? `<button class="ghost mini" title="아래로" ${req.originalIdx === sourceList.length - 1 ? "disabled" : ""} onclick="moveQueueItem('${type}', ${req.originalIdx}, 1)">▼</button>` : ""}
             ${allowed ? (req.videoId
               ? `<button class="ok mini" onclick="playRequest('${req.videoId}', '${displaySafeMemo}', '${req.id}')">재생</button>`
-              : `<button class="yt mini" onclick="autoSearchAndPlayQueueItem('${type}', '${req.id}', '${rawSafeMemo}')">검색재생</button>`
+              : `<button class="yt mini" onclick="autoSearchAndPlayQueueItem('${type}', '${req.id}', '${rawSafeMemo}')">원곡재생</button>`
             ) : ""}
             ${allowed ? `<button class="ghost mini" onclick="openCandidatePicker({ title: '${rawSafeMemo}', useSuffix: false, queueType: '${type}', reqId: '${req.id}', autoPlay: true })">후보/링크</button>` : ""}
             <button class="${isDone ? "ghost" : "ok"} mini" ${allowed ? "" : "disabled"} onclick="toggleCompleteQueueItem('${type}', '${req.id}', ${!isDone})">${isDone ? "해제" : "완료"}</button>
