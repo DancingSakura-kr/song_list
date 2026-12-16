@@ -1030,7 +1030,7 @@
       </div>
 
       <div class="hint" style="margin-bottom:0;">
-        메모장에 적어둔 노래 목록을 붙여넣거나 <code>.txt</code> 파일을 선택하세요. 한 줄당 한 곡으로 인식되며, 뒤에 <code>| 유튜브링크</code>를 붙이면 링크도 함께 연결됩니다.
+        메모장에 적어둔 노래 목록을 붙여넣거나 <code>.txt</code> 파일을 선택하세요. <code>★가수★</code>와 <code>♩</code>/<code>♬</code> 이모티콘은 자동 제거되고 <code>가수 - 제목</code> 형태로 정리됩니다.
       </div>
 
       <div class="row" style="margin-bottom:0;">
@@ -1043,9 +1043,11 @@
         id="memo-raw-input"
         oninput="updateJsonPreview()"
         placeholder="예시:
-아이유 - 밤편지
-요아소비 - 밤을 달리다 | https://youtu.be/x8VYWJFUhSI
-김필선 - 삿포로에 갈까요"
+★샤프★
+♩연극이 끝난 후
+
+★윤하★
+♬사건의 지평선"
       ></textarea>
 
       <div class="mode-selector">
@@ -1065,10 +1067,16 @@
         </label>
       </div>
 
-      <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--sub); cursor:pointer;">
-        <input type="checkbox" id="skip-duplicate-songs" checked onchange="updateJsonPreview()" style="flex:0 0 auto;" />
-        <span>이미 등록된 동일 제목의 곡은 건너뛰기</span>
-      </label>
+      <div class="row" style="margin-bottom:0; gap:14px;">
+        <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--sub); cursor:pointer;">
+          <input type="checkbox" id="include-artist-prefix" checked onchange="updateJsonPreview()" style="flex:0 0 auto;" />
+          <span><code>★가수★</code>를 <code>가수 - 제목</code> 형태로 앞에 붙이기</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--sub); cursor:pointer;">
+          <input type="checkbox" id="skip-duplicate-songs" checked onchange="updateJsonPreview()" style="flex:0 0 auto;" />
+          <span>이미 등록된 동일 제목의 곡은 건너뛰기</span>
+        </label>
+      </div>
 
       <div>
         <div class="sub" style="margin-bottom:4px;">자동 변환된 JSON 미리보기</div>
@@ -1911,6 +1919,14 @@
     // ==========================================
     // 6. 메모장 텍스트 → JSON 자동 변환 & 적용
     // ==========================================
+    function stripDecorations(text) {
+      return String(text || "")
+        .replace(/[★☆♩♪♬♫♭♮♯◆◇■□●○▶▷▼▽✦✧✨🌸🎤]/g, "")
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
     function parseMemoTextToSongArray(rawText) {
       const text = (rawText || "").trim();
       if (!text) return [];
@@ -1923,54 +1939,72 @@
             return arr
               .map((item) => {
                 if (typeof item === "string") {
-                  return { title: item.trim(), videoId: "" };
+                  const cleaned = stripDecorations(item);
+                  return cleaned ? { title: cleaned, videoId: "" } : null;
                 }
                 if (item && item.title) {
+                  const cleaned = stripDecorations(String(item.title));
                   const vid = item.videoId
                     ? (extractVideoId(String(item.videoId)) || String(item.videoId).trim())
                     : "";
-                  return { title: String(item.title).trim(), videoId: vid };
+                  return cleaned ? { title: cleaned, videoId: vid } : null;
                 }
                 return null;
               })
-              .filter((x) => x && x.title);
+              .filter(Boolean);
           }
         } catch {
-          // 일반 줄바꿈 텍스트로 폴백
+          // 일반 텍스트로 폴백
         }
       }
 
+      const prefixEl = document.getElementById("include-artist-prefix");
+      const includeArtist = prefixEl ? prefixEl.checked : true;
+
       const lines = text.split(/\r?\n/);
       const results = [];
+      let currentArtist = "";
 
       for (const rawLine of lines) {
-        let line = rawLine.trim();
-        if (!line) continue;
-        // 앞쪽 번호 매기기(예: "1. ", "01) ") 제거
-        line = line.replace(/^\d+[\.)]\s*/, "").trim();
-        if (!line) continue;
+        const trimmedRaw = rawLine.trim();
+        if (!trimmedRaw) continue;
 
-        let title = line;
+        // ★가수명★ 패턴 감지 (예: ★샤프★, ★10cm★, ★Winterplay★)
+        const artistMatch = trimmedRaw.match(/^★\s*(.+?)\s*★$/);
+        if (artistMatch) {
+          currentArtist = stripDecorations(artistMatch[1]);
+          continue;
+        }
+
+        // ♩, ♬ 등으로 시작하는 곡 줄 감지
+        const hasNoteMark = /^[♩♪♬♫]/.test(trimmedRaw);
+        let body = trimmedRaw.replace(/^[♩♪♬♫]+\s*/, "").trim();
+        body = body.replace(/^\d+[\.)]\s*/, "").trim();
+
         let videoId = "";
-
-        // 구분자(| 또는 탭) 뒤의 유튜브 링크 추출
-        const sepMatch = line.match(/^(.+?)\s*(?:\||\t)\s*(.+)$/);
+        const sepMatch = body.match(/^(.+?)\s*(?:\||\t)\s*(.+)$/);
         if (sepMatch) {
-          title = sepMatch[1].trim();
-          const rightPart = sepMatch[2].trim();
-          videoId = extractVideoId(rightPart) || "";
+          body = sepMatch[1].trim();
+          videoId = extractVideoId(sepMatch[2].trim()) || "";
         } else {
-          // 줄 끝 단독 유튜브 URL 분리
-          const urlMatch = line.match(/^(.*?)\s+(https?:\/\/(?:www\.)?(?:youtu\.be\/|youtube\.com\/)\S+)$/i);
+          const urlMatch = body.match(/^(.*?)\s+(https?:\/\/(?:www\.)?(?:youtu\.be\/|youtube\.com\/)\S+)$/i);
           if (urlMatch) {
-            title = urlMatch[1].trim();
+            body = urlMatch[1].trim();
             videoId = extractVideoId(urlMatch[2].trim()) || "";
           }
         }
 
-        if (title) {
-          results.push({ title, videoId });
+        const cleanSongTitle = stripDecorations(body);
+        if (!cleanSongTitle) continue;
+
+        let finalTitle = cleanSongTitle;
+        if (includeArtist && currentArtist && !cleanSongTitle.includes(" - ")) {
+          finalTitle = `${currentArtist} - ${cleanSongTitle}`;
+        } else if (!hasNoteMark && !currentArtist) {
+          finalTitle = cleanSongTitle;
         }
+
+        results.push({ title: finalTitle, videoId });
       }
 
       return results;
@@ -1994,9 +2028,11 @@
 
     window.fillSampleMemoText = function () {
       document.getElementById("memo-raw-input").value =
-        "아이유 - 밤편지\n" +
-        "요아소비 - 밤을 달리다 | https://youtu.be/x8VYWJFUhSI\n" +
-        "10CM - 폰서트";
+        "★샤프★\n" +
+        "♩연극이 끝난 후\n\n" +
+        "★윤하★\n" +
+        "♬사건의 지평선\n" +
+        "♬오르트구름";
       updateJsonPreview();
     };
 
