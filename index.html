@@ -2121,6 +2121,21 @@
       addNowBtn.disabled = true;
 
       const targetSong = allSongs[Math.floor(Math.random() * allSongs.length)];
+
+      // 방송 오버레이(roulette_overlay.html)로 실시간 추첨 신호 전송
+      const spinId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const sampledCandidates = allSongs
+        .map((s) => s.title)
+        .filter(Boolean)
+        .slice(0, 40);
+
+      set(ref(db, `streamers/${activeBjId}/roulette_overlay`), {
+        spinId,
+        winnerTitle: targetSong.title || "제목 없음",
+        candidates: sampledCandidates.length ? sampledCandidates : [targetSong.title || "제목 없음"],
+        createdAt: Date.now()
+      }).catch(() => {});
+
       const totalSteps = Math.min(34, Math.max(18, allSongs.length * 2));
       let step = 0;
 
