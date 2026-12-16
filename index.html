@@ -1773,10 +1773,14 @@
       btn.disabled = false;
       btn.textContent = "+ 추가";
 
-      push(songsRef, { title, videoId, createdAt: Date.now() });
-      input.value = "";
-      urlInput.value = "";
-      showToast(videoId ? `'${title}' inst 연결 완료` : `노래책에 '${title}' 추가 완료`);
+      try {
+        await push(songsRef, { title, videoId, createdAt: Date.now() });
+        input.value = "";
+        urlInput.value = "";
+        showToast(videoId ? `'${title}' inst 연결 완료` : `노래책에 '${title}' 추가 완료`);
+      } catch (err) {
+        showToast(`노래 추가 실패: ${err?.message || "권한 또는 네트워크 확인"}`);
+      }
     };
 
     window.autoBindSong = async function (songId, title) {
@@ -1840,15 +1844,21 @@
       if (!isRequestsOpen && !canManageChannel()) {
         return showToast("현재 신청곡 접수가 마감되었습니다.");
       }
+      const targetRef = getQueueRef(targetType);
+      if (!targetRef) {
+        return showToast("대기열 연결이 아직 준비되지 않았습니다.");
+      }
+
       let videoId = existingVideoId || "";
       if (!videoId && hasYoutubeApiKey) {
         videoId = await searchYoutubeVideoId(title, true);
         if (videoId && songId && canManageChannel()) {
-          update(ref(db, `streamers/${activeBjId}/songs/${songId}`), { videoId });
+          update(ref(db, `streamers/${activeBjId}/songs/${songId}`), { videoId }).catch(() => {});
         }
       }
+
       const now = Date.now();
-      await push(getQueueRef(targetType), {
+      const payload = {
         memo: title,
         requester: "",
         videoId,
@@ -1856,12 +1866,18 @@
         completed: false,
         order: now,
         createdAt: now
-      });
-      showToast(
-        targetType === "live"
-          ? `[라이브 대기열] '${title}' 추가됨`
-          : `[유튜브 대기열] '${title}' (inst) 추가됨`
-      );
+      };
+
+      try {
+        await push(targetRef, payload);
+        showToast(
+          targetType === "live"
+            ? `[라이브 대기열] '${title}' 추가됨`
+            : `[유튜브 대기열] '${title}' (inst) 추가됨`
+        );
+      } catch (err) {
+        showToast(`대기열 추가 실패: ${err?.message || "Firebase 쓰기 권한을 확인하세요"}`);
+      }
     };
 
     window.addRequest = async function () {
@@ -1891,18 +1907,22 @@
       btn.textContent = "+ 유튜브 대기열 추가";
 
       const now = Date.now();
-      await push(ytRequestsRef, {
-        memo,
-        requester,
-        videoId,
-        category: "유튜브",
-        completed: false,
-        order: now,
-        createdAt: now
-      });
-      memoEl.value = "";
-      urlEl.value = "";
-      showToast(`[유튜브 대기열] '${memo}' 등록 완료`);
+      try {
+        await push(ytRequestsRef, {
+          memo,
+          requester,
+          videoId,
+          category: "유튜브",
+          completed: false,
+          order: now,
+          createdAt: now
+        });
+        memoEl.value = "";
+        urlEl.value = "";
+        showToast(`[유튜브 대기열] '${memo}' 등록 완료`);
+      } catch (err) {
+        showToast(`신청곡 등록 실패: ${err?.message || "Firebase 쓰기 권한을 확인하세요"}`);
+      }
     };
 
     window.autoSearchAndPlayQueueItem = async function (type, reqId, memo) {
