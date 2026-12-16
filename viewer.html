@@ -100,13 +100,13 @@
       opacity: 1;
       transform: scale(1);
       transition:
-        opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-        visibility 0.45s;
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.65s;
     }
     .loading-overlay.is-done {
       opacity: 0;
-      transform: scale(1.22);
+      transform: scale(1.14);
       visibility: hidden;
       pointer-events: none;
     }
@@ -208,10 +208,10 @@
       flex-direction: column;
       gap: 14px;
       opacity: 0;
-      transform: translateY(12px) scale(0.98);
+      transform: translateY(10px) scale(0.99);
       transition:
-        opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .wrap.is-ready {
       opacity: 1;
@@ -573,7 +573,7 @@
     let songs = [];
     let isInitialLoadDone = false;
     const loaderStartTime = performance.now();
-    const MIN_LOADER_MS = 1600;
+    const MIN_LOADER_MS = 1200;
 
     function finishInitialLoading() {
       if (isInitialLoadDone) return;
