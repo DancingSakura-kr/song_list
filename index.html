@@ -1169,20 +1169,10 @@
         </div>
 
         <div class="row">
-          <select id="search-suffix" style="flex:1;" title="라이브/노래책 자동 검색 시 뒤에 붙일 키워드">
-            <option value="" selected>자동검색 키워드: 입력어 그대로 검색 (권장)</option>
-            <option value="inst">자동검색 키워드: 가수 - 제목 + inst</option>
-            <option value="inst MR">자동검색 키워드: 가수 - 제목 + inst MR</option>
-            <option value="inst 노래방">자동검색 키워드: 가수 - 제목 + inst 노래방</option>
-          </select>
-        </div>
-
-        <div class="row">
           <input type="text" id="new-song" placeholder="새 노래: 가수 - 제목" onkeydown="if(event.key==='Enter') addSong()" />
-          <input type="text" id="new-song-url" placeholder="유튜브 링크 (비워두면 자동 검색)" onkeydown="if(event.key==='Enter') addSong()" />
           <button id="btn-add-song" onclick="addSong()">+ 추가</button>
         </div>
-        <div class="hint" id="manage-hint">제목 위에 커서를 올리면 바로 수정할 수 있고, <strong>후보/링크</strong>에서 영상 검색 및 링크 연결을 한 번에 할 수 있습니다.</div>
+        <div class="hint" id="manage-hint">제목 위에 커서를 올리면 바로 수정할 수 있고, <strong>추가</strong>를 누르면 라이브 대기열에 들어갑니다.</div>
 
         <ul id="song-list"></ul>
 
@@ -1672,7 +1662,6 @@
 
       document.getElementById("btn-add-song").disabled = !allowed;
       document.getElementById("new-song").disabled = !allowed;
-      document.getElementById("new-song-url").disabled = !allowed;
       document.getElementById("search-box").disabled = !allowed;
       document.getElementById("song-sort").disabled = !allowed;
 
@@ -1730,15 +1719,11 @@
         .trim();
     }
 
-    function buildSearchQuery(title, useSuffix = false) {
-      const cleanTitle = String(title || "").trim();
-      if (!useSuffix) return cleanTitle;
-      const suffixEl = document.getElementById("search-suffix");
-      const keyword = suffixEl ? suffixEl.value.trim() : "";
-      return keyword ? `${cleanTitle} ${keyword}` : cleanTitle;
+    function buildSearchQuery(title) {
+      return String(title || "").trim();
     }
 
-    function scoreCandidate(item, rawQueryTitle, useSuffix) {
+    function scoreCandidate(item, rawQueryTitle) {
       const titleText = normalizeMatchText(item?.snippet?.title || "");
       const channelText = normalizeMatchText(item?.snippet?.channelTitle || "");
       const combined = `${titleText} ${channelText}`;
@@ -1761,19 +1746,6 @@
         else if (channelText.includes(tok)) score += 8;
       }
 
-      if (useSuffix) {
-        const suffixEl = document.getElementById("search-suffix");
-        const suffixVal = suffixEl ? suffixEl.value.trim() : "";
-        if (/\b(inst|instrumental|mr|반주|노래방|karaoke)\b/i.test(suffixVal) &&
-            /\b(inst|instrumental|mr|반주|노래방|karaoke)\b/i.test(titleText)) {
-          score += 20;
-        }
-      } else {
-        if (/\b(inst|instrumental|mr|반주|노래방|karaoke|8d|sped up|slowed)\b/i.test(titleText)) {
-          score -= 30;
-        }
-      }
-
       if (/\b(shorts|쇼츠|teaser|티저|preview|미리보기)\b/i.test(titleText)) {
         score -= 25;
       }
@@ -1781,9 +1753,9 @@
       return score;
     }
 
-    async function searchYoutubeCandidates(title, useSuffix = false, customQueryOverride = "") {
+    async function searchYoutubeCandidates(title, customQueryOverride = "") {
       if (!hasYoutubeApiKey || !title) return [];
-      const query = customQueryOverride.trim() || buildSearchQuery(title, useSuffix);
+      const query = customQueryOverride.trim() || buildSearchQuery(title);
       const endpoint =
         `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=8&q=${encodeURIComponent(query)}&key=${encodeURIComponent(YOUTUBE_API_KEY)}`;
 
@@ -1807,7 +1779,7 @@
               videoTitle,
               channelTitle,
               thumb,
-              score: scoreCandidate(item, customQueryOverride.trim() || title, useSuffix)
+              score: scoreCandidate(item, customQueryOverride.trim() || title)
             };
           })
           .filter((c) => Boolean(c.videoId))
@@ -1817,13 +1789,13 @@
       }
     }
 
-    async function searchYoutubeVideoId(title, useSuffix = false) {
-      const candidates = await searchYoutubeCandidates(title, useSuffix);
+    async function searchYoutubeVideoId(title) {
+      const candidates = await searchYoutubeCandidates(title);
       return candidates[0]?.videoId || "";
     }
 
-    window.openYoutubeSearchTab = function (title, useSuffix = false) {
-      const query = buildSearchQuery(title, useSuffix);
+    window.openYoutubeSearchTab = function (title) {
+      const query = buildSearchQuery(title);
       window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`, "_blank", "noopener");
     };
 
@@ -1838,7 +1810,6 @@
 
       const candidates = await searchYoutubeCandidates(
         currentCandidateContext?.title || queryText,
-        currentCandidateContext?.useSuffix || false,
         queryText
       );
 
@@ -1870,10 +1841,10 @@
 
     window.openCandidatePicker = async function (options) {
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
-      const { title, useSuffix = false, queueType = null, reqId = null, songId = null, autoPlay = true } = options;
+      const { title, queueType = "youtube", reqId = null, autoPlay = true } = options;
 
       if (!hasYoutubeApiKey) {
-        window.openYoutubeSearchTab(title, useSuffix);
+        window.openYoutubeSearchTab(title);
         return;
       }
 
@@ -1883,11 +1854,11 @@
       const customInput = document.getElementById("candidate-custom-query");
       const extBtn = document.getElementById("btn-open-external-yt");
 
-      currentCandidateContext = { title, useSuffix, queueType, reqId, songId, autoPlay };
+      currentCandidateContext = { title, queueType, reqId, autoPlay };
       titleEl.textContent = `🎬 '${title}' 후보 & 링크 설정`;
       descEl.textContent = "후보를 클릭해 연결하거나, 유튜브 링크/검색어를 넣고 저장하세요.";
       customInput.value = title;
-      extBtn.onclick = () => window.openYoutubeSearchTab(customInput.value.trim() || title, false);
+      extBtn.onclick = () => window.openYoutubeSearchTab(customInput.value.trim() || title);
       modal.classList.add("is-open");
 
       await renderCandidateListIntoModal(title);
@@ -1919,12 +1890,9 @@
 
     window.clearLinkedVideoFromModal = function () {
       if (!currentCandidateContext) return;
-      const { title, queueType, reqId, songId } = currentCandidateContext;
+      const { title, queueType, reqId } = currentCandidateContext;
       if (queueType && reqId) {
         update(ref(db, `streamers/${activeBjId}/${getQueuePath(queueType)}/${reqId}`), { videoId: "" });
-      }
-      if (songId) {
-        update(ref(db, `streamers/${activeBjId}/songs/${songId}`), { videoId: "" });
       }
       closeCandidateModal();
       showToast(`'${title}' 유튜브 연결이 해제되었습니다.`);
@@ -1932,21 +1900,17 @@
 
     function applySelectedCandidate(videoId, videoTitle) {
       if (!currentCandidateContext || !videoId) return;
-      const { title, queueType, reqId, songId, autoPlay } = currentCandidateContext;
+      const { title, queueType, reqId, autoPlay } = currentCandidateContext;
 
       if (queueType && reqId) {
         update(ref(db, `streamers/${activeBjId}/${getQueuePath(queueType)}/${reqId}`), { videoId });
-      }
-      if (songId) {
-        update(ref(db, `streamers/${activeBjId}/songs/${songId}`), { videoId });
       }
 
       closeCandidateModal();
       showToast(`'${title}' → '${videoTitle}' 연결 완료`);
 
       if (autoPlay && window.playRequest) {
-        const label = queueType === "live" ? "라이브" : "유튜브";
-        window.playRequest(videoId, `[${label}] ${title}`, reqId || null);
+        window.playRequest(videoId, `[유튜브] ${title}`, reqId || null);
       }
     }
 
@@ -2076,7 +2040,6 @@
 
       list.forEach((song) => {
         const title = song.title || "";
-        const videoId = song.videoId || "";
         const safeTitle = title.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         const isEditingThis = editingSongId === song.id;
         const li = document.createElement("li");
@@ -2103,13 +2066,10 @@
           <div class="meta">
             <div class="title-line">
               ${titleHtml}
-              ${videoId ? `<span class="yt-pill">YT</span>` : ""}
             </div>
           </div>
           <div class="actions">
-            <button class="ok mini" onclick="addSongToQueue('live', '${song.id}', '${safeTitle}', '${videoId}')">라이브</button>
-            <button class="yt mini" onclick="addSongToQueue('live', '${song.id}', '${safeTitle}', '${videoId}')">추가</button>
-            <button class="ghost mini" onclick="openCandidatePicker({ title: '${safeTitle}', useSuffix: false, songId: '${song.id}', autoPlay: false })">후보/링크</button>
+            <button class="ok mini" onclick="addSongToQueue('live', '${safeTitle}')">추가</button>
             <button class="danger mini" onclick="deleteSong('${song.id}')">삭제</button>
           </div>
         `;
@@ -2120,32 +2080,19 @@
     window.addSong = async function () {
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
       const input = document.getElementById("new-song");
-      const urlInput = document.getElementById("new-song-url");
       const btn = document.getElementById("btn-add-song");
       const title = input.value.trim();
-      const rawUrl = urlInput.value.trim();
       if (!title) return showToast("가수 - 제목을 입력해주세요.");
 
-      let videoId = extractVideoId(rawUrl);
-      if (rawUrl && !videoId) {
-        return showToast("유효한 유튜브 링크가 아닙니다.");
-      }
-
       btn.disabled = true;
-      btn.textContent = "검색 중...";
-      if (!videoId && hasYoutubeApiKey) {
-        videoId = await searchYoutubeVideoId(title, true);
-      }
-      btn.disabled = false;
-      btn.textContent = "+ 추가";
-
       try {
-        await push(songsRef, { title, videoId, createdAt: Date.now() });
+        await push(songsRef, { title, videoId: "", createdAt: Date.now() });
         input.value = "";
-        urlInput.value = "";
-        showToast(videoId ? `'${title}' 연결 완료` : `노래책에 '${title}' 추가 완료`);
+        showToast(`노래책에 '${title}' 추가 완료`);
       } catch (err) {
         showToast(`노래 추가 실패: ${err?.message || "권한 또는 네트워크 확인"}`);
+      } finally {
+        btn.disabled = false;
       }
     };
 
@@ -2169,11 +2116,11 @@
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
       if (!allSongs.length) return showToast("노래 리스트에 등록된 곡이 없습니다.");
       const randomSong = allSongs[Math.floor(Math.random() * allSongs.length)];
-      window.addSongToQueue("live", randomSong.id, randomSong.title, randomSong.videoId || "");
+      window.addSongToQueue("live", randomSong.title);
       showToast(`🎲 랜덤 선곡(라이브): ${randomSong.title}`);
     };
 
-    window.addSongToQueue = async function (targetType, songId, title, existingVideoId = "") {
+    window.addSongToQueue = async function (targetType, title) {
       if (!isRequestsOpen && !canManageChannel()) {
         return showToast("현재 신청곡 접수가 마감되었습니다.");
       }
@@ -2182,20 +2129,11 @@
         return showToast("대기열 연결이 아직 준비되지 않았습니다.");
       }
 
-      let videoId = existingVideoId || "";
-      if (!videoId && hasYoutubeApiKey) {
-        const useInstSuffix = targetType === "live";
-        videoId = await searchYoutubeVideoId(title, useInstSuffix);
-        if (videoId && songId && canManageChannel()) {
-          update(ref(db, `streamers/${activeBjId}/songs/${songId}`), { videoId }).catch(() => {});
-        }
-      }
-
       const now = Date.now();
       const payload = {
         memo: title,
         requester: "",
-        videoId,
+        videoId: "",
         category: targetType === "live" ? "라이브" : "유튜브",
         completed: false,
         order: now,
@@ -2207,7 +2145,7 @@
         showToast(
           targetType === "live"
             ? `[라이브 대기열] '${title}' 추가됨`
-            : `[유튜브 대기열] '${title}' 원곡 추가됨`
+            : `[유튜브 대기열] '${title}' 추가됨`
         );
       } catch (err) {
         showToast(`대기열 추가 실패: ${err?.message || "Firebase 쓰기 권한을 확인하세요"}`);
@@ -2235,7 +2173,7 @@
       btn.disabled = true;
       btn.textContent = "원곡 검색 중...";
       if (!videoId && hasYoutubeApiKey) {
-        videoId = await searchYoutubeVideoId(memo, false);
+        videoId = await searchYoutubeVideoId(memo);
       }
       btn.disabled = false;
       btn.textContent = "+ 유튜브 대기열 추가";
@@ -2260,21 +2198,20 @@
     };
 
     window.autoSearchAndPlayQueueItem = async function (type, reqId, memo) {
+      if (type !== "youtube") return;
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
-      const label = type === "live" ? "라이브" : "유튜브";
       if (!hasYoutubeApiKey) {
-        window.openYoutubeSearchTab(memo, false);
+        window.openYoutubeSearchTab(memo);
         return;
       }
-      const useInstSuffix = type === "live";
-      const videoId = await searchYoutubeVideoId(memo, useInstSuffix);
+      const videoId = await searchYoutubeVideoId(memo);
       if (!videoId) {
         showToast("검색 결과가 없어 후보 창을 엽니다.");
-        window.openCandidatePicker({ title: memo, useSuffix: false, queueType: type, reqId, autoPlay: true });
+        window.openCandidatePicker({ title: memo, queueType: type, reqId, autoPlay: true });
         return;
       }
       update(ref(db, `streamers/${activeBjId}/${getQueuePath(type)}/${reqId}`), { videoId });
-      playRequest(videoId, `[${label}] ${memo}`, reqId);
+      playRequest(videoId, `[유튜브] ${memo}`, reqId);
     };
 
     window.moveQueueItem = function (type, index, direction) {
@@ -2319,17 +2256,27 @@
         const memo = req.memo || "";
         const isLive = type === "live";
         const isDone = Boolean(req.completed);
-        const isPlaying = playingId === req.id;
+        const isPlaying = !isLive && playingId === req.id;
         const catLabel = isLive ? "라이브" : "유튜브";
         const catClass = isLive ? "cat-live" : "cat-req";
         const reqBy = req.requester ? `${escapeHtml(req.requester)} · ` : "";
         const statusText = isDone ? "완료" : (isLive ? "라이브 대기" : "유튜브 대기");
         const rawSafeMemo = memo.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-        const displaySafeMemo = `[${catLabel}] ${memo}`.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        const displaySafeMemo = `[유튜브] ${memo}`.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
         const li = document.createElement("li");
         if (isDone) li.classList.add("is-done");
         if (isPlaying) li.classList.add("is-playing");
+
+        const ytActionsHtml = !isLive && allowed
+          ? `
+            ${req.videoId
+              ? `<button class="ok mini" onclick="playRequest('${req.videoId}', '${displaySafeMemo}', '${req.id}')">재생</button>`
+              : `<button class="yt mini" onclick="autoSearchAndPlayQueueItem('youtube', '${req.id}', '${rawSafeMemo}')">원곡재생</button>`
+            }
+            <button class="ghost mini" onclick="openCandidatePicker({ title: '${rawSafeMemo}', queueType: 'youtube', reqId: '${req.id}', autoPlay: true })">후보/링크</button>
+          `
+          : "";
 
         li.innerHTML = `
           <div class="meta">
@@ -2338,7 +2285,7 @@
               <span class="cat-badge ${catClass}">${catLabel}</span>
               ${isPlaying ? `<span class="playing-badge">▶ 재생 중</span>` : ""}
               ${isDone ? `<span class="done-badge">완료</span>` : ""}
-              ${req.videoId ? `<span class="yt-pill">YT</span>` : ""}
+              ${!isLive && req.videoId ? `<span class="yt-pill">YT</span>` : ""}
               <strong class="song-title-text">${escapeHtml(memo)}</strong>
             </div>
             ${req.requester ? `<span class="sub">${reqBy}${statusText}</span>` : ""}
@@ -2346,11 +2293,7 @@
           <div class="actions">
             ${allowed ? `<button class="ghost mini" title="위로" ${req.originalIdx === 0 ? "disabled" : ""} onclick="moveQueueItem('${type}', ${req.originalIdx}, -1)">▲</button>` : ""}
             ${allowed ? `<button class="ghost mini" title="아래로" ${req.originalIdx === sourceList.length - 1 ? "disabled" : ""} onclick="moveQueueItem('${type}', ${req.originalIdx}, 1)">▼</button>` : ""}
-            ${allowed ? (req.videoId
-              ? `<button class="ok mini" onclick="playRequest('${req.videoId}', '${displaySafeMemo}', '${req.id}')">재생</button>`
-              : `<button class="yt mini" onclick="autoSearchAndPlayQueueItem('${type}', '${req.id}', '${rawSafeMemo}')">원곡재생</button>`
-            ) : ""}
-            ${allowed ? `<button class="ghost mini" onclick="openCandidatePicker({ title: '${rawSafeMemo}', useSuffix: false, queueType: '${type}', reqId: '${req.id}', autoPlay: true })">후보/링크</button>` : ""}
+            ${ytActionsHtml}
             <button class="${isDone ? "ghost" : "ok"} mini" ${allowed ? "" : "disabled"} onclick="toggleCompleteQueueItem('${type}', '${req.id}', ${!isDone})">${isDone ? "해제" : "완료"}</button>
             <button class="danger mini" ${allowed ? "" : "disabled"} onclick="deleteQueueItem('${type}', '${req.id}')">삭제</button>
           </div>
