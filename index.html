@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>스트리머 노래책 & 신청곡 플레이어</title>
+  <title>스트리머 노래책 & 신청곡 플레이어 v2</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <style>
@@ -31,7 +31,7 @@
       --border-strong: rgba(249, 168, 212, 0.50);
     }
 
-- { box-sizing: border-box; }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -516,11 +516,51 @@
       box-shadow: 0 0 22px rgba(244, 114, 182, 0.12);
       font-size: 0.9rem;
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .now-playing-top {
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
     }
+    .now-playing-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid rgba(249, 168, 212, 0.18);
+    }
+    .volume-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--sub);
+    }
+    .volume-slider {
+      width: 96px;
+      accent-color: var(--sakura);
+      cursor: pointer;
+    }
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--sakura-bright);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-chip input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
     .now-playing-label {
       color: var(--sakura-bright);
       font-size: 0.74rem;
@@ -961,7 +1001,6 @@
       padding-top: 6px;
     }
 
-    /* 랜덤 룰렛 애니메이션 모달 */
     .roulette-card {
       max-width: 480px;
       text-align: center;
@@ -1107,7 +1146,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">
-            <span id="left-card-heading"> 유튜브 플레이어 & 분리 대기열</span>
+            <span id="left-card-heading">유튜브 플레이어 & 분리 대기열</span>
             <span class="pill" id="yt-queue-count">유튜브 0곡</span>
             <span class="pill" id="live-queue-count">라이브 0곡</span>
           </div>
@@ -1122,14 +1161,36 @@
           </div>
 
           <div class="now-playing">
-            <div style="min-width:0; flex:1;">
-              <div class="now-playing-label">NOW PLAYING</div>
-              <div id="now-playing-title"><strong>재생 대기 중</strong></div>
+            <div class="now-playing-top">
+              <div style="min-width:0; flex:1;">
+                <div class="now-playing-label">NOW PLAYING</div>
+                <div id="now-playing-title"><strong>재생 대기 중</strong></div>
+              </div>
+              <div class="controls">
+                <button class="ghost" onclick="playVideo()">▶ 재생</button>
+                <button class="ghost" onclick="pauseVideo()">⏸ 정지</button>
+                <button class="warn" onclick="nextSong()">⏭ 다음 곡</button>
+              </div>
             </div>
-            <div class="controls">
-              <button class="ghost" onclick="playVideo()">▶ 재생</button>
-              <button class="ghost" onclick="pauseVideo()">⏸ 정지</button>
-              <button class="warn" onclick="nextSong()">⏭ 다음 곡</button>
+            <div class="now-playing-bottom">
+              <div class="volume-control">
+                <button class="ghost mini" id="btn-mute-toggle" onclick="toggleMute()">🔊 음소거</button>
+                <input
+                  type="range"
+                  id="volume-slider"
+                  class="volume-slider"
+                  min="0"
+                  max="100"
+                  value="80"
+                  oninput="setPlayerVolume(this.value)"
+                  aria-label="플레이어 볼륨"
+                />
+                <span id="volume-label">80%</span>
+              </div>
+              <label class="toggle-chip">
+                <input type="checkbox" id="auto-advance-toggle" checked onchange="saveAutoAdvancePreference(this.checked)" />
+                <span>곡 종료 시 다음 곡 자동 재생</span>
+              </label>
             </div>
           </div>
         </div>
@@ -1216,7 +1277,7 @@
           <input type="text" id="new-song" placeholder="새 노래: 가수 - 제목" onkeydown="if(event.key==='Enter') addSong()" />
           <button id="btn-add-song" onclick="addSong()">+ 추가</button>
         </div>
-        <div class="hint" id="manage-hint">제목 위에 커서를 올리면 바로 수정할 수 있고, <strong>추가</strong>를 누르면 라이브 대기열에 들어갑니다.</div>
+        <div class="hint" id="manage-hint">제목 위에 커서를 올리면 바로 수정할 수 있고, <strong>추가</strong>를 누르면 라이브 대기열에 들어갑니다. (단축키: Space 재생/일시정지, N 다음 곡)</div>
 
         <ul id="song-list"></ul>
 
@@ -1261,10 +1322,10 @@
         <button class="ghost mini" onclick="closeCandidateModal()">✕ 닫기</button>
       </div>
       <div class="hint" id="candidate-modal-desc" style="margin-bottom:0;">
-        후보 영상을 클릭해 연결하거나, 검색어/유튜브 링크를 입력해 바로 적용하세요.
+        후보를 클릭해 연결하거나, 검색어/유튜브 링크를 입력해 바로 적용하세요.
       </div>
       <div class="row" style="margin-bottom:0;">
-        <input type="text" id="candidate-custom-query" placeholder="검색어 또는 유튜브 링크 입력 (예: 쿠모 일기장)" onkeydown="if(event.key==='Enter') runCustomCandidateSearch()" />
+        <input type="text" id="candidate-custom-query" placeholder="검색어 또는 유튜브 링크 입력" onkeydown="if(event.key==='Enter') runCustomCandidateSearch()" />
         <button class="ghost mini" onclick="runCustomCandidateSearch()">다시 검색</button>
         <button class="ok mini" onclick="applyManualUrlFromModal()">링크 저장</button>
       </div>
@@ -1301,11 +1362,11 @@
         id="memo-raw-input"
         oninput="updateJsonPreview()"
         placeholder="예시:
-★샤프★
-♩연극이 끝난 후
+★가수명★
+♩노래 제목 1
 
-★윤하★
-♬사건의 지평선"
+★다른 가수★
+♬노래 제목 2"
       ></textarea>
 
       <div class="mode-selector">
@@ -1841,7 +1902,6 @@
             const videoTitle = item?.snippet?.title || "제목 없음";
             const channelTitle = item?.snippet?.channelTitle || "";
             const thumb =
-      document.getElementById("candidate-modal").classList.remove("is-open");
               item?.snippet?.thumbnails?.medium?.url ||
               item?.snippet?.thumbnails?.default?.url ||
               "";
@@ -1872,6 +1932,7 @@
 
     window.closeCandidateModal = function () {
       currentCandidateContext = null;
+      document.getElementById("candidate-modal").classList.remove("is-open");
     };
 
     async function renderCandidateListIntoModal(queryText) {
@@ -2277,7 +2338,7 @@
       showToast("노래 리스트를 전체 삭제했습니다.");
     };
 
-    window.addSongToQueue = async function (targetType, title) {
+    window.addSongToQueue = async function (targetType, title, requester = "") {
       if (!isRequestsOpen && !canManageChannel()) {
         return showToast("현재 신청곡 접수가 마감되었습니다.");
       }
@@ -2289,7 +2350,7 @@
       const now = Date.now();
       const payload = {
         memo: title,
-        requester: "",
+        requester: requester || "",
         videoId: "",
         category: targetType === "live" ? "라이브" : "유튜브",
         completed: false,
@@ -2307,6 +2368,28 @@
       } catch (err) {
         showToast(`대기열 추가 실패: ${err?.message || "Firebase 쓰기 권한을 확인하세요"}`);
       }
+    };
+
+    window.promoteLiveToYoutube = async function (title, requester = "") {
+      if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+      if (!ytRequestsRef) return showToast("유튜브 대기열 연결이 준비되지 않았습니다.");
+
+      let videoId = "";
+      if (hasYoutubeApiKey) {
+        videoId = await searchYoutubeVideoId(title);
+      }
+
+      const now = Date.now();
+      await push(ytRequestsRef, {
+        memo: title,
+        requester: requester || "",
+        videoId,
+        category: "유튜브",
+        completed: false,
+        order: now,
+        createdAt: now
+      });
+      showToast(`'${title}' → 유튜브 대기열로 전송 완료`);
     };
 
     window.addRequest = async function () {
@@ -2401,6 +2484,7 @@
         const reqBy = req.requester ? `${escapeHtml(req.requester)} · ` : "";
         const statusText = isDone ? "완료" : (isLive ? "라이브 대기" : "유튜브 대기");
         const rawSafeMemo = memo.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        const safeRequester = (req.requester || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         const displaySafeMemo = `[유튜브] ${memo}`.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
         const li = document.createElement("li");
@@ -2417,6 +2501,10 @@
           `
           : "";
 
+        const liveToYtHtml = isLive && allowed
+          ? `<button class="yt mini" onclick="promoteLiveToYoutube('${rawSafeMemo}', '${safeRequester}')">유튜브로</button>`
+          : "";
+
         li.innerHTML = `
           <div class="meta">
             <div class="title-line">
@@ -2426,12 +2514,13 @@
               ${isDone ? `<span class="done-badge">완료</span>` : ""}
               <strong class="song-title-text">${escapeHtml(memo)}</strong>
             </div>
-            ${req.requester ? `<span class="sub">${reqBy}${statusText}</span>` : ""}
+            <span class="sub">${reqBy}${statusText}</span>
           </div>
           <div class="actions">
             ${allowed ? `<button class="ghost mini" title="위로" ${req.originalIdx === 0 ? "disabled" : ""} onclick="moveQueueItem('${type}', ${req.originalIdx}, -1)">▲</button>` : ""}
             ${allowed ? `<button class="ghost mini" title="아래로" ${req.originalIdx === sourceList.length - 1 ? "disabled" : ""} onclick="moveQueueItem('${type}', ${req.originalIdx}, 1)">▼</button>` : ""}
             ${ytActionsHtml}
+            ${liveToYtHtml}
             <button class="${isDone ? "ghost" : "ok"} mini" ${allowed ? "" : "disabled"} onclick="toggleCompleteQueueItem('${type}', '${req.id}', ${!isDone})">${isDone ? "해제" : "완료"}</button>
             <button class="danger mini" ${allowed ? "" : "disabled"} onclick="deleteQueueItem('${type}', '${req.id}')">삭제</button>
           </div>
@@ -2773,6 +2862,13 @@
   <script>
     let ytPlayer = null;
     window.__currentPlayingReqId = null;
+    let isAutoAdvanceEnabled = true;
+
+    const savedVolume = Number(localStorage.getItem("yt_player_volume") ?? 80);
+    const savedAutoAdvance = localStorage.getItem("yt_auto_advance");
+    if (savedAutoAdvance !== null) {
+      isAutoAdvanceEnabled = savedAutoAdvance === "true";
+    }
 
     const tag = document.createElement("script");
     tag.src = "https://www.youtube.com/iframe_api";
@@ -2785,13 +2881,64 @@
         videoId: "",
         playerVars: { autoplay: 1, controls: 1 },
         events: {
+          onReady: (e) => {
+            const vol = Number.isFinite(savedVolume) ? Math.min(100, Math.max(0, savedVolume)) : 80;
+            e.target.setVolume(vol);
+            updateVolumeUi(vol, e.target.isMuted());
+            const autoEl = document.getElementById("auto-advance-toggle");
+            if (autoEl) autoEl.checked = isAutoAdvanceEnabled;
+          },
           onStateChange: (e) => {
             if (e.data === YT.PlayerState.ENDED) {
-              markFinishedAndAdvance(true);
+              markFinishedAndAdvance(true, isAutoAdvanceEnabled);
             }
           }
         }
       });
+    }
+
+    function updateVolumeUi(vol, muted) {
+      const slider = document.getElementById("volume-slider");
+      const label = document.getElementById("volume-label");
+      const muteBtn = document.getElementById("btn-mute-toggle");
+      if (slider) slider.value = muted ? 0 : vol;
+      if (label) label.textContent = muted ? "음소거" : `${vol}%`;
+      if (muteBtn) muteBtn.textContent = muted || vol === 0 ? "🔇 해제" : "🔊 음소거";
+    }
+
+    function setPlayerVolume(val) {
+      const vol = Math.min(100, Math.max(0, Number(val) || 0));
+      localStorage.setItem("yt_player_volume", String(vol));
+      if (ytPlayer && ytPlayer.setVolume) {
+        if (ytPlayer.isMuted && ytPlayer.isMuted() && vol > 0) {
+          ytPlayer.unMute();
+        }
+        ytPlayer.setVolume(vol);
+        updateVolumeUi(vol, false);
+      } else {
+        updateVolumeUi(vol, false);
+      }
+    }
+
+    function toggleMute() {
+      if (!ytPlayer) return;
+      const vol = Number(localStorage.getItem("yt_player_volume") ?? 80);
+      if (ytPlayer.isMuted && ytPlayer.isMuted()) {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(vol > 0 ? vol : 60);
+        updateVolumeUi(vol > 0 ? vol : 60, false);
+      } else {
+        ytPlayer.mute();
+        updateVolumeUi(vol, true);
+      }
+    }
+
+    function saveAutoAdvancePreference(checked) {
+      isAutoAdvanceEnabled = Boolean(checked);
+      localStorage.setItem("yt_auto_advance", String(isAutoAdvanceEnabled));
+      if (window.showToast) {
+        window.showToast(isAutoAdvanceEnabled ? "곡 종료 시 다음 곡 자동 재생 켜짐" : "곡 종료 시 다음 곡 자동 재생 꺼짐");
+      }
     }
 
     function setNowPlayingText(title) {
@@ -2827,7 +2974,7 @@
       if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
     }
 
-    function markFinishedAndAdvance(markCompleted) {
+    function markFinishedAndAdvance(markCompleted, shouldPlayNext) {
       const queue = window.getYoutubeQueue ? window.getYoutubeQueue() : [];
       const canManage = window.canManageChannelNow ? window.canManageChannelNow() : false;
       const activeReqId = window.__currentPlayingReqId;
@@ -2841,6 +2988,12 @@
 
       if (markCompleted && currentItem && canManage && window.toggleCompleteQueueItem) {
         window.toggleCompleteQueueItem("youtube", currentItem.id, true);
+      }
+
+      if (!shouldPlayNext) {
+        window.__currentPlayingReqId = null;
+        setNowPlayingText("재생 대기 중");
+        return;
       }
 
       if (nextItem) {
@@ -2862,8 +3015,32 @@
         if (window.showToast) window.showToast("유튜브 대기열에 곡이 없습니다.");
         return;
       }
-      markFinishedAndAdvance(false);
+      markFinishedAndAdvance(true, true);
     }
+
+    document.addEventListener("keydown", (e) => {
+      const tagName = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      if (tagName === "input" || tagName === "textarea" || tagName === "select") return;
+      if (!window.canManageChannelNow || !window.canManageChannelNow()) return;
+
+      if (e.key === "Escape") {
+        if (window.closeCandidateModal) window.closeCandidateModal();
+        if (window.closeMemoImportModal) window.closeMemoImportModal();
+        if (window.closeRouletteModal) window.closeRouletteModal();
+      } else if (e.code === "Space") {
+        e.preventDefault();
+        if (ytPlayer && typeof ytPlayer.getPlayerState === "function") {
+          if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+            pauseVideo();
+          } else {
+            playVideo();
+          }
+        }
+      } else if (e.key === "n" || e.key === "N") {
+        e.preventDefault();
+        nextSong();
+      }
+    });
   </script>
 </body>
 </html>
