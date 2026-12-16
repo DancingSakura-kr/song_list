@@ -1147,7 +1147,6 @@
           <span>노래책 & 신청곡</span>
         </div>
         <button class="ghost" onclick="copyShareUrl()">링크 복사</button>
-        <button class="purple" onclick="copyObsOverlayUrl()">선곡 룰렛 송출 오버레이 복사</button>
       </div>
       <div class="bar-group" id="auth-controls">
         <button class="ghost" onclick="logoutGoogle()">Google 로그아웃</button>
@@ -1270,6 +1269,7 @@
               <span class="pill" id="song-count">0곡</span>
             </div>
             <div class="header-tools">
+              <button class="purple mini" onclick="copyObsOverlayUrl()">선곡 룰렛 송출 오버레이 복사</button>
               <button class="purple mini" id="btn-random-song" onclick="pickRandomSong()">🎲 랜덤 선곡</button>
               <button class="danger mini" id="btn-clear-all-songs" onclick="clearAllSongs()">노래 전체삭제</button>
             </div>
@@ -1664,8 +1664,8 @@
     window.copyObsOverlayUrl = function () {
       const overlayUrl = buildObsOverlayUrl();
       navigator.clipboard.writeText(overlayUrl)
-        .then(() => showToast("OBS 룰렛 오버레이 주소가 복사되었습니다."))
-        .catch(() => prompt("OBS 브라우저 소스에 넣을 오버레이 주소를 복사하세요:", overlayUrl));
+        .then(() => showToast("선곡 룰렛 송출 오버레이 주소가 복사되었습니다."))
+        .catch(() => prompt("오버레이 주소를 복사하세요:", overlayUrl));
     };
 
     function setGateLoading(loading, hintText) {
