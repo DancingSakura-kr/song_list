@@ -28,7 +28,7 @@
 
     body {
       margin: 0;
-      padding: 18px 20px 44px;
+      padding: 16px 20px 28px;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
       background-image:
@@ -39,8 +39,8 @@
       color: var(--text);
       display: flex;
       justify-content: center;
-      min-height: 100vh;
-      overflow-x: hidden;
+      height: 100dvh;
+      overflow: hidden;
     }
 
     .space-canvas {
@@ -63,7 +63,7 @@
     .made-by-badge {
       position: fixed;
       right: 16px;
-      bottom: 12px;
+      bottom: 8px;
       z-index: 9500;
       pointer-events: none;
       font-size: 0.75rem;
@@ -204,6 +204,8 @@
       z-index: 2;
       width: 100%;
       max-width: 1160px;
+      height: 100%;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -227,7 +229,15 @@
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 28px rgba(244, 114, 182, 0.10);
     }
 
+    .songbook-card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
     .topbar {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -265,6 +275,7 @@
     .pill strong { color: var(--sakura-bright); font-weight: 700; }
 
     .card-header {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -284,6 +295,7 @@
     }
 
     .row {
+      flex-shrink: 0;
       display: flex;
       gap: 8px;
       margin-bottom: 10px;
@@ -310,6 +322,7 @@
     }
 
     .hint {
+      flex-shrink: 0;
       font-size: 0.78rem;
       color: var(--sub);
       margin-bottom: 10px;
@@ -320,8 +333,10 @@
       list-style: none;
       margin: 0;
       padding: 0;
-      max-height: 640px;
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
+      align-content: start;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 6px;
@@ -388,7 +403,7 @@
     .toast-box {
       position: fixed;
       right: 20px;
-      bottom: 36px;
+      bottom: 32px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -453,7 +468,7 @@
       <span class="pill" id="song-count-pill">총 <strong>0</strong>곡</span>
     </div>
 
-    <div class="card">
+    <div class="card songbook-card">
       <div class="card-header">
         <div class="card-title">📖 노래책 목록</div>
       </div>
