@@ -1147,6 +1147,7 @@
           <span class="brand-dot" id="req-status-dot"></span>
           <span>노래책 & 신청곡</span>
         </div>
+        <span class="pill" id="account-pill">계정: <strong>미연결</strong></span>
       </div>
       <div class="bar-group" id="auth-controls">
         <button class="ghost" onclick="logoutGoogle()">Google 로그아웃</button>
@@ -1572,8 +1573,6 @@
       document.getElementById("yt-notice").classList.add("show");
     }
 
-    const DEFAULT_BJ_ID = "sakuradansu";
-
     window.showToast = function (msg) {
       const box = document.getElementById("toast-box");
       if (!box) return;
@@ -1592,23 +1591,24 @@
     const db = getDatabase(app);
     const auth = getAuth(app);
     const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
 
     function sanitizeId(raw) {
       return (raw || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
     }
 
-    function getBjFromQuery() {
-      const params = new URLSearchParams(window.location.search);
-      return sanitizeId(params.get("bj")) || DEFAULT_BJ_ID;
+    function getUserChannelId(user) {
+      if (!user || !user.uid) return "";
+      return sanitizeId(user.uid);
     }
 
-    let activeBjId = getBjFromQuery();
+    let activeBjId = "";
     let currentGoogleUser = null;
     let songsRef = null;
     let ytRequestsRef = null;
     let liveRequestsRef = null;
     let settingsRef = null;
-    let subscribedSongsBjId = null;
+    let subscribedBjId = null;
 
     let allSongs = [];
     let youtubeQueue = [];
@@ -1638,7 +1638,7 @@
     }
 
     function isAuthorizedAdmin(user) {
-      if (!user) return false;
+      if (!user || !user.uid) return false;
       const normalizedList = ADMIN_EMAILS.map((e) => e.trim().toLowerCase()).filter(Boolean);
       if (!normalizedList.length) return true;
       const email = (user.email || "").toLowerCase();
@@ -1646,7 +1646,7 @@
     }
 
     function canManageChannel() {
-      return isAuthorizedAdmin(currentGoogleUser);
+      return isAuthorizedAdmin(currentGoogleUser) && Boolean(activeBjId);
     }
 
     function buildObsOverlayUrl() {
@@ -1657,14 +1657,17 @@
       url.pathname = `${basePath}roulette_overlay.html`;
       url.search = "";
       url.hash = "";
-      url.searchParams.set("bj", activeBjId);
+      if (activeBjId) {
+        url.searchParams.set("bj", activeBjId);
+      }
       return url.toString();
     }
 
     window.copyObsOverlayUrl = function () {
+      if (!activeBjId) return showToast("로그인 후 사용할 수 있습니다.");
       const overlayUrl = buildObsOverlayUrl();
       navigator.clipboard.writeText(overlayUrl)
-        .then(() => showToast("선곡 룰렛 송출 오버레이 주소가 복사되었습니다."))
+        .then(() => showToast("현재 구글 계정 전용 룰렛 오버레이 주소가 복사되었습니다."))
         .catch(() => prompt("오버레이 주소를 복사하세요:", overlayUrl));
     };
 
@@ -1737,32 +1740,86 @@
       gate.classList.remove("is-hidden", "is-success-zoom");
     }
 
-    function detachSongsSubscription() {
+    function detachChannelSubscriptions() {
       if (songsRef) {
         off(songsRef);
         songsRef = null;
       }
-      subscribedSongsBjId = null;
+      if (ytRequestsRef) {
+        off(ytRequestsRef);
+        ytRequestsRef = null;
+      }
+      if (liveRequestsRef) {
+        off(liveRequestsRef);
+        liveRequestsRef = null;
+      }
+      if (settingsRef) {
+        off(settingsRef);
+        settingsRef = null;
+      }
+      subscribedBjId = null;
+      activeBjId = "";
       allSongs = [];
+      youtubeQueue = [];
+      liveQueue = [];
+      isRequestsOpen = true;
       editingSongId = null;
     }
 
-    function syncSongsSubscription() {
-      const allowed = canManageChannel();
-      if (!allowed) {
-        detachSongsSubscription();
+    function syncChannelSubscriptions(user) {
+      const allowed = isAuthorizedAdmin(user);
+      const nextBjId = allowed ? getUserChannelId(user) : "";
+
+      if (!allowed || !nextBjId) {
+        detachChannelSubscriptions();
         return;
       }
-      if (subscribedSongsBjId === activeBjId && songsRef) return;
 
-      detachSongsSubscription();
-      subscribedSongsBjId = activeBjId;
+      if (subscribedBjId === nextBjId && songsRef && ytRequestsRef && liveRequestsRef && settingsRef) {
+        activeBjId = nextBjId;
+        return;
+      }
+
+      detachChannelSubscriptions();
+      activeBjId = nextBjId;
+      subscribedBjId = nextBjId;
+
       songsRef = ref(db, `streamers/${activeBjId}/songs`);
+      ytRequestsRef = ref(db, `streamers/${activeBjId}/requests_youtube`);
+      liveRequestsRef = ref(db, `streamers/${activeBjId}/requests_live`);
+      settingsRef = ref(db, `streamers/${activeBjId}/settings`);
+
+      const boundBjId = activeBjId;
+
+      onValue(settingsRef, (snap) => {
+        if (!canManageChannel() || activeBjId !== boundBjId) return;
+        const val = snap.val() || {};
+        isRequestsOpen = val.requestsOpen !== false;
+        refreshUi();
+      });
 
       onValue(songsRef, (snap) => {
-        if (!canManageChannel() || subscribedSongsBjId !== activeBjId) return;
+        if (!canManageChannel() || activeBjId !== boundBjId) return;
         const val = snap.val();
         allSongs = val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : [];
+        refreshUi();
+      });
+
+      onValue(ytRequestsRef, (snap) => {
+        if (!canManageChannel() || activeBjId !== boundBjId) return;
+        const val = snap.val();
+        const items = val ? Object.entries(val).map(([id, item]) => ({ id, queueType: "youtube", ...item })) : [];
+        items.sort((a, b) => (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0));
+        youtubeQueue = items;
+        refreshUi();
+      });
+
+      onValue(liveRequestsRef, (snap) => {
+        if (!canManageChannel() || activeBjId !== boundBjId) return;
+        const val = snap.val();
+        const items = val ? Object.entries(val).map(([id, item]) => ({ id, queueType: "live", ...item })) : [];
+        items.sort((a, b) => (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0));
+        liveQueue = items;
         refreshUi();
       });
     }
@@ -1778,15 +1835,25 @@
 
     function refreshUi() {
       const allowed = canManageChannel();
+      const accountPill = document.getElementById("account-pill");
+      if (accountPill) {
+        const label = currentGoogleUser
+          ? (currentGoogleUser.displayName || currentGoogleUser.email || activeBjId)
+          : "미연결";
+        accountPill.innerHTML = `계정: <strong>${escapeHtml(label)}</strong>`;
+      }
+
       const visibleSongCount = allowed ? allSongs.length : 0;
-      const ytPending = youtubeQueue.filter((r) => !r.completed).length;
-      const livePending = liveQueue.filter((r) => !r.completed).length;
+      const ytPending = allowed ? youtubeQueue.filter((r) => !r.completed).length : 0;
+      const livePending = allowed ? liveQueue.filter((r) => !r.completed).length : 0;
+      const ytTotal = allowed ? youtubeQueue.length : 0;
+      const liveTotal = allowed ? liveQueue.length : 0;
 
       document.getElementById("song-count").textContent = `${visibleSongCount}곡`;
       document.getElementById("yt-queue-count").textContent = `유튜브 ${ytPending}곡 대기`;
       document.getElementById("live-queue-count").textContent = `라이브 ${livePending}곡 대기`;
-      document.getElementById("yt-list-badge").textContent = `${ytPending}/${youtubeQueue.length}곡`;
-      document.getElementById("live-list-badge").textContent = `${livePending}/${liveQueue.length}곡`;
+      document.getElementById("yt-list-badge").textContent = `${ytPending}/${ytTotal}곡`;
+      document.getElementById("live-list-badge").textContent = `${livePending}/${liveTotal}곡`;
 
       if (!allowed) {
         window.__currentPlayingReqId = null;
@@ -1797,8 +1864,8 @@
       const dot = document.getElementById("req-status-dot");
       dot.classList.toggle("closed", !isRequestsOpen);
 
-      const canAddReq = isRequestsOpen || allowed;
-      document.getElementById("closed-banner").classList.toggle("show", !isRequestsOpen);
+      const canAddReq = allowed && isRequestsOpen;
+      document.getElementById("closed-banner").classList.toggle("show", allowed && !isRequestsOpen);
       document.getElementById("req-nick").disabled = !canAddReq;
       document.getElementById("req-memo").disabled = !canAddReq;
       document.getElementById("req-url").disabled = !canAddReq;
@@ -1832,46 +1899,6 @@
       renderSongs();
       renderQueue("youtube");
       renderQueue("live");
-    }
-
-    function subscribeChannel(bjId) {
-      if (ytRequestsRef) off(ytRequestsRef);
-      if (liveRequestsRef) off(liveRequestsRef);
-      if (settingsRef) off(settingsRef);
-      detachSongsSubscription();
-
-      activeBjId = bjId;
-      ytRequestsRef = ref(db, `streamers/${activeBjId}/requests_youtube`);
-      liveRequestsRef = ref(db, `streamers/${activeBjId}/requests_live`);
-      settingsRef = ref(db, `streamers/${activeBjId}/settings`);
-
-      youtubeQueue = [];
-      liveQueue = [];
-      isRequestsOpen = true;
-      syncSongsSubscription();
-      refreshUi();
-
-      onValue(settingsRef, (snap) => {
-        const val = snap.val() || {};
-        isRequestsOpen = val.requestsOpen !== false;
-        refreshUi();
-      });
-
-      onValue(ytRequestsRef, (snap) => {
-        const val = snap.val();
-        const items = val ? Object.entries(val).map(([id, item]) => ({ id, queueType: "youtube", ...item })) : [];
-        items.sort((a, b) => (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0));
-        youtubeQueue = items;
-        refreshUi();
-      });
-
-      onValue(liveRequestsRef, (snap) => {
-        const val = snap.val();
-        const items = val ? Object.entries(val).map(([id, item]) => ({ id, queueType: "live", ...item })) : [];
-        items.sort((a, b) => (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0));
-        liveQueue = items;
-        refreshUi();
-      });
     }
 
     function normalizeMatchText(str) {
@@ -2053,7 +2080,7 @@
     };
 
     window.clearLinkedVideoFromModal = function () {
-      if (!currentCandidateContext) return;
+      if (!currentCandidateContext || !canManageChannel()) return;
       const { title, queueType, reqId } = currentCandidateContext;
       if (queueType && reqId) {
         update(ref(db, `streamers/${activeBjId}/${getQueuePath(queueType)}/${reqId}`), { videoId: "" });
@@ -2063,7 +2090,7 @@
     };
 
     function applySelectedCandidate(videoId, videoTitle) {
-      if (!currentCandidateContext || !videoId) return;
+      if (!currentCandidateContext || !videoId || !canManageChannel()) return;
       const { title, queueType, reqId, autoPlay } = currentCandidateContext;
 
       if (queueType && reqId) {
@@ -2227,11 +2254,16 @@
       try {
         const result = await signInWithPopup(auth, googleProvider);
         const user = result.user;
-        await set(ref(db, `streamers/${activeBjId}/profile/adminUid`), user.uid);
-        if (user.email) {
-          await set(ref(db, `streamers/${activeBjId}/profile/adminEmail`), user.email);
+        const channelId = getUserChannelId(user);
+        if (channelId) {
+          await update(ref(db, `streamers/${channelId}/profile`), {
+            adminUid: user.uid,
+            adminEmail: user.email || "",
+            adminName: user.displayName || "",
+            updatedAt: Date.now()
+          });
         }
-        showToast(`${user.displayName || user.email} 님으로 로그인되었습니다.`);
+        showToast(`${user.displayName || user.email} 계정 전용 공간에 연결되었습니다.`);
       } catch (err) {
         setGateLoading(false, "벚꽃을 클릭하여 Google 로그인");
         if (err?.code === "auth/popup-closed-by-user") {
@@ -2247,7 +2279,7 @@
         await signOut(auth);
         currentGoogleUser = null;
         wasLoggedIn = false;
-        detachSongsSubscription();
+        detachChannelSubscriptions();
         refreshUi();
         showLoggedOutGate();
         showToast("로그아웃되었습니다.");
@@ -2258,11 +2290,11 @@
 
     onAuthStateChanged(auth, (user) => {
       currentGoogleUser = user || null;
-      const allowed = canManageChannel();
-      syncSongsSubscription();
+      const allowed = isAuthorizedAdmin(user);
+      syncChannelSubscriptions(user);
       refreshUi();
 
-      if (allowed) {
+      if (allowed && activeBjId) {
         const shouldAnimate = !wasLoggedIn;
         wasLoggedIn = true;
         showLoggedInDashboard(shouldAnimate);
@@ -2406,7 +2438,10 @@
     };
 
     window.addSongToQueue = async function (targetType, title, requester = "") {
-      if (!isRequestsOpen && !canManageChannel()) {
+      if (!canManageChannel()) {
+        return showToast("Google 로그인이 필요합니다.");
+      }
+      if (!isRequestsOpen) {
         return showToast("현재 신청곡 접수가 마감되었습니다.");
       }
       const targetRef = getQueueRef(targetType);
@@ -2460,7 +2495,10 @@
     };
 
     window.addRequest = async function () {
-      if (!isRequestsOpen && !canManageChannel()) {
+      if (!canManageChannel()) {
+        return showToast("Google 로그인이 필요합니다.");
+      }
+      if (!isRequestsOpen) {
         return showToast("현재 신청곡 접수가 마감되었습니다.");
       }
       const nickEl = document.getElementById("req-nick");
@@ -2524,10 +2562,13 @@
       const ulId = type === "live" ? "live-request-list" : "youtube-request-list";
       const ul = document.getElementById(ulId);
       const allowed = canManageChannel();
+      ul.innerHTML = "";
+
+      if (!allowed) return;
+
       const playingId = window.__currentPlayingReqId;
       const sourceList = getQueueList(type);
       const filterMode = queueFilters[type] || "all";
-      ul.innerHTML = "";
 
       const filtered = sourceList
         .map((item, originalIdx) => ({ ...item, originalIdx }))
@@ -2788,7 +2829,7 @@
       const blob = new Blob([JSON.stringify(parsed, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `${activeBjId}_converted_songs.json`;
+      a.download = `${activeBjId || "user"}_converted_songs.json`;
       a.click();
       URL.revokeObjectURL(a.href);
       showToast("변환된 JSON 파일을 저장했습니다.");
@@ -2849,7 +2890,7 @@
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `${activeBjId}_songbook.json`;
+      a.download = `${activeBjId || "user"}_songbook.json`;
       a.click();
       URL.revokeObjectURL(a.href);
     };
@@ -2901,7 +2942,7 @@
       renderQueue("youtube");
       renderQueue("live");
     };
-    window.getYoutubeQueue = () => youtubeQueue;
+    window.getYoutubeQueue = () => (canManageChannel() ? youtubeQueue : []);
 
     function extractVideoId(url) {
       if (!url) return "";
@@ -2917,7 +2958,7 @@
         .replace(/"/g, "&quot;");
     }
 
-    subscribeChannel(activeBjId);
+    refreshUi();
   </script>
 
   <script>
@@ -3028,10 +3069,12 @@
     }
 
     function playVideo() {
+      if (window.canManageChannelNow && !window.canManageChannelNow()) return;
       if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo();
     }
 
     function pauseVideo() {
+      if (window.canManageChannelNow && !window.canManageChannelNow()) return;
       if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
     }
 
@@ -3071,6 +3114,7 @@
     }
 
     function nextSong() {
+      if (window.canManageChannelNow && !window.canManageChannelNow()) return;
       const queue = window.getYoutubeQueue ? window.getYoutubeQueue() : [];
       if (!queue || !queue.length) {
         if (window.showToast) window.showToast("유튜브 대기열에 곡이 없습니다.");
