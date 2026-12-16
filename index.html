@@ -482,13 +482,13 @@
       <div class="bar-group">
         <div class="brand">
           <span class="brand-dot" id="req-status-dot"></span>
-          <span>SOOP 노래책 & 신청곡</span>
+          <span>노래책 & 신청곡</span>
         </div>
         <span class="pill">상태: <strong id="auth-status-label">보기·신청 모드</strong></span>
         <button class="ghost" onclick="copyShareUrl()">링크 복사</button>
       </div>
       <div class="bar-group" id="auth-controls">
-        <button class="ok" onclick="startSoopLogin()">SOOP 로그인</button>
+        <button class="ok" onclick="startGoogleLogin()">Google 로그인</button>
       </div>
     </div>
 
@@ -599,6 +599,9 @@
     import {
       getDatabase, ref, push, onValue, remove, set, update, off
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
     // ==========================================
     // 1. 설정값
@@ -616,14 +619,16 @@
 
     const YOUTUBE_API_KEY = "AIzaSyB27VUnra2YpBUO2FxJJJR-PbH8qVDYPgo";
 
+    // 비워두면 Google 로그인한 모든 사용자가 관리 가능, 이메일을 넣으면 해당 계정만 관리 가능
+    // 예: const ADMIN_EMAILS = ["myemail@gmail.com"];
+    const ADMIN_EMAILS = [];
+
     const hasYoutubeApiKey = Boolean(YOUTUBE_API_KEY && !YOUTUBE_API_KEY.startsWith("YOUR_"));
     if (!hasYoutubeApiKey) {
       document.getElementById("yt-notice").classList.add("show");
     }
 
     const DEFAULT_BJ_ID = "sakuradansu";
-    const SOOP_AUTH_START_URL = "https://soop-auth-worker.sjh040425.workers.dev/auth/soop/start";
-    const DEV_ALLOW_LOCAL_TEST = true;
 
     // ==========================================
     // 2. 토스트 & 상태
@@ -644,6 +649,8 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
 
     function sanitizeId(raw) {
       return (raw || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
@@ -655,7 +662,7 @@
     }
 
     let activeBjId = getBjFromQuery();
-    let loggedInStreamerId = null;
+    let currentGoogleUser = null;
     let songsRef = null;
     let requestsRef = null;
     let settingsRef = null;
@@ -664,8 +671,16 @@
     let isRequestsOpen = true;
     let reqFilter = "all";
 
+    function isAuthorizedAdmin(user) {
+      if (!user) return false;
+      const normalizedList = ADMIN_EMAILS.map((e) => e.trim().toLowerCase()).filter(Boolean);
+      if (!normalizedList.length) return true;
+      const email = (user.email || "").toLowerCase();
+      return Boolean(email && normalizedList.includes(email));
+    }
+
     function canManageChannel() {
-      return Boolean(loggedInStreamerId && loggedInStreamerId === activeBjId);
+      return isAuthorizedAdmin(currentGoogleUser);
     }
 
     window.setReqFilter = function (mode) {
@@ -686,8 +701,13 @@
       dot.classList.toggle("closed", !isRequestsOpen);
 
       const allowed = canManageChannel();
-      document.getElementById("auth-status-label").textContent =
-        allowed ? "스트리머 관리 모드" : (loggedInStreamerId ? "로그인됨" : "보기·신청 모드");
+      let statusText = "보기·신청 모드";
+      if (currentGoogleUser) {
+        statusText = allowed
+          ? `관리자 (${currentGoogleUser.displayName || currentGoogleUser.email})`
+          : `권한 없음 (${currentGoogleUser.email})`;
+      }
+      document.getElementById("auth-status-label").textContent = statusText;
 
       const canAddReq = isRequestsOpen || allowed;
       document.getElementById("closed-banner").classList.toggle("show", !isRequestsOpen);
@@ -710,19 +730,13 @@
       document.getElementById("new-song-url").disabled = !allowed;
       document.getElementById("manage-hint").textContent = allowed
         ? "관리 모드가 활성화되었습니다. 순서 변경, 신청 마감, 백업이 가능합니다."
-        : "노래 추가/삭제 및 대기열 관리는 스트리머 로그인 후 가능합니다.";
+        : "노래 추가/삭제 및 대기열 관리는 Google 로그인 후 가능합니다.";
 
       const authEl = document.getElementById("auth-controls");
-      if (loggedInStreamerId) {
-        authEl.innerHTML = `
-          ${activeBjId !== loggedInStreamerId ? `<button class="ghost" onclick="goMyChannel()">내 노래책으로 이동</button>` : ""}
-          <button class="ghost" onclick="logoutStreamer()">로그아웃</button>
-        `;
+      if (currentGoogleUser) {
+        authEl.innerHTML = `<button class="ghost" onclick="logoutGoogle()">Google 로그아웃</button>`;
       } else {
-        authEl.innerHTML = `
-          <button class="ok" onclick="startSoopLogin()">SOOP 로그인</button>
-          ${DEV_ALLOW_LOCAL_TEST ? `<button class="ghost" onclick="devLogin()">스트리머 테스트 로그인</button>` : ""}
-        `;
+        authEl.innerHTML = `<button class="ok" onclick="startGoogleLogin()">Google 로그인</button>`;
       }
 
       renderSongs();
@@ -795,49 +809,39 @@
     };
 
     // ==========================================
-    // 4. 로그인 & 설정 함수
+    // 4. Google 로그인 & 설정 함수
     // ==========================================
-    window.startSoopLogin = function () {
-      const returnUrl = encodeURIComponent(window.location.href);
-      window.location.href = `${SOOP_AUTH_START_URL}?bj=${encodeURIComponent(activeBjId)}&redirect=${returnUrl}`;
-    };
-
-    window.setAuthenticatedStreamer = function (streamerId) {
-      const cleanId = sanitizeId(streamerId);
-      if (!cleanId) return;
-      loggedInStreamerId = cleanId;
-      sessionStorage.setItem("soop_streamer_id", cleanId);
-      set(ref(db, `streamers/${cleanId}/profile/streamerId`), cleanId);
-
-      if (activeBjId !== cleanId) {
-        const url = new URL(window.location.href);
-        url.searchParams.set("bj", cleanId);
-        window.history.replaceState({}, "", url.toString());
-        subscribeChannel(cleanId);
-      } else {
-        refreshUi();
+    window.startGoogleLogin = async function () {
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        const user = result.user;
+        await set(ref(db, `streamers/${activeBjId}/profile/adminUid`), user.uid);
+        if (user.email) {
+          await set(ref(db, `streamers/${activeBjId}/profile/adminEmail`), user.email);
+        }
+        showToast(`${user.displayName || user.email} 님으로 로그인되었습니다.`);
+      } catch (err) {
+        if (err?.code === "auth/popup-closed-by-user") {
+          showToast("로그인이 취소되었습니다.");
+        } else {
+          showToast("Google 로그인에 실패했습니다. Firebase Google 로그인 설정을 확인해주세요.");
+        }
       }
-      showToast("스트리머 로그인이 완료되었습니다.");
     };
 
-    window.devLogin = function () {
-      const id = prompt("테스트할 스트리머 ID를 입력하세요:", activeBjId);
-      if (id) window.setAuthenticatedStreamer(id);
+    window.logoutGoogle = async function () {
+      try {
+        await signOut(auth);
+        showToast("로그아웃되었습니다.");
+      } catch {
+        showToast("로그아웃 중 오류가 발생했습니다.");
+      }
     };
 
-    window.logoutStreamer = function () {
-      loggedInStreamerId = null;
-      sessionStorage.removeItem("soop_streamer_id");
+    onAuthStateChanged(auth, (user) => {
+      currentGoogleUser = user || null;
       refreshUi();
-      showToast("로그아웃되었습니다.");
-    };
-
-    window.goMyChannel = function () {
-      if (!loggedInStreamerId) return;
-      const url = new URL(window.location.href);
-      url.searchParams.set("bj", loggedInStreamerId);
-      window.location.href = url.toString();
-    };
+    });
 
     window.copyShareUrl = function () {
       const url = new URL(window.location.href);
@@ -901,7 +905,7 @@
     };
 
     window.addSong = async function () {
-      if (!canManageChannel()) return showToast("스트리머 인증이 필요합니다.");
+      if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
       const input = document.getElementById("new-song");
       const urlInput = document.getElementById("new-song-url");
       const btn = document.getElementById("btn-add-song");
@@ -1241,8 +1245,6 @@
 
     window.getRequestQueue = () => requestQueue;
 
-    const savedId = sessionStorage.getItem("soop_streamer_id");
-    if (savedId) loggedInStreamerId = savedId;
     subscribeChannel(activeBjId);
   </script>
 
