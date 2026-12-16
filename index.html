@@ -76,6 +76,74 @@
     }
     ::-webkit-scrollbar-thumb:hover { background: rgba(249, 168, 212, 0.55); }
 
+    /* 창/패널 모서리 리사이즈 스타일 */
+    .resizable-box {
+      position: relative;
+      max-width: none !important;
+    }
+    .resize-handle {
+      position: absolute;
+      z-index: 25;
+      user-select: none;
+      touch-action: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .resize-handle.e {
+      top: 12px;
+      right: -4px;
+      width: 8px;
+      height: calc(100% - 24px);
+      cursor: ew-resize;
+    }
+    .resize-handle.s {
+      left: 12px;
+      bottom: -4px;
+      width: calc(100% - 24px);
+      height: 8px;
+      cursor: ns-resize;
+    }
+    .resize-handle.se {
+      right: -2px;
+      bottom: -2px;
+      width: 18px;
+      height: 18px;
+      cursor: nwse-resize;
+      border-bottom-right-radius: 14px;
+    }
+    .resize-handle.se::after {
+      content: "";
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid rgba(249, 168, 212, 0.45);
+      border-bottom: 2px solid rgba(249, 168, 212, 0.45);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .resizable-box:hover .resize-handle.se::after,
+    .resize-handle.se:hover::after {
+      border-color: var(--sakura-bright);
+      transform: scale(1.1);
+    }
+    .resize-handle.e:hover,
+    .resize-handle.e.is-resizing {
+      background: linear-gradient(to left, rgba(244, 114, 182, 0.32), transparent);
+      border-radius: 999px;
+    }
+    .resize-handle.s:hover,
+    .resize-handle.s.is-resizing {
+      background: linear-gradient(to top, rgba(244, 114, 182, 0.32), transparent);
+      border-radius: 999px;
+    }
+    body.is-resizing-panel {
+      cursor: grabbing !important;
+      user-select: none !important;
+    }
+    body.is-resizing-panel iframe {
+      pointer-events: none !important;
+    }
+
     .login-gate {
       position: fixed;
       inset: 0;
@@ -961,7 +1029,6 @@
       padding-top: 6px;
     }
 
-    /* 랜덤 룰렛 애니메이션 모달 */
     .roulette-card {
       max-width: 480px;
       text-align: center;
@@ -1084,7 +1151,7 @@
     <div class="gate-hint" id="gate-hint">벚꽃을 클릭하여 Google 로그인</div>
   </div>
 
-  <div class="wrap" id="app-main">
+  <div class="wrap resizable-box" id="app-main" data-min-w="520" data-min-h="360">
     <div class="notice" id="yt-notice">
       <strong>유튜브 자동 검색 안내:</strong> 현재 <code>YOUTUBE_API_KEY</code>가 비어 있어 자동 영상 매칭 대신 유튜브 검색 창 열기 모드로 동작합니다.
     </div>
@@ -1104,7 +1171,7 @@
     </div>
 
     <div class="grid">
-      <div class="card">
+      <div class="card resizable-box" data-min-w="320" data-min-h="280">
         <div class="card-header">
           <div class="card-title">
             <span id="left-card-heading"> 유튜브 플레이어</span>
@@ -1151,7 +1218,7 @@
           <div class="sub-queue-box">
             <div class="sub-queue-header">
               <div class="sub-queue-title">
-                <span>유튜브 대기리스트</span>
+                <span>유튜브 대기 리스트</span>
                 <span class="pill" id="yt-list-badge" style="padding:3px 8px; font-size:0.72rem;">0곡</span>
               </div>
               <div class="actions">
@@ -1192,7 +1259,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card resizable-box" data-min-w="320" data-min-h="280">
         <div class="card-header">
           <div class="card-title">
             <span>스트리머 노래 리스트</span>
@@ -1234,7 +1301,7 @@
 
   <!-- 랜덤 선곡 룰렛 애니메이션 모달 -->
   <div class="modal-backdrop" id="roulette-modal" onclick="if(event.target===this) closeRouletteModal()">
-    <div class="modal-card roulette-card">
+    <div class="modal-card roulette-card resizable-box" data-min-w="320" data-min-h="240">
       <div class="modal-header">
         <div class="modal-title">🎲 랜덤 선곡 룰렛</div>
         <button class="ghost mini" id="btn-roulette-close" onclick="closeRouletteModal()">✕ 닫기</button>
@@ -1255,7 +1322,7 @@
 
   <!-- 유튜브 검색 후보 & 링크 연결 모달 -->
   <div class="modal-backdrop" id="candidate-modal" onclick="if(event.target===this) closeCandidateModal()">
-    <div class="modal-card">
+    <div class="modal-card resizable-box" data-min-w="380" data-min-h="280">
       <div class="modal-header">
         <div class="modal-title" id="candidate-modal-title">🎬 유튜브 후보 & 링크 설정</div>
         <button class="ghost mini" onclick="closeCandidateModal()">✕ 닫기</button>
@@ -1281,7 +1348,7 @@
 
   <!-- 메모장 텍스트 → JSON 자동 변환 & 적용 모달 -->
   <div class="modal-backdrop" id="memo-import-modal" onclick="if(event.target===this) closeMemoImportModal()">
-    <div class="modal-card">
+    <div class="modal-card resizable-box" data-min-w="420" data-min-h="340">
       <div class="modal-header">
         <div class="modal-title">📝 메모장 텍스트 → JSON 자동 변환 & 적용</div>
         <button class="ghost mini" onclick="closeMemoImportModal()">✕ 닫기</button>
@@ -1352,6 +1419,78 @@
   </div>
 
   <div class="toast-box" id="toast-box"></div>
+
+  <script>
+    (function initPanelResizers() {
+      let activeDrag = null;
+
+      function attachHandles(box) {
+        if (!box || box.dataset.resizerBound === "1") return;
+        box.dataset.resizerBound = "1";
+
+        const dirs = ["e", "s", "se"];
+        dirs.forEach((dir) => {
+          const handle = document.createElement("div");
+          handle.className = `resize-handle ${dir}`;
+          handle.title = "모서리 또는 가장자리를 드래그해 크기 조절";
+          handle.addEventListener("pointerdown", (e) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            const rect = box.getBoundingClientRect();
+            const minW = Number(box.dataset.minW) || 280;
+            const minH = Number(box.dataset.minH) || 200;
+
+            activeDrag = {
+              box,
+              handle,
+              dir,
+              startX: e.clientX,
+              startY: e.clientY,
+              startW: rect.width,
+              startH: rect.height,
+              minW,
+              minH
+            };
+
+            handle.classList.add("is-resizing");
+            document.body.classList.add("is-resizing-panel");
+          });
+          box.appendChild(handle);
+        });
+      }
+
+      document.addEventListener("pointermove", (e) => {
+        if (!activeDrag) return;
+        const { box, dir, startX, startY, startW, startH, minW, minH } = activeDrag;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (dir === "e" || dir === "se") {
+          const nextW = Math.max(minW, Math.min(window.innerWidth - 20, startW + dx));
+          box.style.width = `${Math.round(nextW)}px`;
+        }
+        if (dir === "s" || dir === "se") {
+          const nextH = Math.max(minH, Math.min(window.innerHeight - 20, startH + dy));
+          box.style.height = `${Math.round(nextH)}px`;
+          box.style.overflowY = "auto";
+        }
+      });
+
+      function stopDrag() {
+        if (!activeDrag) return;
+        activeDrag.handle.classList.remove("is-resizing");
+        document.body.classList.remove("is-resizing-panel");
+        activeDrag = null;
+      }
+
+      document.addEventListener("pointerup", stopDrag);
+      document.addEventListener("pointercancel", stopDrag);
+
+      document.querySelectorAll(".resizable-box").forEach(attachHandles);
+    })();
+  </script>
 
   <script>
     (function initSpaceCanvas() {
