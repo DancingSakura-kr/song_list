@@ -1,577 +1,4 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>노래책</title>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
-  <style>
-    :root {
-      --bg: #06040b;
-      --bg-glow-1: rgba(244, 114, 182, 0.24);
-      --bg-glow-2: rgba(139, 92, 246, 0.20);
-      --bg-glow-3: rgba(56, 189, 248, 0.10);
-      --sakura: #f472b6;
-      --sakura-bright: #fbcfe8;
-      --card: rgba(18, 12, 26, 0.82);
-      --card-2: rgba(31, 20, 42, 0.90);
-      --card-hover: rgba(45, 29, 60, 0.96);
-      --accent: #ec4899;
-      --text: #fff5f9;
-      --sub: #cbb3c7;
-      --border: rgba(244, 114, 182, 0.22);
-      --border-strong: rgba(249, 168, 212, 0.50);
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 16px 20px 28px;
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(ellipse 72% 55% at 50% 48%, var(--bg-glow-1), transparent 62%),
-        radial-gradient(ellipse 65% 50% at 18% 20%, var(--bg-glow-2), transparent 60%),
-        radial-gradient(ellipse 60% 55% at 84% 78%, rgba(219, 39, 119, 0.18), transparent 62%),
-        radial-gradient(circle at 76% 24%, var(--bg-glow-3), transparent 45%);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      height: 100dvh;
-      overflow: hidden;
-    }
-
-    .space-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    .space-vignette {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(3, 2, 7, 0.72) 100%);
-    }
-
-    .made-by-badge {
-      position: fixed;
-      right: 16px;
-      bottom: 8px;
-      z-index: 9500;
-      pointer-events: none;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      color: rgba(251, 207, 232, 0.56);
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75), 0 0 14px rgba(244, 114, 182, 0.18);
-      user-select: none;
-    }
-
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(244, 114, 182, 0.30);
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(249, 168, 212, 0.55); }
-
-    /* 진입 로딩 오버레이 */
-    .loading-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 5000;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background:
-        radial-gradient(circle at 50% 48%, rgba(244, 114, 182, 0.22), transparent 38%),
-        radial-gradient(circle at 24% 28%, rgba(139, 92, 246, 0.14), transparent 52%),
-        rgba(5, 3, 10, 0.78);
-      backdrop-filter: blur(10px);
-      opacity: 1;
-      transform: scale(1);
-      transition:
-        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-        visibility 0.65s;
-    }
-    .loading-overlay.is-done {
-      opacity: 0;
-      transform: scale(1.14);
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .loader-ring-wrap {
-      position: relative;
-      width: 220px;
-      height: 220px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .loader-outer-ring {
-      position: absolute;
-      inset: 6px;
-      border-radius: 50%;
-      border: 1px solid rgba(249, 168, 212, 0.30);
-      box-shadow: 0 0 36px rgba(244, 114, 182, 0.22);
-      animation: loaderSpinCW 1.6s linear 1 forwards;
-    }
-
-    .loader-arc-cw {
-      position: absolute;
-      inset: 20px;
-      border-radius: 50%;
-      border: 2.5px solid transparent;
-      border-top-color: var(--sakura-bright);
-      border-right-color: var(--sakura);
-      box-shadow: 0 0 24px rgba(244, 114, 182, 0.28);
-      animation: loaderSpinCW 1.6s cubic-bezier(0.42, 0, 0.58, 1) 1 forwards;
-    }
-
-    .loader-arc-ccw {
-      position: absolute;
-      inset: 36px;
-      border-radius: 50%;
-      border: 2px dashed rgba(251, 207, 232, 0.72);
-      animation: loaderSpinCCW 1.6s linear 1 forwards;
-    }
-
-    .loader-pulse {
-      position: absolute;
-      width: 92px;
-      height: 92px;
-      border-radius: 50%;
-      border: 1.5px solid var(--sakura-bright);
-      animation: loaderPulseWave 1.6s cubic-bezier(0.16, 1, 0.3, 1) 1 forwards;
-    }
-
-    .loader-core {
-      position: relative;
-      z-index: 2;
-      width: 92px;
-      height: 92px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(251, 207, 232, 0.75);
-      background: radial-gradient(circle at 36% 30%, rgba(251, 207, 232, 0.28), rgba(22, 10, 32, 0.95) 74%);
-      box-shadow:
-        0 0 42px rgba(244, 114, 182, 0.45),
-        inset 0 0 20px rgba(249, 168, 212, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: loaderCoreBreath 1.6s ease-in-out 1 forwards;
-    }
-
-    .loader-hint {
-      margin-top: 14px;
-      font-size: 0.86rem;
-      color: var(--sub);
-      letter-spacing: -0.01em;
-      text-shadow: 0 0 18px rgba(244, 114, 182, 0.45);
-    }
-
-    @keyframes loaderSpinCW {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    @keyframes loaderSpinCCW {
-      from { transform: rotate(360deg); }
-      to { transform: rotate(0deg); }
-    }
-    @keyframes loaderPulseWave {
-      0% { transform: scale(1); opacity: 0.85; }
-      100% { transform: scale(1.9); opacity: 0; }
-    }
-    @keyframes loaderCoreBreath {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
-    }
-
-    .wrap {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 1160px;
-      height: 100%;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      opacity: 0;
-      transform: translateY(10px) scale(0.99);
-      transition:
-        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .wrap.is-ready {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    .card {
-      background: var(--card);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 18px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 28px rgba(244, 114, 182, 0.10);
-    }
-
-    .songbook-card {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .topbar {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 12px 18px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.05rem;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--sakura-bright);
-      box-shadow: 0 0 12px var(--sakura-bright), 0 0 20px var(--sakura);
-      flex-shrink: 0;
-    }
-
-    .pill {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      color: var(--sub);
-    }
-    .pill strong { color: var(--sakura-bright); font-weight: 700; }
-
-    .card-header {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .card-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .row {
-      flex-shrink: 0;
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    input, select {
-      flex: 1;
-      min-width: 160px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 0.88rem;
-      font-family: inherit;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    select { flex: 0 0 auto; cursor: pointer; }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--sakura-bright);
-      box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.22);
-    }
-
-    .hint {
-      flex-shrink: 0;
-      font-size: 0.78rem;
-      color: var(--sub);
-      margin-bottom: 10px;
-      line-height: 1.4;
-    }
-
-    ul {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      align-content: start;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    @media (max-width: 720px) {
-      ul {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    li {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: rgba(26, 15, 34, 0.84);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-    li:hover {
-      background: rgba(41, 24, 52, 0.95);
-      border-color: var(--border-strong);
-    }
-    li.non-interactive {
-      grid-column: 1 / -1;
-      cursor: default;
-    }
-
-    .song-title-text {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text);
-      word-break: keep-all;
-      overflow-wrap: anywhere;
-      line-height: 1.35;
-    }
-    li:hover .song-title-text {
-      color: var(--sakura-bright);
-    }
-
-    .copy-tag {
-      font-size: 0.68rem;
-      font-weight: 600;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(244, 114, 182, 0.18);
-      color: var(--sakura-bright);
-      border: 1px solid rgba(249, 168, 212, 0.35);
-      flex-shrink: 0;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 24px 12px;
-      color: var(--sub);
-      font-size: 0.86rem;
-      line-height: 1.5;
-    }
-
-    .toast-box {
-      position: fixed;
-      right: 20px;
-      bottom: 32px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      z-index: 9999;
-      pointer-events: none;
-    }
-    .toast {
-      background: rgba(20, 10, 26, 0.96);
-      border: 1px solid rgba(249, 168, 212, 0.52);
-      color: #fff5f9;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), 0 0 20px rgba(244, 114, 182, 0.22);
-      animation: fadeSlide 0.2s ease;
-    }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
-</head>
-<body>
-  <canvas class="space-canvas" id="space-canvas"></canvas>
-  <div class="space-vignette"></div>
-  <div class="made-by-badge">Made By 꾸림</div>
-
-  <div class="loading-overlay" id="loading-overlay" aria-hidden="true">
-    <div class="loader-ring-wrap">
-      <div class="loader-outer-ring"></div>
-      <div class="loader-arc-cw"></div>
-      <div class="loader-arc-ccw"></div>
-      <span class="loader-pulse"></span>
-      <span class="loader-core">
-        <svg width="52" height="52" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="viewerSakuraGrad" x1="12" y1="10" x2="68" y2="70" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FDF2F8" />
-              <stop offset="48%" stop-color="#F9A8D4" />
-              <stop offset="100%" stop-color="#EC4899" />
-            </linearGradient>
-          </defs>
-          <path d="M40 10C45.5 16.5 51 22 48 34C44.5 36.5 35.5 36.5 32 34C29 22 34.5 16.5 40 10Z" fill="url(#viewerSakuraGrad)" />
-          <path d="M68.5 30.7C65.8 38.8 64.5 46.2 52.5 48.5C49.2 45.8 46.5 37.2 48 33C57.5 29 63 30.2 68.5 30.7Z" fill="url(#viewerSakuraGrad)" />
-          <path d="M57.6 64.2C49.5 62.2 42.5 61.5 36 51.5C37.2 47.4 44.2 42.2 48.5 43.2C56.8 50.5 57.2 56.5 57.6 64.2Z" fill="url(#viewerSakuraGrad)" />
-          <path d="M22.4 64.2C22.8 56.5 23.2 50.5 31.5 43.2C35.8 42.2 42.8 47.4 44 51.5C37.5 61.5 30.5 62.2 22.4 64.2Z" fill="url(#viewerSakuraGrad)" />
-          <path d="M11.5 30.7C17 30.2 22.5 29 32 33C33.5 37.2 30.8 45.8 27.5 48.5C15.5 46.2 14.2 38.8 11.5 30.7Z" fill="url(#viewerSakuraGrad)" />
-          <circle cx="40" cy="41.5" r="5" fill="#BE185D" />
-          <circle cx="40" cy="41.5" r="2.4" fill="#FDE68A" />
-        </svg>
-      </span>
-    </div>
-    <div class="loader-hint">노래책을 불러오는 중...</div>
-  </div>
-
-  <div class="wrap" id="viewer-wrap">
-    <div class="card topbar">
-      <div class="brand">
-        <span class="brand-dot"></span>
-        <span id="channel-heading">노래책</span>
-      </div>
-      <span class="pill" id="song-count-pill">총 <strong>0</strong>곡</span>
-    </div>
-
-    <div class="card songbook-card">
-      <div class="card-header">
-        <div class="card-title">📖 노래책 목록</div>
-      </div>
-
-      <div class="hint">
-        노래 항목을 클릭하면 <strong>𓊆𝐵𝑔𝑚 𝑅𝑒𝑞𝑢𝑒𝑠𝑡𓊇 가수 - 제목</strong>이 클립보드에 복사됩니다.
-      </div>
-
-      <div class="row">
-        <input type="text" id="search-input" placeholder="가수 또는 노래 제목 검색..." oninput="renderSongbook()" />
-        <select id="sort-select" onchange="renderSongbook()" aria-label="정렬 기준">
-          <option value="alpha">가나다순</option>
-          <option value="recent">최신 등록순</option>
-        </select>
-      </div>
-
-      <ul id="songbook-list">
-        <li class="empty-state non-interactive">노래책을 불러오는 중입니다...</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="toast-box" id="toast-box"></div>
-
-  <script>
-    (function initSpaceCanvas() {
-      const canvas = document.getElementById("space-canvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-
-      let width = 0;
-      let height = 0;
-      let stars = [];
-      let dust = [];
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const starCount = Math.min(200, Math.max(80, Math.floor((width * height) / 9000)));
-        const palette = ["#ffffff", "#fbcfe8", "#f9a8d4", "#ddd6fe", "#bae6fd"];
-        stars = Array.from({ length: starCount }, () => ({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: Math.random() * 1.5 + 0.35,
-          alpha: Math.random() * 0.7 + 0.2,
-          twinkleSpeed: Math.random() * 0.025 + 0.006,
-          phase: Math.random() * Math.PI * 2,
-          color: palette[Math.floor(Math.random() * palette.length)]
-        }));
-
-        dust = Array.from({ length: 22 }, () => ({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.2,
-          vy: (Math.random() - 0.5) * 0.15 - 0.05,
-          size: Math.random() * 2.2 + 1,
-          alpha: Math.random() * 0.32 + 0.1,
-          tint: Math.random() > 0.45 ? "244, 114, 182" : "168, 85, 247"
-        }));
-      }
-
-      function draw(now) {
-        ctx.clearRect(0, 0, width, height);
-        for (const s of stars) {
-          const pulse = 0.55 + 0.45 * Math.sin(now * s.twinkleSpeed + s.phase);
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, s.alpha * pulse);
-          ctx.fillStyle = s.color;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-        for (const p of dust) {
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.x < -20) p.x = width + 20;
-          if (p.x > width + 20) p.x = -20;
-          if (p.y < -20) p.y = height + 20;
-          if (p.y > height + 20) p.y = -20;
-          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 4);
-          grad.addColorStop(0, `rgba(${p.tint}, ${p.alpha})`);
-          grad.addColorStop(1, `rgba(${p.tint}, 0)`);
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * 4, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        requestAnimationFrame(draw);
-      }
-
-      resize();
-      window.addEventListener("resize", resize);
-      requestAnimationFrame(draw);
-    })();
-  </script>
-
-  <script type="module">
+<script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
@@ -586,18 +13,14 @@
       measurementId: "G-Y4B6DFZF3X"
     };
 
-    // 관리자 페이지에서 구글 로그인 후 저장하는 DB 경로 구조에 맞게 선택하세요.
-    // "users" -> users/{accountId}/songs
-    // "streamers" -> streamers/{accountId}/songs
-    const DB_PATH_MODE = "users";
-
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
     const params = new URLSearchParams(window.location.search);
-    // 구글 계정 UID(?uid=...) 우선, 기존 ?bj=... 파라미터도 지원
-    const rawAccountKey = (params.get("uid") || params.get("bj") || "").trim();
-    const accountKey = rawAccountKey.replace(/[^a-zA-Z0-9_-]/g, "");
+    const bjId = (params.get("bj") || params.get("uid") || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, "");
 
     const COPY_PREFIX = "𓊆𝐵𝑔𝑚 𝑅𝑒𝑞𝑢𝑒𝑠𝑡𓊇 ";
     let songs = [];
@@ -620,7 +43,12 @@
       }, remain);
     }
 
-    setTimeout(finishInitialLoading, 4000);
+    setTimeout(() => {
+      finishInitialLoading();
+      if (!songs.length && bjId) {
+        window.renderSongbook();
+      }
+    }, 4000);
 
     function showToast(msg) {
       const box = document.getElementById("toast-box");
@@ -670,8 +98,8 @@
 
     window.renderSongbook = function () {
       const ul = document.getElementById("songbook-list");
-      if (!accountKey) {
-        ul.innerHTML = `<li class="empty-state non-interactive">주소창에 <code>?uid=구글계정UID</code>를 붙여 접속해주세요.<br />예: <code>viewer.html?uid=abc123xyz</code></li>`;
+      if (!bjId) {
+        ul.innerHTML = `<li class="empty-state non-interactive">주소창에 <code>?bj=채널ID</code>를 붙여 접속해주세요.<br />예: <code>viewer.html?bj=abc123xyz</code></li>`;
         return;
       }
 
@@ -704,20 +132,27 @@
       });
     };
 
-    if (!accountKey) {
+    if (!bjId) {
       updateHeader();
-      renderSongbook();
+      window.renderSongbook();
       finishInitialLoading();
     } else {
-      const songsRef = ref(db, `${DB_PATH_MODE}/${accountKey}/songs`);
-      onValue(songsRef, (snap) => {
-        const val = snap.val();
-        songs = val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : [];
-        updateHeader();
-        renderSongbook();
-        finishInitialLoading();
-      });
+      onValue(
+        ref(db, `streamers/${bjId}/songs`),
+        (snap) => {
+          const val = snap.val();
+          songs = val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : [];
+          updateHeader();
+          window.renderSongbook();
+          finishInitialLoading();
+        },
+        (err) => {
+          const ul = document.getElementById("songbook-list");
+          if (ul) {
+            ul.innerHTML = `<li class="empty-state non-interactive">노래책을 불러오지 못했습니다. (${escapeHtml(err?.message || "권한 확인 필요")})</li>`;
+          }
+          finishInitialLoading();
+        }
+      );
     }
   </script>
-</body>
-</html>
