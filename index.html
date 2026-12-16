@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>스트리머 노래책 & 신청곡 플레이어 v2.1</title>
+  <title>스트리머 노래책 & 신청곡 플레이어 v2.2</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <style>
@@ -1220,7 +1220,7 @@
         </div>
 
         <div class="split-queues">
-          <div class="sub-queue-box">
+          <div class="sub-queue-box" id="yt-queue-box">
             <div class="sub-queue-header">
               <div class="sub-queue-title">
                 <span>유튜브 대기리스트</span>
@@ -1535,11 +1535,11 @@
     function syncSongbookHeightToPlayer() {
       const songbookCard = document.getElementById("songbook-card");
       const songList = document.getElementById("song-list");
-      const playerArea = document.getElementById("player-area");
+      const ytQueueBox = document.getElementById("yt-queue-box");
       const topSection = document.getElementById("songbook-top-section");
       const backupBar = document.getElementById("backup-bar");
 
-      if (!songbookCard || !songList || !playerArea) return;
+      if (!songbookCard || !songList || !ytQueueBox) return;
 
       if (window.innerWidth <= 1120) {
         songbookCard.style.height = "";
@@ -1548,7 +1548,11 @@
         return;
       }
 
-      const targetHeight = Math.round(playerArea.getBoundingClientRect().height);
+      const cardRect = songbookCard.getBoundingClientRect();
+      const ytRect = ytQueueBox.getBoundingClientRect();
+      if (ytRect.bottom <= 0 || cardRect.top <= 0) return;
+
+      const targetHeight = Math.round(ytRect.bottom - cardRect.top);
       if (targetHeight <= 0) return;
 
       songbookCard.style.height = `${targetHeight}px`;
@@ -1574,12 +1578,14 @@
     window.syncSongbookHeightToPlayer = syncSongbookHeightToPlayer;
 
     window.addEventListener("DOMContentLoaded", () => {
-      const playerArea = document.getElementById("player-area");
-      if (typeof ResizeObserver !== "undefined" && playerArea) {
+      const ytQueueBox = document.getElementById("yt-queue-box");
+      const leftCard = ytQueueBox ? ytQueueBox.closest(".card") : null;
+      if (typeof ResizeObserver !== "undefined") {
         const ro = new ResizeObserver(() => {
           requestAnimationFrame(syncSongbookHeightToPlayer);
         });
-        ro.observe(playerArea);
+        if (ytQueueBox) ro.observe(ytQueueBox);
+        if (leftCard) ro.observe(leftCard);
       }
       window.addEventListener("resize", () => {
         requestAnimationFrame(syncSongbookHeightToPlayer);
@@ -1801,6 +1807,7 @@
         if (el) el.classList.toggle("active", k === mode);
       });
       renderQueue(type);
+      requestAnimationFrame(() => window.syncSongbookHeightToPlayer && window.syncSongbookHeightToPlayer());
     };
 
     function refreshUi() {
@@ -2912,6 +2919,7 @@
     window.refreshRequestsView = () => {
       renderQueue("youtube");
       renderQueue("live");
+      requestAnimationFrame(() => window.syncSongbookHeightToPlayer && window.syncSongbookHeightToPlayer());
     };
     window.getYoutubeQueue = () => youtubeQueue;
 
@@ -3019,7 +3027,6 @@
       const el = document.getElementById("now-playing-title");
       if (el) el.innerHTML = `<strong>${title || "재생 대기 중"}</strong>`;
       if (window.refreshRequestsView) window.refreshRequestsView();
-      requestAnimationFrame(() => window.syncSongbookHeightToPlayer && window.syncSongbookHeightToPlayer());
     }
 
     window.resetNowPlayingText = function () {
