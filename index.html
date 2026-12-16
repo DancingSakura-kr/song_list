@@ -318,7 +318,7 @@
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 1380px;
+      max-width: 1400px;
       display: none;
       flex-direction: column;
       gap: 16px;
@@ -407,11 +407,11 @@
 
     .grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.12fr 0.88fr;
       gap: 18px;
       align-items: start;
     }
-    @media (max-width: 1080px) {
+    @media (max-width: 1120px) {
       .grid { grid-template-columns: 1fr; }
     }
 
@@ -421,7 +421,7 @@
       gap: 12px;
       align-items: start;
     }
-    @media (max-width: 780px) {
+    @media (max-width: 820px) {
       .split-queues { grid-template-columns: 1fr; }
     }
 
@@ -648,23 +648,28 @@
       list-style: none;
       margin: 0;
       padding: 0;
-      max-height: 400px;
+      max-height: 440px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
     }
 
     li {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 9px 11px;
+      gap: 10px;
+      padding: 10px 12px;
       border-radius: 11px;
-      background: rgba(26, 15, 34, 0.80);
+      background: rgba(26, 15, 34, 0.82);
       border: 1px solid var(--border);
       transition: background 0.15s, border-color 0.15s;
+    }
+    .sub-queue-box li {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
     }
     li:hover {
       background: rgba(41, 24, 52, 0.94);
@@ -676,7 +681,7 @@
       box-shadow: 0 0 18px rgba(244, 114, 182, 0.16);
     }
     li.is-done {
-      opacity: 0.56;
+      opacity: 0.58;
     }
     li.is-done .song-title-text {
       text-decoration: line-through;
@@ -686,7 +691,7 @@
     .meta {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
       min-width: 0;
       flex: 1;
     }
@@ -695,9 +700,18 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+      line-height: 1.4;
     }
 
-    /* 노래 제목 호버 시 수정 안내 뱃지 노출 */
+    .song-title-text,
+    .editable-title-wrap strong {
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.4;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
     .editable-title-wrap {
       display: inline-flex;
       align-items: center;
@@ -723,19 +737,20 @@
       border: 1px solid rgba(249, 168, 212, 0.45);
       transition: opacity 0.15s ease;
       pointer-events: none;
+      flex-shrink: 0;
     }
     .editable-title-wrap:hover .edit-hover-tag {
       opacity: 1;
     }
     .inline-title-input {
       padding: 4px 8px;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       border-radius: 7px;
       border: 1px solid var(--sakura-bright);
       background: rgba(12, 7, 20, 0.96);
       color: var(--text);
-      min-width: 150px;
-      max-width: 240px;
+      min-width: 160px;
+      max-width: 260px;
     }
 
     .cat-badge {
@@ -767,6 +782,7 @@
       background: rgba(244, 114, 182, 0.28);
       color: #fdf2f8;
       border: 1px solid rgba(249, 168, 212, 0.68);
+      flex-shrink: 0;
     }
     .done-badge {
       display: inline-flex;
@@ -778,6 +794,7 @@
       background: rgba(16, 185, 129, 0.22);
       color: #6ee7b7;
       border: 1px solid rgba(16, 185, 129, 0.5);
+      flex-shrink: 0;
     }
     .yt-pill {
       display: inline-flex;
@@ -789,12 +806,14 @@
       background: rgba(255, 0, 51, 0.16);
       color: #fda4af;
       border: 1px solid rgba(255, 0, 51, 0.35);
+      flex-shrink: 0;
     }
 
     .sub {
       font-size: 0.74rem;
       color: var(--sub);
-      word-break: break-word;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
     }
     .actions {
       display: flex;
@@ -803,6 +822,9 @@
       flex-wrap: wrap;
       justify-content: flex-end;
       align-items: center;
+    }
+    .sub-queue-box .actions {
+      justify-content: flex-start;
     }
 
     .hint {
@@ -1699,9 +1721,6 @@
       });
     }
 
-    // ==========================================
-    // YouTube Data API v3 검색 (입력어 우선 + 점수 정렬)
-    // ==========================================
     function normalizeMatchText(str) {
       return String(str || "")
         .toLowerCase()
@@ -1927,9 +1946,6 @@
       }
     }
 
-    // ==========================================
-    // Google 로그인 & 채널 설정
-    // ==========================================
     window.startGoogleLogin = async function () {
       setGateLoading(true, "Google 로그인 팝업 여는 중...");
       try {
@@ -1998,9 +2014,6 @@
       showToast(nextState ? "신청곡 접수를 다시 열었습니다." : "신청곡 접수를 마감했습니다.");
     };
 
-    // ==========================================
-    // 노래 리스트 제목 호버 수정 & 간소화 버튼
-    // ==========================================
     window.startInlineSongTitleEdit = function (songId) {
       if (!canManageChannel()) return;
       editingSongId = songId;
@@ -2086,9 +2099,8 @@
           <div class="meta">
             <div class="title-line">
               ${titleHtml}
-              ${videoId ? `<span class="yt-pill">연결됨</span>` : ""}
+              ${videoId ? `<span class="yt-pill">YT</span>` : ""}
             </div>
-            <span class="sub">${videoId ? `ID: ${escapeHtml(videoId)}` : "미연결"}</span>
           </div>
           <div class="actions">
             <button class="ok mini" onclick="addSongToQueue('live', '${song.id}', '${safeTitle}', '${videoId}')">라이브</button>
@@ -2306,7 +2318,6 @@
         const catClass = isLive ? "cat-live" : "cat-req";
         const reqBy = req.requester ? `${escapeHtml(req.requester)} · ` : "";
         const statusText = isDone ? "완료" : (isLive ? "라이브 대기" : "유튜브 대기");
-        const ytText = req.videoId ? `ID: ${escapeHtml(req.videoId)}` : "미연결";
         const rawSafeMemo = memo.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         const displaySafeMemo = `[${catLabel}] ${memo}`.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
@@ -2321,9 +2332,10 @@
               <span class="cat-badge ${catClass}">${catLabel}</span>
               ${isPlaying ? `<span class="playing-badge">▶ 재생 중</span>` : ""}
               ${isDone ? `<span class="done-badge">완료</span>` : ""}
+              ${req.videoId ? `<span class="yt-pill">YT</span>` : ""}
               <strong class="song-title-text">${escapeHtml(memo)}</strong>
             </div>
-            <span class="sub">${reqBy}${statusText} · ${ytText}</span>
+            ${req.requester ? `<span class="sub">${reqBy}${statusText}</span>` : ""}
           </div>
           <div class="actions">
             ${allowed ? `<button class="ghost mini" title="위로" ${req.originalIdx === 0 ? "disabled" : ""} onclick="moveQueueItem('${type}', ${req.originalIdx}, -1)">▲</button>` : ""}
