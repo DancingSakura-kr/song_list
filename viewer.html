@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>시청자 노래책</title>
+  <title>노래책</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <style>
@@ -313,7 +313,7 @@
     <div class="card topbar">
       <div class="brand">
         <span class="brand-dot"></span>
-        <span id="channel-heading">시청자 노래책</span>
+        <span id="channel-heading">노래책</span>
       </div>
       <span class="pill" id="song-count-pill">총 <strong>0</strong>곡</span>
     </div>
@@ -444,7 +444,6 @@
     const bjId = (params.get("bj") || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
 
     let songs = [];
-    let channelName = "";
 
     function showToast(msg) {
       const box = document.getElementById("toast-box");
@@ -471,9 +470,8 @@
     function updateHeader() {
       const heading = document.getElementById("channel-heading");
       const countPill = document.getElementById("song-count-pill");
-      const titleLabel = channelName ? `${channelName} 노래책` : "시청자 노래책";
-      heading.textContent = titleLabel;
-      document.title = titleLabel;
+      heading.textContent = "노래책";
+      document.title = "노래책";
       countPill.innerHTML = `총 <strong>${songs.length}</strong>곡`;
     }
 
@@ -524,7 +522,6 @@
       ul.innerHTML = "";
       filtered.forEach((song) => {
         const title = song.title || "";
-        const safeTitle = title.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         const li = document.createElement("li");
         li.title = "클릭하여 제목 복사";
         li.onclick = () => window.copySongTitle(title);
@@ -540,12 +537,6 @@
       updateHeader();
       renderSongbook();
     } else {
-      onValue(ref(db, `streamers/${bjId}/profile`), (snap) => {
-        const prof = snap.val() || {};
-        channelName = prof.adminName || "";
-        updateHeader();
-      });
-
       onValue(ref(db, `streamers/${bjId}/songs`), (snap) => {
         const val = snap.val();
         songs = val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : [];
