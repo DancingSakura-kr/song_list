@@ -165,8 +165,34 @@
     .meta {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
       min-width: 0;
+    }
+    .title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      flex-shrink: 0;
+    }
+    .cat-live {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+    .cat-req {
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
     }
     .sub { font-size: 0.78rem; color: var(--sub); }
     .actions {
@@ -458,7 +484,7 @@
 
       list.forEach((song) => {
         const title = song.title || "";
-        const safeTitle = title.replace(/'/g, "\\'");
+        const safeTitle = title.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         const li = document.createElement("li");
         li.innerHTML = `
           <div class="meta"><strong>${escapeHtml(title)}</strong></div>
@@ -487,11 +513,18 @@
       remove(ref(db, `streamers/${activeBjId}/songs/${songId}`));
     };
 
+    // 오른쪽 스트리머 노래 리스트에서 대기열로 추가 -> '라이브' 카테고리
     window.quickRequest = function (title) {
       if (!isFirebaseConfigured) return alert("먼저 firebaseConfig에 실제 Firebase 값을 입력해주세요.");
-      push(requestsRef, { memo: title, videoId: "", createdAt: Date.now() });
+      push(requestsRef, {
+        memo: title,
+        videoId: "",
+        category: "라이브",
+        createdAt: Date.now()
+      });
     };
 
+    // 왼쪽 신청곡 입력창에서 직접 추가 -> '신청곡' 카테고리
     window.addRequest = function () {
       if (!isFirebaseConfigured) return alert("먼저 firebaseConfig에 실제 Firebase 값을 입력해주세요.");
       const memoEl = document.getElementById("req-memo");
@@ -501,7 +534,12 @@
       if (!memo) return alert("신청곡 메모(가수 - 제목)를 입력해주세요.");
 
       const videoId = extractVideoId(url);
-      push(requestsRef, { memo, videoId, createdAt: Date.now() });
+      push(requestsRef, {
+        memo,
+        videoId,
+        category: "신청곡",
+        createdAt: Date.now()
+      });
       memoEl.value = "";
       urlEl.value = "";
     };
@@ -518,12 +556,23 @@
 
       requestQueue.forEach((req, idx) => {
         const memo = req.memo || "";
-        const safeMemo = memo.replace(/'/g, "\\'");
+        const isLive = req.category === "라이브";
+        const catLabel = isLive ? "라이브" : "신청곡";
+        const catClass = isLive ? "cat-live" : "cat-req";
+        const subText = isLive
+          ? "스트리머 라이브"
+          : (req.videoId ? `유튜브 ID: ${escapeHtml(req.videoId)}` : "메모 전용");
+        const safeMemo = `[${catLabel}] ${memo}`.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
         const li = document.createElement("li");
         li.innerHTML = `
           <div class="meta">
-            <strong>${idx + 1}. ${escapeHtml(memo)}</strong>
-            <span class="sub">${req.videoId ? `유튜브 ID: ${escapeHtml(req.videoId)}` : "메모 전용"}</span>
+            <div class="title-line">
+              <strong>${idx + 1}.</strong>
+              <span class="cat-badge ${catClass}">${catLabel}</span>
+              <strong>${escapeHtml(memo)}</strong>
+            </div>
+            <span class="sub">${subText}</span>
           </div>
           <div class="actions">
             ${req.videoId ? `<button class="ok" onclick="playRequest('${req.videoId}', '${safeMemo}')">재생</button>` : ""}
@@ -605,8 +654,14 @@
       const queue = window.getRequestQueue ? window.getRequestQueue() : [];
       if (!queue || !queue.length) return alert("대기 중인 신청곡이 없습니다.");
       if (window.completeRequest) window.completeRequest(queue[0].id);
-      if (queue.length > 1 && queue[1].videoId) {
-        playRequest(queue[1].videoId, queue[1].memo);
+      if (queue.length > 1) {
+        const nextItem = queue[1];
+        const prefix = nextItem.category === "라이브" ? "[라이브]" : "[신청곡]";
+        if (nextItem.videoId) {
+          playRequest(nextItem.videoId, `${prefix} ${nextItem.memo}`);
+        } else {
+          setNowPlayingText(`${prefix} ${nextItem.memo}`);
+        }
       } else {
         setNowPlayingText("재생 대기 중");
       }
