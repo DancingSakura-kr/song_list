@@ -1164,6 +1164,7 @@
         </div>
       </div>
       <div class="bar-group" id="auth-controls">
+        <button class="ghost" onclick="copyViewerSongbookUrl()">시청자 노래책 링크 복사</button>
         <button class="ghost" onclick="logoutGoogle()">Google 로그아웃</button>
       </div>
     </div>
@@ -1683,6 +1684,28 @@
       navigator.clipboard.writeText(overlayUrl)
         .then(() => showToast("선곡 룰렛 송출 오버레이 주소가 복사되었습니다."))
         .catch(() => prompt("오버레이 주소를 복사하세요:", overlayUrl));
+    };
+
+    function buildViewerSongbookUrl() {
+      const url = new URL(window.location.href);
+      const basePath = url.pathname.endsWith("/")
+        ? url.pathname
+        : url.pathname.replace(/[^/]*$/, "");
+      url.pathname = `${basePath}viewer.html`;
+      url.search = "";
+      url.hash = "";
+      if (activeBjId) {
+        url.searchParams.set("bj", activeBjId);
+      }
+      return url.toString();
+    }
+
+    window.copyViewerSongbookUrl = function () {
+      if (!activeBjId) return showToast("로그인 후 사용할 수 있습니다.");
+      const viewerUrl = buildViewerSongbookUrl();
+      navigator.clipboard.writeText(viewerUrl)
+        .then(() => showToast("시청자 노래책 주소가 복사되었습니다."))
+        .catch(() => prompt("시청자 노래책 주소를 복사하세요:", viewerUrl));
     };
 
     function setGateLoading(loading, hintText) {
