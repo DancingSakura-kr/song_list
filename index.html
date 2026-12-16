@@ -749,8 +749,6 @@
       remove(ref(db, `streamers/${activeBjId}/requests/${reqId}`));
     };
 
-    window.canManageChannelNow = () => canManageChannel();
-
     function extractVideoId(url) {
       if (!url) return "";
       const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/|live\/))([^&?/]+)/);
@@ -789,7 +787,7 @@
         events: {
           onStateChange: (e) => {
             if (e.data === YT.PlayerState.ENDED) {
-              finishCurrentAndAdvance();
+              advanceToNextKeepQueue();
             }
           }
         }
@@ -819,32 +817,26 @@
       if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
     }
 
-    function finishCurrentAndAdvance() {
+    function advanceToNextKeepQueue() {
       const queue = window.getRequestQueue ? window.getRequestQueue() : [];
-      const canManage = window.canManageChannelNow ? window.canManageChannelNow() : false;
       const activeReqId = window.__currentPlayingReqId;
 
-      const finishedIndex = activeReqId
+      const currentIndex = activeReqId
         ? queue.findIndex((item) => item.id === activeReqId)
-        : (queue.length ? 0 : -1);
+        : -1;
 
-      const finishedItem = finishedIndex >= 0 ? queue[finishedIndex] : null;
-      const nextItem = finishedIndex >= 0 ? queue[finishedIndex + 1] : queue[0];
-
-      window.__currentPlayingReqId = null;
-
-      if (finishedItem && canManage && window.completeRequest) {
-        window.completeRequest(finishedItem.id);
-      }
+      const nextItem = currentIndex >= 0 ? queue[currentIndex + 1] : null;
 
       if (nextItem) {
         const prefix = nextItem.category === "라이브" ? "[라이브]" : "[신청곡]";
         if (nextItem.videoId) {
           playRequest(nextItem.videoId, `${prefix} ${nextItem.memo}`, nextItem.id);
         } else {
+          window.__currentPlayingReqId = nextItem.id;
           setNowPlayingText(`${prefix} ${nextItem.memo}`);
         }
       } else {
+        window.__currentPlayingReqId = null;
         setNowPlayingText("재생 대기 중");
       }
     }
@@ -852,7 +844,7 @@
     function nextSong() {
       const queue = window.getRequestQueue ? window.getRequestQueue() : [];
       if (!queue || !queue.length) return alert("대기 중인 신청곡이 없습니다.");
-      finishCurrentAndAdvance();
+      advanceToNextKeepQueue();
     }
   </script>
 </body>
