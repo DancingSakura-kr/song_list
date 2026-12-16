@@ -318,7 +318,7 @@
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 1360px;
+      max-width: 1380px;
       display: none;
       flex-direction: column;
       gap: 16px;
@@ -411,7 +411,7 @@
       gap: 18px;
       align-items: start;
     }
-    @media (max-width: 1020px) {
+    @media (max-width: 1080px) {
       .grid { grid-template-columns: 1fr; }
     }
 
@@ -421,7 +421,7 @@
       gap: 12px;
       align-items: start;
     }
-    @media (max-width: 720px) {
+    @media (max-width: 780px) {
       .split-queues { grid-template-columns: 1fr; }
     }
 
@@ -433,6 +433,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      min-width: 0;
     }
 
     .sub-queue-header {
@@ -446,7 +447,7 @@
     }
 
     .sub-queue-title {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -461,6 +462,7 @@
       border-radius: 16px;
       padding: 18px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 28px rgba(244, 114, 182, 0.10);
+      min-width: 0;
     }
 
     .card-header {
@@ -604,8 +606,8 @@
     button.yt { background: var(--yt); color: #fff; }
     button.purple { background: var(--purple); color: #fff; }
     button.mini {
-      padding: 4px 7px;
-      font-size: 0.73rem;
+      padding: 5px 8px;
+      font-size: 0.74rem;
       border-radius: 7px;
     }
 
@@ -646,7 +648,7 @@
       list-style: none;
       margin: 0;
       padding: 0;
-      max-height: 360px;
+      max-height: 400px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -691,8 +693,49 @@
     .title-line {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: wrap;
+    }
+
+    /* 노래 제목 호버 시 수정 안내 뱃지 노출 */
+    .editable-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 2px 5px;
+      margin: -2px -5px;
+      border-radius: 6px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .editable-title-wrap:hover {
+      background: rgba(244, 114, 182, 0.16);
+      color: var(--sakura-bright);
+    }
+    .edit-hover-tag {
+      opacity: 0;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(244, 114, 182, 0.22);
+      color: var(--sakura-bright);
+      border: 1px solid rgba(249, 168, 212, 0.45);
+      transition: opacity 0.15s ease;
+      pointer-events: none;
+    }
+    .editable-title-wrap:hover .edit-hover-tag {
+      opacity: 1;
+    }
+    .inline-title-input {
+      padding: 4px 8px;
+      font-size: 0.84rem;
+      border-radius: 7px;
+      border: 1px solid var(--sakura-bright);
+      background: rgba(12, 7, 20, 0.96);
+      color: var(--text);
+      min-width: 150px;
+      max-width: 240px;
     }
 
     .cat-badge {
@@ -741,14 +784,18 @@
       align-items: center;
       padding: 1px 6px;
       border-radius: 5px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 600;
       background: rgba(255, 0, 51, 0.16);
       color: #fda4af;
       border: 1px solid rgba(255, 0, 51, 0.35);
     }
 
-    .sub { font-size: 0.75rem; color: var(--sub); }
+    .sub {
+      font-size: 0.74rem;
+      color: var(--sub);
+      word-break: break-word;
+    }
     .actions {
       display: flex;
       gap: 4px;
@@ -1027,7 +1074,7 @@
 
         <div class="row">
           <input type="text" id="req-nick" style="flex: 0.45;" placeholder="닉네임 (선택)" onkeydown="if(event.key==='Enter') addRequest()" />
-          <input type="text" id="req-memo" placeholder="유튜브 신청곡: 가수 - 제목 " onkeydown="if(event.key==='Enter') addRequest()" />
+          <input type="text" id="req-memo" placeholder="유튜브 신청곡: 가수 - 제목 (예: 쿠모 - 일기장)" onkeydown="if(event.key==='Enter') addRequest()" />
         </div>
         <div class="row">
           <input type="text" id="req-url" placeholder="유튜브 링크 (비워두면 입력어 그대로 검색)" onkeydown="if(event.key==='Enter') addRequest()" />
@@ -1113,7 +1160,7 @@
           <input type="text" id="new-song-url" placeholder="유튜브 링크 (비워두면 자동 검색)" onkeydown="if(event.key==='Enter') addSong()" />
           <button id="btn-add-song" onclick="addSong()">+ 추가</button>
         </div>
-        <div class="hint" id="manage-hint">원하는 곡이 안 나오면 <strong>후보선택</strong> 또는 <strong>링크</strong>로 직접 영상을 연결하세요.</div>
+        <div class="hint" id="manage-hint">제목 위에 커서를 올리면 바로 수정할 수 있고, <strong>후보/링크</strong>에서 영상 검색 및 링크 연결을 한 번에 할 수 있습니다.</div>
 
         <ul id="song-list"></ul>
 
@@ -1129,24 +1176,27 @@
     </div>
   </div>
 
-  <!-- 유튜브 검색 후보 선택 모달 -->
+  <!-- 유튜브 검색 후보 & 링크 연결 모달 -->
   <div class="modal-backdrop" id="candidate-modal" onclick="if(event.target===this) closeCandidateModal()">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title" id="candidate-modal-title">🎬 유튜브 검색 후보 선택</div>
+        <div class="modal-title" id="candidate-modal-title">🎬 유튜브 후보 & 링크 설정</div>
         <button class="ghost mini" onclick="closeCandidateModal()">✕ 닫기</button>
       </div>
       <div class="hint" id="candidate-modal-desc" style="margin-bottom:0;">
-        원하는 영상을 클릭하면 바로 연결되고 재생됩니다.
+        후보 영상을 클릭해 연결하거나, 검색어/유튜브 링크를 입력해 바로 적용하세요.
       </div>
       <div class="row" style="margin-bottom:0;">
-        <input type="text" id="candidate-custom-query" placeholder="검색어 수정 후 다시 검색 (예: 쿠모 일기장)" onkeydown="if(event.key==='Enter') runCustomCandidateSearch()" />
+        <input type="text" id="candidate-custom-query" placeholder="검색어 또는 유튜브 링크 입력 (예: 쿠모 일기장)" onkeydown="if(event.key==='Enter') runCustomCandidateSearch()" />
         <button class="ghost mini" onclick="runCustomCandidateSearch()">다시 검색</button>
-        <button class="ghost mini" onclick="applyManualUrlFromModal()">직접 링크 저장</button>
+        <button class="ok mini" onclick="applyManualUrlFromModal()">링크 저장</button>
       </div>
       <div class="candidate-list" id="candidate-list"></div>
       <div class="modal-footer">
-        <button class="ghost mini" id="btn-open-external-yt">새 탭에서 유튜브 검색</button>
+        <div class="actions">
+          <button class="ghost mini" id="btn-open-external-yt">새 탭에서 유튜브 검색</button>
+          <button class="danger mini" id="btn-clear-linked-video" onclick="clearLinkedVideoFromModal()">연결 해제</button>
+        </div>
         <button class="ghost" onclick="closeCandidateModal()">닫기</button>
       </div>
     </div>
@@ -1404,6 +1454,7 @@
     let wasLoggedIn = false;
     let isTransitioningToDashboard = false;
     let currentCandidateContext = null;
+    let editingSongId = null;
 
     function getQueueRef(type) {
       return type === "live" ? liveRequestsRef : ytRequestsRef;
@@ -1505,6 +1556,7 @@
       }
       subscribedSongsBjId = null;
       allSongs = [];
+      editingSongId = null;
     }
 
     function syncSongsSubscription() {
@@ -1770,7 +1822,7 @@
       if (!currentCandidateContext) return;
 
       if (!candidates.length) {
-        listEl.innerHTML = `<div class="sub">검색 결과를 찾지 못했습니다. 검색어를 바꿔 다시 검색하거나 유튜브 링크를 직접 붙여넣어 보세요.</div>`;
+        listEl.innerHTML = `<div class="sub">검색 결과를 찾지 못했습니다. 검색어를 바꿔 다시 검색하거나 유튜브 링크를 입력해 보세요.</div>`;
         return;
       }
 
@@ -1809,8 +1861,8 @@
       const extBtn = document.getElementById("btn-open-external-yt");
 
       currentCandidateContext = { title, useSuffix, queueType, reqId, songId, autoPlay };
-      titleEl.textContent = `🎬 '${title}' 검색 후보 선택`;
-      descEl.textContent = "원하는 영상을 클릭하거나, 검색어/유튜브 링크를 입력해 바로 적용하세요.";
+      titleEl.textContent = `🎬 '${title}' 후보 & 링크 설정`;
+      descEl.textContent = "후보를 클릭해 연결하거나, 유튜브 링크/검색어를 넣고 저장하세요.";
       customInput.value = title;
       extBtn.onclick = () => window.openYoutubeSearchTab(customInput.value.trim() || title, false);
       modal.classList.add("is-open");
@@ -1821,7 +1873,13 @@
     window.runCustomCandidateSearch = async function () {
       if (!currentCandidateContext) return;
       const customInput = document.getElementById("candidate-custom-query");
-      const q = customInput.value.trim() || currentCandidateContext.title;
+      const raw = customInput.value.trim();
+      const extracted = extractVideoId(raw);
+      if (extracted) {
+        applySelectedCandidate(extracted, "직접 입력한 링크");
+        return;
+      }
+      const q = raw || currentCandidateContext.title;
       await renderCandidateListIntoModal(q);
     };
 
@@ -1834,6 +1892,19 @@
         return showToast("유튜브 링크 또는 영상 ID를 입력칸에 넣어주세요.");
       }
       applySelectedCandidate(videoId, "직접 연결된 영상");
+    };
+
+    window.clearLinkedVideoFromModal = function () {
+      if (!currentCandidateContext) return;
+      const { title, queueType, reqId, songId } = currentCandidateContext;
+      if (queueType && reqId) {
+        update(ref(db, `streamers/${activeBjId}/${getQueuePath(queueType)}/${reqId}`), { videoId: "" });
+      }
+      if (songId) {
+        update(ref(db, `streamers/${activeBjId}/songs/${songId}`), { videoId: "" });
+      }
+      closeCandidateModal();
+      showToast(`'${title}' 유튜브 연결이 해제되었습니다.`);
     };
 
     function applySelectedCandidate(videoId, videoTitle) {
@@ -1928,8 +1999,42 @@
     };
 
     // ==========================================
-    // 노래 리스트 & 분리된 대기열 동작
+    // 노래 리스트 제목 호버 수정 & 간소화 버튼
     // ==========================================
+    window.startInlineSongTitleEdit = function (songId) {
+      if (!canManageChannel()) return;
+      editingSongId = songId;
+      renderSongs();
+      setTimeout(() => {
+        const input = document.getElementById(`inline-edit-${songId}`);
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      }, 0);
+    };
+
+    window.commitInlineSongTitleEdit = async function (songId, originalTitle) {
+      if (!canManageChannel()) return;
+      const input = document.getElementById(`inline-edit-${songId}`);
+      if (!input) return;
+      const nextTitle = input.value.trim();
+      editingSongId = null;
+
+      if (!nextTitle || nextTitle === originalTitle) {
+        renderSongs();
+        return;
+      }
+
+      try {
+        await update(ref(db, `streamers/${activeBjId}/songs/${songId}`), { title: nextTitle });
+        showToast(`제목 수정 완료: ${nextTitle}`);
+      } catch {
+        showToast("제목 수정에 실패했습니다.");
+        renderSongs();
+      }
+    };
+
     window.renderSongs = function () {
       const ul = document.getElementById("song-list");
       const allowed = canManageChannel();
@@ -1956,21 +2061,39 @@
         const title = song.title || "";
         const videoId = song.videoId || "";
         const safeTitle = title.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        const isEditingThis = editingSongId === song.id;
         const li = document.createElement("li");
+
+        const titleHtml = isEditingThis
+          ? `<input
+               type="text"
+               id="inline-edit-${song.id}"
+               class="inline-title-input"
+               value="${escapeHtml(title)}"
+               onkeydown="if(event.key==='Enter'){ event.preventDefault(); commitInlineSongTitleEdit('${song.id}', '${safeTitle}'); } else if(event.key==='Escape'){ editingSongId=null; renderSongs(); }"
+               onblur="commitInlineSongTitleEdit('${song.id}', '${safeTitle}')"
+             />`
+          : `<span
+               class="editable-title-wrap"
+               title="클릭하여 제목 수정"
+               onclick="startInlineSongTitleEdit('${song.id}')"
+             >
+               <strong>${escapeHtml(title)}</strong>
+               <span class="edit-hover-tag">수정</span>
+             </span>`;
+
         li.innerHTML = `
           <div class="meta">
             <div class="title-line">
-              <strong>${escapeHtml(title)}</strong>
-              ${videoId ? `<span class="yt-pill">영상 연결됨</span>` : ""}
+              ${titleHtml}
+              ${videoId ? `<span class="yt-pill">연결됨</span>` : ""}
             </div>
-            <span class="sub">${videoId ? `유튜브 ID: ${escapeHtml(videoId)}` : "미연결 (검색/후보선택으로 연결)"}</span>
+            <span class="sub">${videoId ? `ID: ${escapeHtml(videoId)}` : "미연결"}</span>
           </div>
           <div class="actions">
-            <button class="ok mini" onclick="addSongToQueue('live', '${song.id}', '${safeTitle}', '${videoId}')">라이브 추가</button>
-            <button class="yt mini" onclick="addSongToQueue('youtube', '${song.id}', '${safeTitle}', '${videoId}')">유튜브 추가</button>
-            <button class="ghost mini" onclick="autoBindSong('${song.id}', '${safeTitle}')">자동검색</button>
-            <button class="ghost mini" onclick="openCandidatePicker({ title: '${safeTitle}', useSuffix: false, songId: '${song.id}', autoPlay: false })">후보선택</button>
-            <button class="ghost mini" onclick="linkSongYoutube('${song.id}', '${videoId}')">${videoId ? "링크수정" : "직접링크"}</button>
+            <button class="ok mini" onclick="addSongToQueue('live', '${song.id}', '${safeTitle}', '${videoId}')">라이브</button>
+            <button class="yt mini" onclick="addSongToQueue('youtube', '${song.id}', '${safeTitle}', '${videoId}')">유튜브</button>
+            <button class="ghost mini" onclick="openCandidatePicker({ title: '${safeTitle}', useSuffix: false, songId: '${song.id}', autoPlay: false })">후보/링크</button>
             <button class="danger mini" onclick="deleteSong('${song.id}')">삭제</button>
           </div>
         `;
@@ -2008,39 +2131,6 @@
       } catch (err) {
         showToast(`노래 추가 실패: ${err?.message || "권한 또는 네트워크 확인"}`);
       }
-    };
-
-    window.autoBindSong = async function (songId, title) {
-      if (!canManageChannel()) return;
-      if (!hasYoutubeApiKey) {
-        window.openYoutubeSearchTab(title, false);
-        return;
-      }
-      const videoId = await searchYoutubeVideoId(title, true);
-      if (!videoId) {
-        showToast("검색 결과가 없어 후보 창을 엽니다.");
-        window.openCandidatePicker({ title, useSuffix: false, songId, autoPlay: false });
-        return;
-      }
-      update(ref(db, `streamers/${activeBjId}/songs/${songId}`), { videoId });
-      showToast(`'${title}' 영상이 연결되었습니다.`);
-    };
-
-    window.linkSongYoutube = function (songId, currentVideoId) {
-      if (!canManageChannel()) return;
-      const defaultUrl = currentVideoId ? `https://youtu.be/${currentVideoId}` : "";
-      const input = prompt("연결할 유튜브 링크를 붙여넣으세요 (비우고 확인하면 연결 해제):", defaultUrl);
-      if (input === null) return;
-      const trimmed = input.trim();
-      if (!trimmed) {
-        update(ref(db, `streamers/${activeBjId}/songs/${songId}`), { videoId: "" });
-        showToast("유튜브 연결이 해제되었습니다.");
-        return;
-      }
-      const videoId = extractVideoId(trimmed);
-      if (!videoId) return showToast("유효한 유튜브 링크가 아닙니다.");
-      update(ref(db, `streamers/${activeBjId}/songs/${songId}`), { videoId });
-      showToast("유튜브 링크가 저장되었습니다.");
     };
 
     window.deleteSong = function (songId) {
@@ -2169,22 +2259,6 @@
       playRequest(videoId, `[${label}] ${memo}`, reqId);
     };
 
-    window.linkQueueYoutube = function (type, reqId, currentVideoId) {
-      if (!canManageChannel()) return;
-      const defaultUrl = currentVideoId ? `https://youtu.be/${currentVideoId}` : "";
-      const input = prompt("이 곡에 연결할 유튜브 링크를 입력하세요:", defaultUrl);
-      if (input === null) return;
-      const trimmed = input.trim();
-      if (!trimmed) {
-        update(ref(db, `streamers/${activeBjId}/${getQueuePath(type)}/${reqId}`), { videoId: "" });
-        return;
-      }
-      const videoId = extractVideoId(trimmed);
-      if (!videoId) return showToast("유효한 유튜브 링크가 아닙니다.");
-      update(ref(db, `streamers/${activeBjId}/${getQueuePath(type)}/${reqId}`), { videoId });
-      showToast("유튜브 링크가 연결되었습니다.");
-    };
-
     window.moveQueueItem = function (type, index, direction) {
       if (!canManageChannel()) return;
       const list = getQueueList(type);
@@ -2230,9 +2304,9 @@
         const isPlaying = playingId === req.id;
         const catLabel = isLive ? "라이브" : "유튜브";
         const catClass = isLive ? "cat-live" : "cat-req";
-        const reqBy = req.requester ? `신청자: ${escapeHtml(req.requester)} · ` : "";
-        const statusText = isDone ? "완료됨" : (isLive ? "라이브 대기" : "유튜브 대기");
-        const ytText = req.videoId ? `YT: ${escapeHtml(req.videoId)}` : "미연결";
+        const reqBy = req.requester ? `${escapeHtml(req.requester)} · ` : "";
+        const statusText = isDone ? "완료" : (isLive ? "라이브 대기" : "유튜브 대기");
+        const ytText = req.videoId ? `ID: ${escapeHtml(req.videoId)}` : "미연결";
         const rawSafeMemo = memo.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         const displaySafeMemo = `[${catLabel}] ${memo}`.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
@@ -2258,8 +2332,7 @@
               ? `<button class="ok mini" onclick="playRequest('${req.videoId}', '${displaySafeMemo}', '${req.id}')">재생</button>`
               : `<button class="yt mini" onclick="autoSearchAndPlayQueueItem('${type}', '${req.id}', '${rawSafeMemo}')">검색재생</button>`
             ) : ""}
-            ${allowed ? `<button class="ghost mini" onclick="openCandidatePicker({ title: '${rawSafeMemo}', useSuffix: false, queueType: '${type}', reqId: '${req.id}', autoPlay: true })">후보선택</button>` : ""}
-            ${allowed ? `<button class="ghost mini" onclick="linkQueueYoutube('${type}', '${req.id}', '${req.videoId || ""}')">링크</button>` : ""}
+            ${allowed ? `<button class="ghost mini" onclick="openCandidatePicker({ title: '${rawSafeMemo}', useSuffix: false, queueType: '${type}', reqId: '${req.id}', autoPlay: true })">후보/링크</button>` : ""}
             <button class="${isDone ? "ghost" : "ok"} mini" ${allowed ? "" : "disabled"} onclick="toggleCompleteQueueItem('${type}', '${req.id}', ${!isDone})">${isDone ? "해제" : "완료"}</button>
             <button class="danger mini" ${allowed ? "" : "disabled"} onclick="deleteQueueItem('${type}', '${req.id}')">삭제</button>
           </div>
