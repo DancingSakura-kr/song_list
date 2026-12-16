@@ -28,7 +28,7 @@
 
     body {
       margin: 0;
-      padding: 20px 16px 48px;
+      padding: 18px 20px 44px;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
       background-image:
@@ -203,10 +203,10 @@
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 860px;
+      max-width: 1160px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       opacity: 0;
       transform: translateY(10px) scale(0.99);
       transition:
@@ -223,7 +223,7 @@
       backdrop-filter: blur(18px);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px;
+      padding: 16px 18px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 28px rgba(244, 114, 182, 0.10);
     }
 
@@ -233,7 +233,7 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      padding: 14px 18px;
+      padding: 12px 18px;
     }
 
     .brand {
@@ -257,7 +257,7 @@
     .pill {
       background: var(--card-2);
       border: 1px solid var(--border);
-      padding: 6px 12px;
+      padding: 5px 12px;
       border-radius: 999px;
       font-size: 0.8rem;
       color: var(--sub);
@@ -270,13 +270,13 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
     }
 
     .card-title {
-      font-size: 1.04rem;
+      font-size: 1.02rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -286,14 +286,14 @@
     .row {
       display: flex;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
 
     input, select {
       flex: 1;
-      min-width: 140px;
-      padding: 9px 12px;
+      min-width: 160px;
+      padding: 8px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card-2);
@@ -313,27 +313,33 @@
       font-size: 0.78rem;
       color: var(--sub);
       margin-bottom: 10px;
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     ul {
       list-style: none;
       margin: 0;
       padding: 0;
-      max-height: 580px;
+      max-height: 640px;
       overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (max-width: 720px) {
+      ul {
+        grid-template-columns: 1fr;
+      }
     }
 
     li {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 11px 13px;
-      border-radius: 11px;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
       background: rgba(26, 15, 34, 0.84);
       border: 1px solid var(--border);
       cursor: pointer;
@@ -344,25 +350,26 @@
       border-color: var(--border-strong);
     }
     li.non-interactive {
+      grid-column: 1 / -1;
       cursor: default;
     }
 
     .song-title-text {
-      font-size: 0.92rem;
-      font-weight: 700;
+      font-size: 0.88rem;
+      font-weight: 600;
       color: var(--text);
       word-break: keep-all;
       overflow-wrap: anywhere;
-      line-height: 1.4;
+      line-height: 1.35;
     }
     li:hover .song-title-text {
       color: var(--sakura-bright);
     }
 
     .copy-tag {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 600;
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 6px;
       background: rgba(244, 114, 182, 0.18);
       color: var(--sakura-bright);
