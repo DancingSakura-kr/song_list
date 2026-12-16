@@ -1047,23 +1047,24 @@
       font-weight: 800;
       color: var(--text);
       word-break: keep-all;
-      transition: transform 0.09s ease, color 0.15s ease, box-shadow 0.25s ease;
+      will-change: transform, opacity;
+      transition: color 0.18s ease, box-shadow 0.28s ease, border-color 0.28s ease, background 0.28s ease;
     }
     .roulette-stage.is-spinning .roulette-reel {
-      transform: translateY(-2px) scale(0.985);
       color: var(--sakura-bright);
     }
     .roulette-stage.is-won .roulette-reel {
       transform: scale(1.04);
+      opacity: 1;
       color: #ffffff;
       border-color: var(--sakura-bright);
       background: linear-gradient(135deg, rgba(236, 72, 153, 0.36), rgba(168, 85, 247, 0.30));
       box-shadow: 0 0 28px rgba(244, 114, 182, 0.45);
-      animation: roulettePop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: roulettePop 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     @keyframes roulettePop {
-      0% { transform: scale(0.92); }
-      65% { transform: scale(1.07); }
+      0% { transform: scale(0.93); }
+      65% { transform: scale(1.06); }
       100% { transform: scale(1.04); }
     }
     .roulette-status {
@@ -1146,7 +1147,6 @@
           <span class="brand-dot" id="req-status-dot"></span>
           <span>노래책 & 신청곡</span>
         </div>
-        <button class="ghost" onclick="copyShareUrl()">링크 복사</button>
       </div>
       <div class="bar-group" id="auth-controls">
         <button class="ghost" onclick="logoutGoogle()">Google 로그아웃</button>
@@ -1620,7 +1620,7 @@
     let currentCandidateContext = null;
     let editingSongId = null;
 
-    let rouletteTimer = null;
+    let rouletteRafId = null;
     let rouletteAutoAddTimer = null;
     let rouletteWinnerSong = null;
     let isRouletteSpinning = false;
@@ -2079,9 +2079,9 @@
     }
 
     function clearRouletteTimers() {
-      if (rouletteTimer) {
-        clearTimeout(rouletteTimer);
-        rouletteTimer = null;
+      if (rouletteRafId) {
+        cancelAnimationFrame(rouletteRafId);
+        rouletteRafId = null;
       }
       if (rouletteAutoAddTimer) {
         clearTimeout(rouletteAutoAddTimer);
@@ -2092,6 +2092,11 @@
     window.closeRouletteModal = function () {
       clearRouletteTimers();
       isRouletteSpinning = false;
+      const reel = document.getElementById("roulette-reel");
+      if (reel) {
+        reel.style.transform = "";
+        reel.style.opacity = "";
+      }
       document.getElementById("roulette-modal").classList.remove("is-open");
     };
 
@@ -2139,42 +2144,75 @@
         createdAt: Date.now()
       }).catch(() => {});
 
-      const totalSteps = Math.min(34, Math.max(18, allSongs.length * 2));
-      let step = 0;
+      const pool = allSongs.map((s) => s.title || "제목 없음");
+      const spinSequence = [];
+      const totalSteps = Math.min(28, Math.max(16, pool.length * 2));
+      for (let i = 0; i < totalSteps - 1; i++) {
+        let pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && pick === spinSequence[spinSequence.length - 1]) {
+          pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+        }
+        spinSequence.push(pick);
+      }
+      spinSequence.push(targetSong.title || "제목 없음");
 
-      function tick() {
+      const duration = 2600;
+      const startTime = performance.now();
+      let lastRenderedIndex = -1;
+
+      function easeOutQuart(t) {
+        return 1 - Math.pow(1 - t, 4);
+      }
+
+      function frame(now) {
         if (!isRouletteSpinning) return;
-        const isFinalStep = step >= totalSteps - 1;
-        const shownSong = isFinalStep
-          ? targetSong
-          : allSongs[Math.floor(Math.random() * allSongs.length)];
+        const elapsed = now - startTime;
+        const rawProgress = Math.min(1, elapsed / duration);
+        const eased = easeOutQuart(rawProgress);
 
-        reel.textContent = shownSong.title || "제목 없음";
+        const idx = Math.min(
+          spinSequence.length - 1,
+          Math.floor(eased * spinSequence.length)
+        );
+        const stepProgress = (eased * spinSequence.length) - idx;
+        const slideOffset = (1 - stepProgress) * 14 * (1 - rawProgress * 0.65);
+        const opacityWave = 0.72 + 0.28 * Math.sin(stepProgress * Math.PI);
 
-        if (isFinalStep) {
-          isRouletteSpinning = false;
-          rouletteWinnerSong = targetSong;
-          stage.classList.remove("is-spinning");
-          stage.classList.add("is-won");
-          pointer.textContent = "★ 당첨 곡 ★";
-          status.textContent = "잠시 후 라이브 대기열에 자동으로 추가됩니다!";
-          addNowBtn.disabled = false;
+        reel.style.transform = `translateY(${slideOffset.toFixed(2)}px)`;
+        reel.style.opacity = opacityWave.toFixed(3);
 
-          rouletteAutoAddTimer = setTimeout(() => {
-            if (rouletteWinnerSong && document.getElementById("roulette-modal").classList.contains("is-open")) {
-              window.addRouletteWinnerNow();
-            }
-          }, 1350);
+        if (idx !== lastRenderedIndex) {
+          lastRenderedIndex = idx;
+          reel.textContent = spinSequence[idx];
+        }
+
+        if (rawProgress < 1) {
+          rouletteRafId = requestAnimationFrame(frame);
           return;
         }
 
-        step++;
-        const progress = step / totalSteps;
-        const delay = Math.round(42 + Math.pow(progress, 2.3) * 210);
-        rouletteTimer = setTimeout(tick, delay);
+        rouletteRafId = null;
+        isRouletteSpinning = false;
+        rouletteWinnerSong = targetSong;
+        reel.textContent = targetSong.title || "제목 없음";
+        reel.style.transform = "";
+        reel.style.opacity = "";
+
+        stage.classList.remove("is-spinning");
+        stage.classList.add("is-won");
+        pointer.textContent = "★ 당첨 곡 ★";
+        status.textContent = "잠시 후 라이브 대기열에 자동으로 추가됩니다!";
+        addNowBtn.disabled = false;
+
+        rouletteAutoAddTimer = setTimeout(() => {
+          if (rouletteWinnerSong && document.getElementById("roulette-modal").classList.contains("is-open")) {
+            window.addRouletteWinnerNow();
+          }
+        }, 1350);
       }
 
-      tick();
+      reel.textContent = spinSequence[0];
+      rouletteRafId = requestAnimationFrame(frame);
     };
 
     window.pickRandomSong = function () {
@@ -2236,14 +2274,6 @@
         }
       }
     });
-
-    window.copyShareUrl = function () {
-      const url = new URL(window.location.href);
-      url.searchParams.set("bj", activeBjId);
-      navigator.clipboard.writeText(url.toString())
-        .then(() => showToast("링크가 클립보드에 복사되었습니다."))
-        .catch(() => prompt("링크를 복사하세요:", url.toString()));
-    };
 
     window.startInlineSongTitleEdit = function (songId) {
       if (!canManageChannel()) return;
