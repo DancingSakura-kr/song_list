@@ -96,11 +96,12 @@
       opacity: 1;
       transform: scale(1);
       transition:
-        opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-        visibility 0.55s;
+        opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+        visibility 0.45s;
     }
     .login-gate.is-hidden {
+      display: none;
       opacity: 0;
       transform: scale(1.25);
       visibility: hidden;
@@ -326,29 +327,28 @@
       flex-direction: column;
       gap: 16px;
       opacity: 0;
-      transform: scale(0.86);
+      transform: scale(0.92);
       transform-origin: center top;
     }
     .wrap.is-visible {
       display: flex;
       opacity: 1;
       transform: scale(1);
+      filter: none;
     }
     .wrap.is-entering {
       display: flex;
-      animation: sakuraAppExpand 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: sakuraAppExpand 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes sakuraAppExpand {
       0% {
         opacity: 0;
-        transform: scale(0.84);
-        filter: blur(8px);
+        transform: scale(0.92);
       }
       100% {
         opacity: 1;
         transform: scale(1);
-        filter: blur(0);
       }
     }
 
@@ -1345,6 +1345,7 @@
     let isRequestsOpen = true;
     let queueFilters = { youtube: "all", live: "all" };
     let wasLoggedIn = false;
+    let isTransitioningToDashboard = false;
 
     function getQueueRef(type) {
       return type === "live" ? liveRequestsRef : ytRequestsRef;
@@ -1385,26 +1386,42 @@
       const main = document.getElementById("app-main");
       if (!gate || !main) return;
 
+      if (isTransitioningToDashboard) return;
+
       if (withZoomAnimation) {
-        setGateLoading(true, "로그인 완료 · 화면 확대 중...");
+        isTransitioningToDashboard = true;
+        gate.classList.remove("is-loading");
+        gate.classList.add("is-success-zoom");
+
+        main.style.display = "flex";
+        main.classList.remove("is-visible");
+        main.classList.add("is-entering");
+
         setTimeout(() => {
-          gate.classList.add("is-success-zoom");
-          main.classList.remove("is-visible");
-          main.classList.add("is-entering");
-          setTimeout(() => {
-            gate.classList.remove("is-loading", "is-success-zoom");
-            gate.classList.add("is-hidden");
-            main.classList.remove("is-entering");
-            main.classList.add("is-visible");
-            const btn = document.getElementById("logo-login-btn");
-            if (btn) btn.disabled = false;
-          }, 620);
-        }, 300);
+          gate.classList.remove("is-loading", "is-success-zoom");
+          gate.classList.add("is-hidden");
+          gate.style.display = "none";
+
+          main.classList.remove("is-entering");
+          main.classList.add("is-visible");
+          main.style.display = "flex";
+          main.style.opacity = "1";
+          main.style.transform = "scale(1)";
+
+          const btn = document.getElementById("logo-login-btn");
+          if (btn) btn.disabled = false;
+          isTransitioningToDashboard = false;
+        }, 420);
       } else {
         gate.classList.remove("is-loading", "is-success-zoom");
         gate.classList.add("is-hidden");
+        gate.style.display = "none";
+
         main.classList.remove("is-entering");
         main.classList.add("is-visible");
+        main.style.display = "flex";
+        main.style.opacity = "1";
+        main.style.transform = "scale(1)";
       }
     }
 
@@ -1413,8 +1430,14 @@
       const main = document.getElementById("app-main");
       if (!gate || !main) return;
 
+      isTransitioningToDashboard = false;
       main.classList.remove("is-visible", "is-entering");
+      main.style.display = "none";
+      main.style.opacity = "0";
+      main.style.transform = "scale(0.92)";
+
       setGateLoading(false, "벚꽃을 클릭하여 Google 로그인");
+      gate.style.display = "flex";
       gate.classList.remove("is-hidden", "is-success-zoom");
     }
 
@@ -1611,7 +1634,7 @@
     // Google 로그인 & 채널 설정
     // ==========================================
     window.startGoogleLogin = async function () {
-      setGateLoading(true, "Google 로그인 연결 중...");
+      setGateLoading(true, "Google 로그인 팝업 여는 중...");
       try {
         const result = await signInWithPopup(auth, googleProvider);
         const user = result.user;
@@ -1651,8 +1674,9 @@
       refreshUi();
 
       if (allowed) {
-        showLoggedInDashboard(!wasLoggedIn);
+        const shouldAnimate = !wasLoggedIn;
         wasLoggedIn = true;
+        showLoggedInDashboard(shouldAnimate);
       } else {
         wasLoggedIn = false;
         showLoggedOutGate();
@@ -1812,7 +1836,6 @@
       showToast(`🎲 랜덤 선곡(라이브): ${randomSong.title}`);
     };
 
-    // 노래책에서 추가 시 inst 우선 연결
     window.addSongToQueue = async function (targetType, songId, title, existingVideoId = "") {
       if (!isRequestsOpen && !canManageChannel()) {
         return showToast("현재 신청곡 접수가 마감되었습니다.");
