@@ -34,6 +34,17 @@
       flex-direction: column;
       gap: 16px;
     }
+    .notice {
+      display: none;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid var(--warn);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .notice.show { display: block; }
     .topbar {
       background: var(--card);
       border: 1px solid var(--border);
@@ -192,6 +203,10 @@
 </head>
 <body>
   <div class="wrap">
+    <div class="notice" id="config-notice">
+      <strong>Firebase 설정이 필요합니다:</strong> 현재 <code>firebaseConfig</code>가 기본값(<code>YOUR_API_KEY</code>)으로 되어 있어 신청곡이나 노래 리스트가 클라우드 DB에 저장되지 않습니다. Firebase 콘솔에서 Realtime Database를 만들고 <code>firebaseConfig</code>를 입력해 주세요.
+    </div>
+
     <div class="topbar">
       <div class="bar-group">
         <span class="pill">채널(?bj): <strong id="active-bj-label">-</strong></span>
@@ -228,8 +243,8 @@
         </div>
 
         <div class="row" style="margin-top: 12px;">
-          <input type="text" id="req-memo" placeholder="신청곡 메모: 가수 - 제목 (예: 박효신 - 야생화)" />
-          <input type="text" id="req-url" placeholder="유튜브 링크 (선택)" />
+          <input type="text" id="req-memo" placeholder="신청곡 메모: 가수 - 제목 (예: 박효신 - 야생화)" onkeydown="if(event.key==='Enter') addRequest()" />
+          <input type="text" id="req-url" placeholder="유튜브 링크 (선택)" onkeydown="if(event.key==='Enter') addRequest()" />
           <button onclick="addRequest()">신청 추가</button>
         </div>
 
@@ -277,9 +292,18 @@
       appId: "YOUR_APP_ID"
     };
 
+    const isFirebaseConfigured =
+      firebaseConfig.apiKey &&
+      !firebaseConfig.apiKey.startsWith("YOUR_") &&
+      firebaseConfig.databaseURL &&
+      !firebaseConfig.databaseURL.includes("YOUR_PROJECT");
+
+    if (!isFirebaseConfigured) {
+      document.getElementById("config-notice").classList.add("show");
+    }
+
     const DEFAULT_BJ_ID = "sakuradansu";
     const SOOP_AUTH_START_URL = "https://your-worker.example.com/auth/soop/start";
-    // 실제 SOOP OAuth 연동 전 브라우저에서 바로 스트리머 기능 테스트할 때 true로 두세요
     const DEV_ALLOW_LOCAL_TEST = true;
 
     // ==========================================
@@ -376,7 +400,9 @@
       if (!cleanId) return;
       loggedInStreamerId = cleanId;
       sessionStorage.setItem("soop_streamer_id", cleanId);
-      set(ref(db, `streamers/${cleanId}/profile/streamerId`), cleanId);
+      if (isFirebaseConfigured) {
+        set(ref(db, `streamers/${cleanId}/profile/streamerId`), cleanId);
+      }
 
       if (activeBjId !== cleanId) {
         const url = new URL(window.location.href);
@@ -446,6 +472,7 @@
 
     window.addSong = function () {
       if (!canManageChannel()) return alert("현재 채널의 스트리머 인증이 필요합니다.");
+      if (!isFirebaseConfigured) return alert("먼저 firebaseConfig에 실제 Firebase 값을 입력해주세요.");
       const input = document.getElementById("new-song");
       const title = input.value.trim();
       if (!title) return alert("가수 - 제목을 입력해주세요.");
@@ -455,14 +482,17 @@
 
     window.deleteSong = function (songId) {
       if (!canManageChannel()) return alert("현재 채널의 스트리머 인증이 필요합니다.");
+      if (!isFirebaseConfigured) return alert("먼저 firebaseConfig에 실제 Firebase 값을 입력해주세요.");
       remove(ref(db, `streamers/${activeBjId}/songs/${songId}`));
     };
 
     window.quickRequest = function (title) {
+      if (!isFirebaseConfigured) return alert("먼저 firebaseConfig에 실제 Firebase 값을 입력해주세요.");
       push(requestsRef, { memo: title, videoId: "", createdAt: Date.now() });
     };
 
     window.addRequest = function () {
+      if (!isFirebaseConfigured) return alert("먼저 firebaseConfig에 실제 Firebase 값을 입력해주세요.");
       const memoEl = document.getElementById("req-memo");
       const urlEl = document.getElementById("req-url");
       const memo = memoEl.value.trim();
@@ -505,6 +535,7 @@
 
     window.completeRequest = function (reqId) {
       if (!canManageChannel()) return alert("현재 채널의 스트리머 인증이 필요합니다.");
+      if (!isFirebaseConfigured) return alert("먼저 firebaseConfig에 실제 Firebase 값을 입력해주세요.");
       remove(ref(db, `streamers/${activeBjId}/requests/${reqId}`));
     };
 
