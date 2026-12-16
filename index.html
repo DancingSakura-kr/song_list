@@ -344,7 +344,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import {
-      getDatabase, ref, push, onValue, set, update, off
+      getDatabase, ref, push, onValue, remove, set, update, off
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
     // ==========================================
@@ -411,8 +411,8 @@
       document.getElementById("new-song").disabled = !allowed;
       document.getElementById("new-song-url").disabled = !allowed;
       document.getElementById("manage-hint").textContent = allowed
-        ? `'${activeBjId}' 채널 노래책 추가/삭제, 완료 표시 및 유튜브 자동 검색이 활성화되었습니다.`
-        : `노래 추가/삭제 및 완료 처리는 '${activeBjId}' 스트리머로 로그인해야 가능합니다.`;
+        ? `'${activeBjId}' 채널 노래책 추가/삭제, 완료 표시/삭제 및 유튜브 자동 검색이 활성화되었습니다.`
+        : `노래 추가/삭제 및 대기열 관리는 '${activeBjId}' 스트리머로 로그인해야 가능합니다.`;
 
       const authEl = document.getElementById("auth-controls");
       if (loggedInStreamerId) {
@@ -634,7 +634,7 @@
 
     window.deleteSong = function (songId) {
       if (!canManageChannel()) return alert("현재 채널의 스트리머 인증이 필요합니다.");
-      update(ref(db, `streamers/${activeBjId}/songs/${songId}`), null);
+      remove(ref(db, `streamers/${activeBjId}/songs/${songId}`));
     };
 
     window.quickRequest = async function (songId, title, existingVideoId = "") {
@@ -759,7 +759,8 @@
               : `<button class="yt" onclick="autoSearchAndPlayRequest('${req.id}', '${rawSafeMemo}', ${isLive})">자동검색 재생</button>`
             }
             ${allowed ? `<button class="ghost" onclick="linkRequestYoutube('${req.id}', '${req.videoId || ""}')">${req.videoId ? "링크수정" : "직접링크"}</button>` : ""}
-            <button class="${isDone ? "ghost" : "danger"}" ${allowed ? "" : "disabled"} onclick="toggleCompleteRequest('${req.id}', ${!isDone})">${isDone ? "완료해제" : "완료"}</button>
+            <button class="${isDone ? "ghost" : "ok"}" ${allowed ? "" : "disabled"} onclick="toggleCompleteRequest('${req.id}', ${!isDone})">${isDone ? "완료해제" : "완료"}</button>
+            <button class="danger" ${allowed ? "" : "disabled"} onclick="deleteRequest('${req.id}')">삭제</button>
           </div>
         `;
         ul.appendChild(li);
@@ -774,6 +775,15 @@
       update(ref(db, `streamers/${activeBjId}/requests/${reqId}`), {
         completed: Boolean(nextCompleted)
       });
+    };
+
+    window.deleteRequest = function (reqId) {
+      if (!canManageChannel()) return alert("현재 채널의 스트리머 인증이 필요합니다.");
+      if (window.__currentPlayingReqId === reqId) {
+        window.__currentPlayingReqId = null;
+        if (window.resetNowPlayingText) window.resetNowPlayingText();
+      }
+      remove(ref(db, `streamers/${activeBjId}/requests/${reqId}`));
     };
 
     window.canManageChannelNow = () => canManageChannel();
@@ -827,6 +837,10 @@
       const el = document.getElementById("now-playing-title");
       if (el) el.innerHTML = `<strong>${title || "재생 대기 중"}</strong>`;
     }
+
+    window.resetNowPlayingText = function () {
+      setNowPlayingText("재생 대기 중");
+    };
 
     function playRequest(videoId, title, reqId = null) {
       if (reqId) {
