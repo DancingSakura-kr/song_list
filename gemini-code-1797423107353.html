@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOOP 스트리머별 노래책 & 신청곡 플레이어</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --card: #1a1d24;
+      --card-2: #232832;
+      --accent: #3b82f6;
+      --danger: #ef4444;
+      --ok: #10b981;
+      --text: #f3f4f6;
+      --sub: #9ca3af;
+      --border: #2d3340;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 1160px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .channel-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+    .pill strong { color: #93c5fd; }
+    .auth-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    h2 {
+      margin: 0 0 14px 0;
+      font-size: 1.15rem;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    button.ghost {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+    button.danger { background: var(--danger); }
+    button.ok { background: var(--ok); }
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 410px;
+      overflow-y: auto;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    li:last-child { border-bottom: none; }
+    .meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .sub {
+      font-size: 0.8rem;
+      color: var(--sub);
+    }
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .player-box {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .player-box iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: var(--sub);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 상단: 현재 보고 있는 스트리머(?bj=) 및 로그인 상태 -->
+    <div class="topbar">
+      <div class="channel-info">
+        <span class="pill">현재 채널(?bj): <strong id="active-bj-label">-</strong></span>
+        <span class="pill">로그인 스트리머: <strong id="auth-user-label">비로그인(보기·신청 모드)</strong></span>
+        <button class="ghost" onclick="copyViewerLink()">시청자 링크 복사</button>
+      </div>
+      <div class="auth-box" id="auth-controls">
+        <!-- OAuth 로그인 버튼 연결 위치 -->
+        <button class="ok" onclick="startSoopLogin()">SOOP 로그인</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- 왼쪽: 유튜브 플레이어 & 신청곡 대기열 -->
+      <div class="card">
+        <h2>
+          <span>🎵 신청곡 & 유튜브 플레이어</span>
+        </h2>
+
+        <div class="player-box">
+          <div id="player"></div>
+        </div>
+
+        <div class="controls">
+          <button class="ghost" onclick="playVideo()">▶ 재생</button>
+          <button class="ghost" onclick="pauseVideo()">⏸ 정지</button>
+          <button class="ghost" onclick="nextSong()">⏭ 건너뛰기</button>
+        </div>
+
+        <div class="row" style="margin-top: 14px;">
+          <input type="text" id="req-memo" placeholder="신청곡: 가수 - 제목 (예: 10CM - 폰서트)" />
+          <input type="text" id="req-url" placeholder="유튜브 링크 (선택)" />
+          <button onclick="addRequest()">신청</button>
+        </div>
+
+        <ul id="request-list"></ul>
+      </div>
+
+      <!-- 오른쪽: 스트리머별 노래 리스트 -->
+      <div class="card">
+        <h2>
+          <span>🎤 노래 리스트</span>
+          <span class="sub" id="owner-badge">본인 채널 로그인 시 추가·삭제 가능</span>
+        </h2>
+
+        <div class="row">
+          <input type="text" id="search-box" placeholder="가수 또는 제목 검색..." oninput="renderSongs()" />
+        </div>
+
+        <div class="row">
+          <input type="text" id="new-song" placeholder="추가할 노래 (가수 - 제목)" />
+          <button id="btn-add-song" onclick="addSong()">+ 추가</button>
+        </div>
+        <div class="hint" id="manage-hint">현재 채널의 스트리머 계정으로 로그인해야 노래를 추가하거나 삭제할 수 있습니다.</div>
+
+        <ul id="song-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import {
+      getDatabase, ref, push, onValue, remove, set, off
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    // ==========================================
+    // 1. 설정값 영역
+    // ==========================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // ?bj= 파라미터가 없을 때 기본으로 보여줄 스트리머 ID
+    const DEFAULT_BJ_ID = "sakuradansu";
+
+    // SOOP OAuth 인증을 시작할 중계 엔드포인트 (예: Cloudflare Workers URL)
+    const SOOP_AUTH_START_URL = "https://your-worker.example.com/auth/soop/start";
+
+    // OAuth 서버 연동 전 로컬에서 스트리머 ID 전환 테스트를 할 때만 true로 변경
+    const DEV_ALLOW_LOCAL_TEST = false;
+
+    // ==========================================
+    // 2. 상태 변수 및 URL 파라미터(?bj=) 파싱
+    // ==========================================
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    function getBjFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = (params.get("bj") || "").trim().toLowerCase();
+      // Firebase 경로 안전을 위해 영문/숫자/언더스코어/하이픈만 허용
+      const sanitized = raw.replace(/[^a-z0-9_-]/g, "");
+      return sanitized || DEFAULT_BJ_ID;
+    }
+
+    let activeBjId = getBjFromQuery();
+    let loggedInStreamerId = null; // OAuth 인증 후 확정된 스트리머 ID
+    let songsRef = null;
+    let requestsRef = null;
+    let allSongs = [];
+    let requestQueue = [];
+
+    function canManageActiveChannel() {
+      return Boolean(loggedInStreamerId && loggedInStreamerId === activeBjId);
+    }
+
+    function updateHeaderAndPermissions() {
+      document.getElementById("active-bj-label").textContent = activeBjId;
+      document.getElementById("auth-user-label").textContent =
+        loggedInStreamerId ? `${loggedInStreamerId} (인증됨)` : "비로그인(보기·신청 모드)";
+
+      const allowed = canManageActiveChannel();
+      document.getElementById("btn-add-song").disabled = !allowed;
+      document.getElementById("new-song").disabled = !allowed;
+      document.getElementById("owner-badge").textContent =
+        allowed ? `${activeBjId} 채널 관리 권한 활성` : "읽기 전용 (본인 채널 로그인 필요)";
+      document.getElementById("manage-hint").textContent =
+        allowed
+          ? `현재 '${activeBjId}' 노래책에 추가/삭제할 수 있습니다.`
+          : `현재 '${activeBjId}' 채널을 보고 있습니다. 노래 추가/삭제는 '${activeBjId}' 스트리머 로그인 후 가능합니다.`;
+
+      const authControls = document.getElementById("auth-controls");
+      if (loggedInStreamerId) {
+        authControls.innerHTML = `
+          <button class="ghost" onclick="goToMyChannel()">내 채널(?bj=${loggedInStreamerId})로 이동</button>
+          <button class="ghost" onclick="logoutStreamer()">로그아웃</button>
+        `;
+      } else {
+        authControls.innerHTML = `
+          <button class="ok" onclick="startSoopLogin()">SOOP 로그인</button>
+          ${DEV_ALLOW_LOCAL_TEST ? `<button class="ghost" onclick="devMockLogin()">[테스트] ID 로그인</button>` : ""}
+        `;
+      }
+
+      renderSongs();
+      renderRequests();
+    }
+
+    // ==========================================
+    // 3. 스트리머별 DB 리스너 구독 전환
+    // ==========================================
+    function subscribeChannel(bjId) {
+      if (songsRef) off(songsRef);
+      if (requestsRef) off(requestsRef);
+
+      activeBjId = bjId;
+      songsRef = ref(db, `streamers/${activeBjId}/songs`);
+      requestsRef = ref(db, `streamers/${activeBjId}/requests`);
+
+      allSongs = [];
+      requestQueue = [];
+      updateHeaderAndPermissions();
+
+      onValue(songsRef, (snap) => {
+        const val = snap.val();
+        allSongs = val
+          ? Object.entries(val).map(([id, item]) => ({ id, ...item }))
+          : [];
+        renderSongs();
+      });
+
+      onValue(requestsRef, (snap) => {
+        const val = snap.val();
+        requestQueue = val
+          ? Object.entries(val).map(([id, item]) => ({ id, ...item }))
+          : [];
+        renderRequests();
+      });
+    }
+
+    // ==========================================
+    // 4. SOOP 로그인 / 세션 연동 함수
+    // ==========================================
+    window.startSoopLogin = function () {
+      const returnUrl = encodeURIComponent(window.location.href);
+      window.location.href = `${SOOP_AUTH_START_URL}?bj=${encodeURIComponent(activeBjId)}&redirect=${returnUrl}`;
+    };
+
+    // 중계 서버(OAuth 콜백)에서 검증된 streamerId를 전달할 때 호출
+    window.setAuthenticatedStreamer = function (streamerId) {
+      const cleanId = (streamerId || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      if (!cleanId) return;
+      loggedInStreamerId = cleanId;
+      sessionStorage.setItem("soop_streamer_id", cleanId);
+
+      // 프로필 닉네임/ID 기록
+      set(ref(db, `streamers/${cleanId}/profile/streamerId`), cleanId);
+
+      // 로그인한 스트리머 채널의 ?bj= 파라미터가 아니면 해당 채널로 맞춤
+      if (activeBjId !== cleanId) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("bj", cleanId);
+        window.history.replaceState({}, "", url.toString());
+        subscribeChannel(cleanId);
+      } else {
+        updateHeaderAndPermissions();
+      }
+    };
+
+    window.devMockLogin = function () {
+      const inputId = prompt("테스트용 스트리머 ID를 입력하세요 (예: sakuradansu):", activeBjId);
+      if (inputId) {
+        window.setAuthenticatedStreamer(inputId);
+      }
+    };
+
+    window.logoutStreamer = function () {
+      loggedInStreamerId = null;
+      sessionStorage.removeItem("soop_streamer_id");
+      updateHeaderAndPermissions();
+    };
+
+    window.goToMyChannel = function () {
+      if (!loggedInStreamerId) return;
+      const url = new URL(window.location.href);
+      url.searchParams.set("bj", loggedInStreamerId);
+      window.location.href = url.toString();
+    };
+
+    window.copyViewerLink = function () {
+      const url = new URL(window.location.href);
+      url.searchParams.set("bj", activeBjId);
+      navigator.clipboard.writeText(url.toString())
+        .then(() => alert(`시청자 링크가 복사되었습니다:\n${url.toString()}`))
+        .catch(() => prompt("아래 링크를 복사하세요:", url.toString()));
+    };
+
+    // ==========================================
+    // 5. 노래 리스트 & 신청곡 CRUD
+    // ==========================================
+    window.renderSongs = function () {
+      const keyword = (document.getElementById("search-box").value || "").trim().toLowerCase();
+      const listEl = document.getElementById("song-list");
+      const allowed = canManageActiveChannel();
+      listEl.innerHTML = "";
+
+      const filtered = allSongs.filter((s) => (s.title || "").toLowerCase().includes(keyword));
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<li><span class="sub">등록된 노래가 없습니다.</span></li>`;
+        return;
+      }
+
+      filtered.forEach((song) => {
+        const li = document.createElement("li");
+        const safeTitle = (song.title || "").replace(/'/g, "\\'");
+        li.innerHTML = `
+          <div class="meta">
+            <span>${escapeHtml(song.title || "")}</span>
+          </div>
+          <div class="actions">
+            <button class="ghost" onclick="quickRequest('${safeTitle}')">신청</button>
+            <button class="danger" ${allowed ? "" : "disabled"} onclick="deleteSong('${song.id}')">삭제</button>
+          </div>
+        `;
+        listEl.appendChild(li);
+      });
+    };
+
+    window.addSong = function () {
+      if (!canManageActiveChannel()) {
+        return alert("현재 채널의 스트리머로 로그인해야 노래를 추가할 수 있습니다.");
+      }
+      const input = document.getElementById("new-song");
+      const title = input.value.trim();
+      if (!title) return alert("가수 - 제목 형식으로 입력해주세요.");
+
+      push(songsRef, {
+        title,
+        createdAt: Date.now()
+      });
+      input.value = "";
+    };
+
+    window.deleteSong = function (songId) {
+      if (!canManageActiveChannel()) {
+        return alert("현재 채널의 스트리머로 로그인해야 노래를 삭제할 수 있습니다.");
+      }
+      remove(ref(db, `streamers/${activeBjId}/songs/${songId}`));
+    };
+
+    window.quickRequest = function (title) {
+      push(requestsRef, {
+        memo: title,
+        videoId: "",
+        createdAt: Date.now()
+      });
+    };
+
+    window.addRequest = function () {
+      const memoInput = document.getElementById("req-memo");
+      const urlInput = document.getElementById("req-url");
+      const memo = memoInput.value.trim();
+      const url = urlInput.value.trim();
+      if (!memo) return alert("가수 - 제목을 입력해주세요.");
+
+      const videoId = extractVideoId(url);
+      push(requestsRef, {
+        memo,
+        videoId,
+        createdAt: Date.now()
+      });
+      memoInput.value = "";
+      urlInput.value = "";
+    };
+
+    function renderRequests() {
+      const listEl = document.getElementById("request-list");
+      const allowed = canManageActiveChannel();
+      listEl.innerHTML = "";
+
+      if (requestQueue.length === 0) {
+        listEl.innerHTML = `<li><span class="sub">대기 중인 신청곡이 없습니다.</span></li>`;
+        return;
+      }
+
+      requestQueue.forEach((req, idx) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div class="meta">
+            <strong>${idx + 1}. ${escapeHtml(req.memo || "")}</strong>
+            <span class="sub">${req.videoId ? `유튜브 ID: ${escapeHtml(req.videoId)}` : "메모 전용"}</span>
+          </div>
+          <div class="actions">
+            ${req.videoId ? `<button class="ghost" onclick="loadAndPlay('${req.videoId}')">재생</button>` : ""}
+            <button class="danger" ${allowed ? "" : "disabled"} onclick="completeRequest('${req.id}')">완료/삭제</button>
+          </div>
+        `;
+        listEl.appendChild(li);
+      });
+    }
+
+    window.completeRequest = function (reqId) {
+      if (!canManageActiveChannel()) {
+        return alert("현재 채널의 스트리머로 로그인해야 신청곡을 완료/삭제할 수 있습니다.");
+      }
+      remove(ref(db, `streamers/${activeBjId}/requests/${reqId}`));
+    };
+
+    function extractVideoId(url) {
+      if (!url) return "";
+      const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/))([^&?]+)/);
+      return match ? match[1] : "";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    window.getRequestQueue = () => requestQueue;
+
+    // ==========================================
+    // 6. 초기 실행
+    // ==========================================
+    const savedSessionId = sessionStorage.getItem("soop_streamer_id");
+    if (savedSessionId) {
+      loggedInStreamerId = savedSessionId;
+    }
+    subscribeChannel(activeBjId);
+  </script>
+
+  <!-- YouTube IFrame Player API -->
+  <script>
+    let ytPlayer = null;
+    const ytTag = document.createElement("script");
+    ytTag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(ytTag);
+
+    function onYouTubeIframeAPIReady() {
+      ytPlayer = new YT.Player("player", {
+        height: "360",
+        width: "640",
+        videoId: "",
+        playerVars: { autoplay: 1, controls: 1 },
+        events: {
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.ENDED) {
+              nextSong();
+            }
+          }
+        }
+      });
+    }
+
+    function loadAndPlay(videoId) {
+      if (ytPlayer && videoId) {
+        ytPlayer.loadVideoById(videoId);
+      }
+    }
+
+    function playVideo() {
+      if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo();
+    }
+
+    function pauseVideo() {
+      if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
+    }
+
+    function nextSong() {
+      const queue = window.getRequestQueue ? window.getRequestQueue() : [];
+      if (!queue || queue.length === 0) {
+        return alert("대기 중인 신청곡이 없습니다.");
+      }
+      if (window.completeRequest) {
+        window.completeRequest(queue[0].id);
+      }
+      if (queue.length > 1 && queue[1].videoId) {
+        loadAndPlay(queue[1].videoId);
+      }
+    }
+  </script>
+</body>
+</html>
