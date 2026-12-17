@@ -370,7 +370,7 @@
       font-weight: 700;
       letter-spacing: 0.06em;
       color: #e9d5ff;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
       line-height: 1.15;
     }
 
@@ -382,12 +382,14 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
+      gap: 5px;
       overflow: hidden;
+      transition: gap 0.2s ease;
     }
 
     li {
-      height: 24px;
+      height: 26px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -401,6 +403,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      transition: transform 0.2s ease, opacity 0.2s ease;
     }
 
     li > span:last-child {
