@@ -1659,6 +1659,14 @@
       return isAuthorizedAdmin(currentGoogleUser) && Boolean(activeBjId);
     }
 
+    window.saveAccountAudioSettings = function (partialSettings) {
+      if (!canManageChannel() || !settingsRef) return;
+      update(settingsRef, {
+        ...partialSettings,
+        updatedAt: Date.now()
+      }).catch(() => {});
+    };
+
     function buildObsOverlayUrl() {
       const url = new URL(window.location.href);
       const basePath = url.pathname.endsWith("/")
@@ -1827,6 +1835,14 @@
         if (!canManageChannel() || activeBjId !== boundBjId) return;
         const val = snap.val() || {};
         isRequestsOpen = val.requestsOpen !== false;
+
+        if (window.applyAccountAudioSettings) {
+          window.applyAccountAudioSettings({
+            volume: typeof val.volume === "number" ? val.volume : undefined,
+            muted: typeof val.muted === "boolean" ? val.muted : undefined,
+            autoAdvance: typeof val.autoAdvance === "boolean" ? val.autoAdvance : undefined
+          });
+        }
         refreshUi();
       });
 
@@ -2984,18 +3000,31 @@
 
   <script>
     let ytPlayer = null;
+    let isYtPlayerReady = false;
     window.__currentPlayingReqId = null;
-    let isAutoAdvanceEnabled = true;
 
-    const savedVolume = Number(localStorage.getItem("yt_player_volume") ?? 80);
+    const rawSavedVol = Number(localStorage.getItem("yt_player_volume") ?? 80);
+    let currentVolume = Number.isFinite(rawSavedVol) ? Math.min(100, Math.max(0, rawSavedVol)) : 80;
+    let currentMuted = localStorage.getItem("yt_player_muted") === "true";
+
     const savedAutoAdvance = localStorage.getItem("yt_auto_advance");
-    if (savedAutoAdvance !== null) {
-      isAutoAdvanceEnabled = savedAutoAdvance === "true";
-    }
+    let isAutoAdvanceEnabled = savedAutoAdvance !== null ? savedAutoAdvance === "true" : true;
 
     const tag = document.createElement("script");
     tag.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(tag);
+
+    function syncPlayerAudioToState() {
+      if (!ytPlayer || !isYtPlayerReady) return;
+      if (typeof ytPlayer.setVolume === "function") {
+        ytPlayer.setVolume(currentVolume);
+      }
+      if (currentMuted) {
+        if (typeof ytPlayer.mute === "function") ytPlayer.mute();
+      } else {
+        if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+      }
+    }
 
     function onYouTubeIframeAPIReady() {
       ytPlayer = new YT.Player("player", {
@@ -3005,9 +3034,9 @@
         playerVars: { autoplay: 1, controls: 1 },
         events: {
           onReady: (e) => {
-            const vol = Number.isFinite(savedVolume) ? Math.min(100, Math.max(0, savedVolume)) : 80;
-            e.target.setVolume(vol);
-            updateVolumeUi(vol, e.target.isMuted());
+            isYtPlayerReady = true;
+            syncPlayerAudioToState();
+            updateVolumeUi(currentVolume, currentMuted);
             const autoEl = document.getElementById("auto-advance-toggle");
             if (autoEl) autoEl.checked = isAutoAdvanceEnabled;
           },
@@ -3029,36 +3058,84 @@
       if (muteBtn) muteBtn.textContent = muted || vol === 0 ? "🔇 해제" : "🔊 음소거";
     }
 
+    window.applyAccountAudioSettings = function (settings) {
+      if (!settings) return;
+      let changed = false;
+
+      if (typeof settings.volume === "number" && Number.isFinite(settings.volume)) {
+        currentVolume = Math.min(100, Math.max(0, Math.round(settings.volume)));
+        localStorage.setItem("yt_player_volume", String(currentVolume));
+        changed = true;
+      }
+      if (typeof settings.muted === "boolean") {
+        currentMuted = settings.muted;
+        localStorage.setItem("yt_player_muted", String(currentMuted));
+        changed = true;
+      }
+      if (typeof settings.autoAdvance === "boolean") {
+        isAutoAdvanceEnabled = settings.autoAdvance;
+        localStorage.setItem("yt_auto_advance", String(isAutoAdvanceEnabled));
+        const autoEl = document.getElementById("auto-advance-toggle");
+        if (autoEl) autoEl.checked = isAutoAdvanceEnabled;
+      }
+
+      if (changed) {
+        syncPlayerAudioToState();
+        updateVolumeUi(currentVolume, currentMuted);
+      }
+    };
+
     function setPlayerVolume(val) {
       const vol = Math.min(100, Math.max(0, Number(val) || 0));
+      currentVolume = vol;
+      currentMuted = false;
+
       localStorage.setItem("yt_player_volume", String(vol));
-      if (ytPlayer && ytPlayer.setVolume) {
-        if (ytPlayer.isMuted && ytPlayer.isMuted() && vol > 0) {
-          ytPlayer.unMute();
-        }
-        ytPlayer.setVolume(vol);
-        updateVolumeUi(vol, false);
-      } else {
-        updateVolumeUi(vol, false);
+      localStorage.setItem("yt_player_muted", "false");
+
+      if (ytPlayer && isYtPlayerReady) {
+        if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+        if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(vol);
+      }
+      updateVolumeUi(vol, false);
+
+      if (window.saveAccountAudioSettings) {
+        window.saveAccountAudioSettings({ volume: vol, muted: false });
       }
     }
 
     function toggleMute() {
-      if (!ytPlayer) return;
-      const vol = Number(localStorage.getItem("yt_player_volume") ?? 80);
-      if (ytPlayer.isMuted && ytPlayer.isMuted()) {
-        ytPlayer.unMute();
-        ytPlayer.setVolume(vol > 0 ? vol : 60);
-        updateVolumeUi(vol > 0 ? vol : 60, false);
-      } else {
-        ytPlayer.mute();
-        updateVolumeUi(vol, true);
+      const nextMuted = !currentMuted;
+      currentMuted = nextMuted;
+      if (!nextMuted && currentVolume === 0) {
+        currentVolume = 60;
+        localStorage.setItem("yt_player_volume", String(currentVolume));
+      }
+      localStorage.setItem("yt_player_muted", String(nextMuted));
+
+      if (ytPlayer && isYtPlayerReady) {
+        if (nextMuted) {
+          if (typeof ytPlayer.mute === "function") ytPlayer.mute();
+        } else {
+          if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+          if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(currentVolume);
+        }
+      }
+      updateVolumeUi(currentVolume, nextMuted);
+
+      if (window.saveAccountAudioSettings) {
+        window.saveAccountAudioSettings({ volume: currentVolume, muted: nextMuted });
       }
     }
 
     function saveAutoAdvancePreference(checked) {
       isAutoAdvanceEnabled = Boolean(checked);
       localStorage.setItem("yt_auto_advance", String(isAutoAdvanceEnabled));
+
+      if (window.saveAccountAudioSettings) {
+        window.saveAccountAudioSettings({ autoAdvance: isAutoAdvanceEnabled });
+      }
+
       if (window.showToast) {
         window.showToast(isAutoAdvanceEnabled ? "곡 종료 시 다음 곡 자동 재생 켜짐" : "곡 종료 시 다음 곡 자동 재생 꺼짐");
       }
@@ -3085,6 +3162,7 @@
       }
       if (ytPlayer && videoId) {
         ytPlayer.loadVideoById(videoId);
+        syncPlayerAudioToState();
         setNowPlayingText(title);
       }
     }
