@@ -1056,6 +1056,32 @@
       flex-wrap: wrap;
       padding-top: 4px;
     }
+    .roulette-add-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .roulette-countdown-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--sakura-bright);
+      background: rgba(244, 114, 182, 0.18);
+      border: 1px solid rgba(249, 168, 212, 0.45);
+      font-variant-numeric: tabular-nums;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+    }
+    .roulette-countdown-badge.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
 
     .toast-box {
       position: fixed;
@@ -1328,7 +1354,10 @@
         </label>
         <div class="actions">
           <button class="purple mini" onclick="spinRouletteAnimation()">🔄 다시 돌리기</button>
-          <button class="ok mini" id="btn-roulette-add-now" onclick="addRouletteWinnerNow()" disabled>지금 대기열 추가</button>
+          <div class="roulette-add-group">
+            <button class="ok mini" id="btn-roulette-add-now" onclick="addRouletteWinnerNow()" disabled>지금 대기열 추가</button>
+            <span class="roulette-countdown-badge" id="roulette-countdown-badge" aria-live="polite">5s</span>
+          </div>
         </div>
       </div>
     </div>
@@ -1616,7 +1645,7 @@
     let editingSongId = null;
 
     let rouletteRafId = null;
-    let rouletteAutoAddTimer = null;
+    let rouletteCountdownInterval = null;
     let rouletteWinnerSong = null;
     let isRouletteSpinning = false;
 
@@ -2133,20 +2162,69 @@
       }
     }
 
+    function updateRouletteCountdownBadge(secondsLeft) {
+      const badge = document.getElementById("roulette-countdown-badge");
+      if (!badge) return;
+      if (typeof secondsLeft === "number" && secondsLeft > 0) {
+        badge.textContent = `${secondsLeft}s`;
+        badge.classList.add("is-visible");
+      } else {
+        badge.textContent = "";
+        badge.classList.remove("is-visible");
+      }
+    }
+
     function clearRouletteTimers() {
       if (rouletteRafId) {
         cancelAnimationFrame(rouletteRafId);
         rouletteRafId = null;
       }
-      if (rouletteAutoAddTimer) {
-        clearTimeout(rouletteAutoAddTimer);
-        rouletteAutoAddTimer = null;
+      if (rouletteCountdownInterval) {
+        clearInterval(rouletteCountdownInterval);
+        rouletteCountdownInterval = null;
       }
+      updateRouletteCountdownBadge(0);
+    }
+
+    function startFiveSecondWinnerHold(winnerSong) {
+      const status = document.getElementById("roulette-status");
+      const autoAddToggle = document.getElementById("roulette-auto-add-toggle");
+      const shouldAutoAdd = Boolean(autoAddToggle && autoAddToggle.checked);
+      const holdSeconds = 5;
+      const endAt = Date.now() + holdSeconds * 1000;
+
+      function syncCountdownTick() {
+        const remainingMs = Math.max(0, endAt - Date.now());
+        const remainingSec = Math.ceil(remainingMs / 1000);
+
+        if (remainingSec > 0) {
+          updateRouletteCountdownBadge(remainingSec);
+          if (status) {
+            status.textContent = shouldAutoAdd
+              ? `당첨 곡을 ${remainingSec}초간 표시 후 라이브 대기열에 자동 추가합니다.`
+              : `당첨 곡을 ${remainingSec}초간 표시합니다.`;
+          }
+          return;
+        }
+
+        clearRouletteTimers();
+        if (shouldAutoAdd) {
+          if (winnerSong && document.getElementById("roulette-modal").classList.contains("is-open")) {
+            window.addRouletteWinnerNow();
+          }
+        } else if (status) {
+          status.textContent = "자동 추가가 꺼져 있습니다. '지금 대기열 추가'를 누르거나 다시 돌리세요.";
+        }
+      }
+
+      syncCountdownTick();
+      rouletteCountdownInterval = setInterval(syncCountdownTick, 200);
     }
 
     window.closeRouletteModal = function () {
       clearRouletteTimers();
       isRouletteSpinning = false;
+      rouletteWinnerSong = null;
       const reel = document.getElementById("roulette-reel");
       if (reel) {
         reel.style.transform = "";
@@ -2157,8 +2235,9 @@
 
     window.addRouletteWinnerNow = function () {
       if (!rouletteWinnerSong) return;
-      clearRouletteTimers();
       const title = rouletteWinnerSong.title;
+      clearRouletteTimers();
+      isRouletteSpinning = false;
       rouletteWinnerSong = null;
       window.closeRouletteModal();
       window.addSongToQueue("live", title);
@@ -2177,14 +2256,13 @@
       const reel = document.getElementById("roulette-reel");
       const status = document.getElementById("roulette-status");
       const addNowBtn = document.getElementById("btn-roulette-add-now");
-      const autoAddToggle = document.getElementById("roulette-auto-add-toggle");
 
       if (addNowBtn) addNowBtn.disabled = true;
 
       stage.classList.remove("is-won");
       stage.classList.add("is-spinning");
-      pointer.textContent = "▼ SPINNING ROULETTE ▼";
-      status.textContent = "랜덤 신곡을 추첨하는 중...";
+      pointer.textContent = "▼ PICKING SONG ▼";
+      status.textContent = "노래 리스트에서 곡을 고르는 중입니다";
 
       const targetSong = allSongs[Math.floor(Math.random() * allSongs.length)];
 
@@ -2254,16 +2332,7 @@
         pointer.textContent = "★ 당첨 곡 ★";
         if (addNowBtn) addNowBtn.disabled = false;
 
-        if (autoAddToggle && autoAddToggle.checked) {
-          status.textContent = "잠시 후 라이브 대기열에 자동으로 추가됩니다!";
-          rouletteAutoAddTimer = setTimeout(() => {
-            if (rouletteWinnerSong && document.getElementById("roulette-modal").classList.contains("is-open")) {
-              window.addRouletteWinnerNow();
-            }
-          }, 1350);
-        } else {
-          status.textContent = "자동 추가가 꺼져 있습니다. 아래 버튼으로 추가하거나 다시 돌리세요.";
-        }
+        startFiveSecondWinnerHold(targetSong);
       }
 
       reel.textContent = spinSequence[0];
