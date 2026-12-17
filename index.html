@@ -540,6 +540,19 @@
       width: 96px;
       accent-color: var(--sakura);
       cursor: pointer;
+      outline: none;
+      box-shadow: none;
+      border: none;
+      background: transparent;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .volume-slider:focus,
+    .volume-slider:focus-visible,
+    .volume-slider:active {
+      outline: none;
+      box-shadow: none;
+      border: none;
     }
     .toggle-chip {
       display: inline-flex;
@@ -1306,6 +1319,7 @@
                   max="100"
                   value="80"
                   oninput="setPlayerVolume(this.value)"
+                  onchange="commitPlayerVolume(this.value)"
                   aria-label="플레이어 볼륨"
                 />
                 <span id="volume-label">80%</span>
@@ -3381,6 +3395,7 @@
     let seekReleaseTimer = null;
     let isAdvancingTrack = false;
     let isSeekingTimeline = false;
+    let isDraggingVolume = false;
     let lastSeekAt = 0;
     let lastPlayedVideoId = "";
     let currentTrackLabel = "";
@@ -3651,24 +3666,61 @@
       }
     };
 
-    function setPlayerVolume(val) {
-      const vol = Math.min(100, Math.max(0, Number(val) || 0));
+    function applyVolumeImmediate(val, persist = false) {
+      const vol = Math.min(100, Math.max(0, Math.round(Number(val) || 0)));
       currentVolume = vol;
       currentMuted = false;
 
-      localStorage.setItem("yt_player_volume", String(vol));
-      localStorage.setItem("yt_player_muted", "false");
-
       if (ytPlayer && isYtPlayerReady) {
-        if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
-        if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(vol);
+        try {
+          if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+          if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(vol);
+        } catch {}
       }
       updateVolumeUi(vol, false);
 
-      if (window.saveAccountAudioSettings) {
-        window.saveAccountAudioSettings({ volume: vol, muted: false });
+      if (persist) {
+        localStorage.setItem("yt_player_volume", String(vol));
+        localStorage.setItem("yt_player_muted", "false");
+        if (window.saveAccountAudioSettings) {
+          window.saveAccountAudioSettings({ volume: vol, muted: false });
+        }
       }
     }
+
+    function setPlayerVolume(val) {
+      applyVolumeImmediate(val, !isDraggingVolume);
+    }
+
+    function commitPlayerVolume(val) {
+      isDraggingVolume = false;
+      applyVolumeImmediate(val, true);
+    }
+
+    (function bindVolumeSliderEvents() {
+      const slider = document.getElementById("volume-slider");
+      if (!slider) return;
+
+      slider.addEventListener("pointerdown", () => {
+        isDraggingVolume = true;
+      });
+      slider.addEventListener("mousedown", () => {
+        isDraggingVolume = true;
+      });
+      slider.addEventListener("touchstart", () => {
+        isDraggingVolume = true;
+      }, { passive: true });
+
+      const finishDrag = () => {
+        if (!isDraggingVolume) return;
+        commitPlayerVolume(slider.value);
+      };
+
+      slider.addEventListener("change", finishDrag);
+      slider.addEventListener("pointerup", finishDrag);
+      window.addEventListener("pointerup", finishDrag);
+      window.addEventListener("mouseup", finishDrag);
+    })();
 
     function toggleMute() {
       const nextMuted = !currentMuted;
