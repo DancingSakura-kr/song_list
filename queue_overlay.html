@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <style>
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -21,8 +21,8 @@
     .overlay-wrap {
       position: relative;
       width: 390px;
-      min-height: 210px;
-      padding: 17px 19px;
+      height: 210px;
+      padding: 13px 16px;
       border-radius: 20px;
       background:
         radial-gradient(circle at 12% 10%, rgba(244, 114, 182, 0.24), transparent 52%),
@@ -95,6 +95,11 @@
     .view-panel {
       position: relative;
       z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
     .view-panel.is-hidden {
@@ -102,18 +107,19 @@
     }
 
     .now-header {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .now-label-group {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
       letter-spacing: 0.10em;
       color: #fbcfe8;
@@ -121,8 +127,8 @@
     }
 
     .live-disc {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: linear-gradient(135deg, #fbcfe8, #ec4899);
       box-shadow: 0 0 10px #f472b6, 0 0 20px #ec4899;
@@ -138,7 +144,7 @@
       display: inline-flex;
       align-items: flex-end;
       gap: 2.5px;
-      height: 15px;
+      height: 14px;
       padding: 2px 6px;
       border-radius: 999px;
       background: rgba(244, 114, 182, 0.14);
@@ -152,27 +158,29 @@
       background: linear-gradient(180deg, #ffffff, #f472b6, #a855f7);
       animation: eqBounce 0.85s ease-in-out infinite;
     }
-    .eq-bar:nth-child(2) { animation-delay: 0.15s; height: 11px; }
-    .eq-bar:nth-child(3) { animation-delay: 0.32s; height: 7px; }
-    .eq-bar:nth-child(4) { animation-delay: 0.48s; height: 12px; }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; height: 10px; }
+    .eq-bar:nth-child(3) { animation-delay: 0.32s; height: 6px; }
+    .eq-bar:nth-child(4) { animation-delay: 0.48s; height: 11px; }
 
     @keyframes eqBounce {
       0%, 100% { height: 4px; opacity: 0.65; }
-      50% { height: 13px; opacity: 1; }
+      50% { height: 12px; opacity: 1; }
     }
 
     .now-card {
-      padding: 10px 12px;
-      border-radius: 13px;
+      flex-shrink: 0;
+      padding: 7px 11px;
+      border-radius: 12px;
       background: linear-gradient(120deg, rgba(244, 114, 182, 0.20), rgba(168, 85, 247, 0.16), rgba(25, 14, 38, 0.85));
       border: 1px solid rgba(249, 168, 212, 0.34);
       box-shadow: inset 0 0 16px rgba(244, 114, 182, 0.10);
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
 
     .now-title {
-      font-size: 1.02rem;
+      font-size: 0.96rem;
       font-weight: 800;
+      line-height: 1.25;
       color: #ffffff;
       text-shadow: 0 0 14px rgba(244, 114, 182, 0.45);
       white-space: nowrap;
@@ -192,35 +200,47 @@
     }
 
     .queue-title {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       color: #e9d5ff;
-      margin-bottom: 7px;
+      margin-bottom: 5px;
     }
 
     ul {
       list-style: none;
       margin: 0;
       padding: 0;
+      height: 92px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
+      overflow: hidden;
     }
 
     li {
+      height: 28px;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       gap: 7px;
-      padding: 6px 9px;
-      border-radius: 9px;
+      padding: 0 9px;
+      border-radius: 8px;
       background: rgba(255, 255, 255, 0.035);
       border: 1px solid rgba(244, 114, 182, 0.14);
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       color: #fff5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    li > span:last-child {
+      min-width: 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -233,7 +253,7 @@
 
     .badge {
       flex-shrink: 0;
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       font-weight: 800;
       padding: 2px 6px;
       border-radius: 6px;
@@ -256,7 +276,7 @@
 
     .empty {
       justify-content: center;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: #cbb3c7;
       opacity: 0.84;
       background: rgba(255, 255, 255, 0.02);
@@ -264,14 +284,15 @@
     }
 
     .roulette-header {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .roulette-badge {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       color: #fbcfe8;
@@ -279,14 +300,15 @@
     }
 
     .roulette-sub {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: #e9d5ff;
     }
 
     .roulette-box {
       position: relative;
-      min-height: 82px;
-      padding: 12px 14px;
+      flex: 1;
+      min-height: 0;
+      padding: 10px 14px;
       border-radius: 13px;
       background: radial-gradient(circle at 50% 35%, rgba(244, 114, 182, 0.28), rgba(24, 14, 36, 0.95) 82%);
       border: 1.5px solid rgba(249, 168, 212, 0.48);
@@ -302,16 +324,18 @@
     .roulette-trail {
       position: absolute;
       inset: 0;
-      padding: 12px 14px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      font-size: 1.04rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: rgba(249, 168, 212, 0.38);
       pointer-events: none;
-      word-break: keep-all;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       will-change: transform, opacity, filter;
       opacity: 0;
     }
@@ -319,10 +343,13 @@
     .roulette-main {
       position: relative;
       z-index: 2;
-      font-size: 1.1rem;
+      font-size: 1.04rem;
       font-weight: 800;
       color: #fff5f9;
-      word-break: keep-all;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
       will-change: transform, opacity, filter;
     }
 
@@ -344,12 +371,14 @@
     }
 
     .roulette-footer {
-      margin-top: 9px;
-      font-size: 0.78rem;
+      flex-shrink: 0;
+      margin-top: 7px;
+      font-size: 0.76rem;
       font-weight: 600;
       color: #fbcfe8;
       text-align: center;
-      min-height: 18px;
+      height: 18px;
+      line-height: 18px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -467,7 +496,7 @@
 
       if (countLabel) countLabel.textContent = `${allPending.length}곡`;
 
-      const combined = allPending.slice(0, 5);
+      const combined = allPending.slice(0, 3);
       if (!combined.length) {
         ul.innerHTML = `<li class="empty">대기 중인 곡이 없습니다.</li>`;
         return;
