@@ -4010,13 +4010,9 @@
         candidateQueries.push({ label: cleanLabel, query: cleanQuery });
       };
 
-      if (anchorText) {
-        pushQuery(anchorText, `${anchorText} 노래`);
-      }
-
       const sameGenreSongs = songbookItems
         .filter((s) => {
-          if (!s.title || s.title === anchorText) return false;
+          if (!s.title) return false;
           if (matchedSongbookItem?.tag && s.tag === matchedSongbookItem.tag) return true;
           if (genreProfile.key !== "비슷한 결") {
             return detectGenreProfile(`${s.title} ${s.tag || ""}`).key === genreProfile.key;
@@ -4025,15 +4021,16 @@
         })
         .sort(() => Math.random() - 0.5);
 
-      for (const s of sameGenreSongs.slice(0, 6)) {
+      for (const s of sameGenreSongs.slice(0, 10)) {
         pushQuery(s.title, `${s.title} 노래`);
       }
 
-      for (const gq of genreProfile.queries) {
+      const shuffledGenreQueries = [...genreProfile.queries].sort(() => Math.random() - 0.5);
+      for (const gq of shuffledGenreQueries) {
         pushQuery(gq, `${gq} 단곡`);
       }
 
-      const interleaved = shuffleInterleavedByArtist(candidateQueries).slice(0, 8);
+      const interleaved = shuffleInterleavedByArtist(candidateQueries).slice(0, 12);
       const resolvedTracks = [];
       const usedVideoIds = new Set([
         ...recentAutoMixIds,
@@ -4042,13 +4039,14 @@
 
       for (const entry of interleaved) {
         if (!searchFn) break;
-        const results = await searchFn(entry.query, entry.query, 12, { forMix: true });
-        const picked = results.find((r) => r.videoId && !usedVideoIds.has(r.videoId));
-        if (picked && picked.videoId) {
+        const results = await searchFn(entry.query, entry.query, 15, { forMix: true });
+        const freshPool = results.filter((r) => r.videoId && !usedVideoIds.has(r.videoId));
+        if (freshPool.length > 0) {
+          const picked = freshPool[Math.floor(Math.random() * freshPool.length)];
           usedVideoIds.add(picked.videoId);
           resolvedTracks.push({
             videoId: picked.videoId,
-            label: entry.label || picked.videoTitle || "추천 믹스",
+            label: picked.videoTitle || entry.label || "추천 믹스",
             genre: genreProfile.key
           });
         }
@@ -4070,7 +4068,7 @@
       isPlayingAutoMix = true;
       window.__currentPlayingReqId = null;
       lastPlayedVideoId = track.videoId;
-      recentAutoMixIds = [...recentAutoMixIds.slice(-14), track.videoId];
+      recentAutoMixIds = [...recentAutoMixIds.slice(-39), track.videoId];
 
       setNowPlayingText(`[추천 믹스] ${track.label}`, {
         duration: 0,
@@ -4281,14 +4279,18 @@
           window.__currentPlayingReqId = nextItem.id;
           setNowPlayingText(`[유튜브] ${nextItem.memo}`, { duration: 0, currentTime: 0, isPlaying: false });
         }
-      } else if (isPlayingAutoMix && autoMixPlaylist.length > 0) {
+      } else if (isPlayingAutoMix && autoMixIndex + 1 < autoMixPlaylist.length) {
         playAutoMixTrackAt(autoMixIndex + 1);
       } else if (isAutoMixEnabled) {
         const started = await triggerAutoMixFallback();
         if (!started) {
-          isPlayingAutoMix = false;
-          window.__currentPlayingReqId = null;
-          setNowPlayingText("");
+          recentAutoMixIds = recentAutoMixIds.slice(-10);
+          const retried = await triggerAutoMixFallback();
+          if (!retried) {
+            isPlayingAutoMix = false;
+            window.__currentPlayingReqId = null;
+            setNowPlayingText("");
+          }
         }
       } else {
         isPlayingAutoMix = false;
