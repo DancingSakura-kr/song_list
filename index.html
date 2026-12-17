@@ -1281,7 +1281,6 @@
               <span class="pill" id="song-count">0곡</span>
             </div>
             <div class="header-tools">
-              <button class="purple mini" onclick="copyObsOverlayUrl()">룰렛 오버레이 복사</button>
               <button class="purple mini" id="btn-random-song" onclick="pickRandomSong()">랜덤 선곡</button>
               <button class="danger mini" id="btn-clear-all-songs" onclick="clearAllSongs()">노래 전체삭제</button>
             </div>
@@ -1702,14 +1701,6 @@
       }
       return url.toString();
     }
-
-    window.copyObsOverlayUrl = function () {
-      if (!activeBjId) return showToast("로그인 후 사용할 수 있습니다.");
-      const overlayUrl = buildRelativeUrl("roulette_overlay.html");
-      navigator.clipboard.writeText(overlayUrl)
-        .then(() => showToast("선곡 룰렛 송출 오버레이 주소가 복사되었습니다."))
-        .catch(() => prompt("오버레이 주소를 복사하세요:", overlayUrl));
-    };
 
     window.copyQueueOverlayUrl = function () {
       if (!activeBjId) return showToast("로그인 후 사용할 수 있습니다.");
