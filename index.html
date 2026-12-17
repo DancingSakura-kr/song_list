@@ -914,60 +914,51 @@
     }
     .modal-title { font-size: 1.02rem; font-weight: 700; }
 
-    /* 사용 설명서 전용 스타일 */
-    .guide-modal-card { max-width: 680px; }
+    /* 심플 사용 설명서 스타일 */
+    .guide-modal-card { max-width: 540px; }
     .guide-tabs {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
     }
-    .guide-section-list {
+    .guide-simple-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
-    .guide-step-card {
-      padding: 13px 15px;
-      border-radius: 12px;
-      background: rgba(28, 16, 38, 0.85);
+    .guide-simple-item {
+      padding: 11px 14px;
+      border-radius: 11px;
+      background: rgba(28, 16, 38, 0.82);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
-    .guide-step-card[hidden] { display: none; }
-    .guide-step-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    .guide-simple-item[hidden] { display: none; }
+    .guide-simple-title {
+      font-size: 0.88rem;
       font-weight: 700;
-      font-size: 0.92rem;
       color: var(--sakura-bright);
     }
-    .guide-step-body {
+    .guide-simple-desc {
       margin: 0;
-      padding-left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 0.82rem;
-      line-height: 1.5;
-      color: var(--text);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: var(--sub);
     }
-    .guide-step-body strong { color: var(--sakura-bright); }
     .guide-kbd-strip {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      padding-top: 4px;
+      padding-top: 2px;
     }
     .guide-kbd-chip {
-      padding: 4px 9px;
-      border-radius: 8px;
+      padding: 4px 8px;
+      border-radius: 7px;
       background: rgba(244, 114, 182, 0.14);
-      border: 1px solid rgba(249, 168, 212, 0.35);
-      font-size: 0.75rem;
+      border: 1px solid rgba(249, 168, 212, 0.32);
+      font-size: 0.74rem;
       color: var(--sakura-bright);
       font-weight: 600;
     }
@@ -1462,66 +1453,52 @@
     </div>
   </div>
 
-  <!-- 사용 설명서 모달 -->
+  <!-- 심플 사용 설명서 모달 -->
   <div class="modal-backdrop" id="guide-modal" onclick="if(event.target===this) closeGuideModal()">
     <div class="modal-card guide-modal-card">
       <div class="modal-header">
-        <div class="modal-title">노래책 & 신청곡 플레이어 사용 설명서</div>
+        <div class="modal-title">사용 설명서</div>
         <button class="ghost mini" onclick="closeGuideModal()">닫기</button>
       </div>
 
       <div class="guide-tabs" role="tablist">
-        <button class="tab-btn active" id="guide-tab-all" onclick="setGuideTab('all')">전체 보기</button>
-        <button class="tab-btn" id="guide-tab-songbook" onclick="setGuideTab('songbook')">01. 노래책 · 백업</button>
-        <button class="tab-btn" id="guide-tab-player" onclick="setGuideTab('player')">02. 플레이어 · 대기열</button>
-        <button class="tab-btn" id="guide-tab-roulette" onclick="setGuideTab('roulette')">03. 룰렛 · 오버레이 · 단축키</button>
+        <button class="tab-btn active" id="guide-tab-all" onclick="setGuideTab('all')">전체</button>
+        <button class="tab-btn" id="guide-tab-01" onclick="setGuideTab('01')">01 로그인</button>
+        <button class="tab-btn" id="guide-tab-02" onclick="setGuideTab('02')">02 노래책</button>
+        <button class="tab-btn" id="guide-tab-03" onclick="setGuideTab('03')">03 대기열</button>
+        <button class="tab-btn" id="guide-tab-04" onclick="setGuideTab('04')">04 룰렛·단축키</button>
       </div>
 
-      <div class="guide-section-list">
-        <div class="guide-step-card" data-guide-group="songbook">
-          <div class="guide-step-head">
-            <span>01. 스트리머 노래책 & 메모장·TXT 관리</span>
-            <span class="tag-pill-badge">노래 리스트</span>
-          </div>
-          <ul class="guide-step-body">
-            <li><strong>곡 추가 & 태그/즐겨찾기:</strong> <code>가수 - 제목</code> 형식으로 입력하고 태그를 지정하거나 별표(☆/★)로 즐겨찾기를 관리할 수 있습니다.</li>
-            <li><strong>빠른 제목 수정:</strong> 등록된 노래 제목을 클릭하면 바로 수정할 수 있으며, <code>Enter</code>로 저장하고 <code>Esc</code>로 취소합니다.</li>
-            <li><strong>메모장 → JSON 적용 & TXT 백업:</strong> 기존 메모장 목록이나 <code>.txt</code> 파일을 붙여넣으면 <code>★가수★</code>와 기호를 자동 정리해 노래책에 반영하거나 파일로 내보낼 수 있습니다.</li>
-          </ul>
+      <div class="guide-simple-list">
+        <div class="guide-simple-item" data-guide-group="01">
+          <div class="guide-simple-title">01. Google 로그인</div>
+          <p class="guide-simple-desc">시작 화면의 벚꽃을 눌러 로그인하면 내 노래책과 대기열이 불러와집니다.</p>
         </div>
 
-        <div class="guide-step-card" data-guide-group="player">
-          <div class="guide-step-head">
-            <span>02. 유튜브 플레이어 & 신청곡 대기열</span>
-            <span class="tag-pill-badge">재생 · 큐</span>
-          </div>
-          <ul class="guide-step-body">
-            <li><strong>유튜브 대기열 & 후보 연결:</strong> <code>가수 - 제목</code> 또는 유튜브 링크를 등록하고, <strong>후보/링크</strong> 버튼으로 검색 후보를 고르거나 직접 링크를 연결할 수 있습니다.</li>
-            <li><strong>라이브 대기열:</strong> 노래책에서 <strong>추가</strong> 버튼을 누르면 라이브 대기열에 곡이 쌓이며, <code>▲/▼</code>로 순서를 바꾸고 <strong>완료정리</strong>로 완료 곡을 한 번에 비울 수 있습니다.</li>
-            <li><strong>자동 재생 & 추천 믹스:</strong> 곡 종료 시 다음 곡 자동 재생과 대기열이 비었을 때 추천 믹스 자동 재생을 토글로 제어할 수 있습니다.</li>
-          </ul>
+        <div class="guide-simple-item" data-guide-group="02">
+          <div class="guide-simple-title">02. 노래책 & 메모장·TXT</div>
+          <p class="guide-simple-desc"><code>가수 - 제목</code>으로 곡을 추가·수정하고, 메모장 변환이나 TXT로 쉽게 백업합니다.</p>
         </div>
 
-        <div class="guide-step-card" data-guide-group="roulette">
-          <div class="guide-step-head">
-            <span>03. 랜덤 선곡 룰렛, 오버레이 & 단축키</span>
-            <span class="tag-pill-badge">방송 송출</span>
-          </div>
-          <ul class="guide-step-body">
-            <li><strong>랜덤 선곡 룰렛:</strong> 노래 리스트에서 한 곡을 추첨하며, <strong>당첨 후 자동 추가</strong>를 켜두면 3초 카운트다운 뒤 라이브 대기열에 자동으로 들어갑니다.</li>
-            <li><strong>방송 오버레이 & 시청자 링크:</strong> 상단 버튼으로 <strong>대기열 오버레이 주소</strong>와 <strong>시청자 노래책 주소</strong>를 복사해 방송 소스나 공지에 활용할 수 있습니다.</li>
-          </ul>
+        <div class="guide-simple-item" data-guide-group="03">
+          <div class="guide-simple-title">03. 유튜브 & 라이브 대기열</div>
+          <p class="guide-simple-desc">유튜브 곡은 검색 후보나 링크를 연결해 재생하고, 노래책 곡은 라이브 대기열에 추가합니다.</p>
+        </div>
+
+        <div class="guide-simple-item" data-guide-group="04">
+          <div class="guide-simple-title">04. 랜덤 선곡 룰렛 & 단축키</div>
+          <p class="guide-simple-desc">룰렛으로 한 곡을 뽑아 대기열에 넣고, 상단 버튼으로 오버레이·시청자 링크를 복사합니다.</p>
           <div class="guide-kbd-strip">
-            <span class="guide-kbd-chip">Space : 재생 / 일시정지</span>
-            <span class="guide-kbd-chip">N : 다음 곡</span>
-            <span class="guide-kbd-chip">↑ / ↓ : 볼륨 ±5%</span>
-            <span class="guide-kbd-chip">Esc : 모달 닫기</span>
+            <span class="guide-kbd-chip">Space 재생/정지</span>
+            <span class="guide-kbd-chip">N 다음 곡</span>
+            <span class="guide-kbd-chip">↑/↓ 볼륨 ±5%</span>
+            <span class="guide-kbd-chip">Esc 닫기</span>
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <span class="sub">설명은 언제든 상단 [사용 설명서] 버튼에서 다시 볼 수 있습니다.</span>
+        <span></span>
         <button class="ok" onclick="closeGuideModal()">확인</button>
       </div>
     </div>
@@ -1678,13 +1655,13 @@
     }
 
     function setGuideTab(tab) {
-      ["all", "songbook", "player", "roulette"].forEach((key) => {
+      ["all", "01", "02", "03", "04"].forEach((key) => {
         const btn = document.getElementById(`guide-tab-${key}`);
         if (btn) btn.classList.toggle("active", key === tab);
       });
-      document.querySelectorAll("#guide-modal .guide-step-card").forEach((card) => {
-        const group = card.getAttribute("data-guide-group");
-        card.hidden = tab !== "all" && group !== tab;
+      document.querySelectorAll("#guide-modal .guide-simple-item").forEach((item) => {
+        const group = item.getAttribute("data-guide-group");
+        item.hidden = tab !== "all" && group !== tab;
       });
     }
 
