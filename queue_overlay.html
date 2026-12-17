@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <style>
     * { box-sizing: border-box; }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -19,50 +20,188 @@
 
     .overlay-wrap {
       position: relative;
-      width: 360px;
-      min-height: 180px;
-      padding: 15px 17px;
-      border-radius: 16px;
-      background: rgba(16, 10, 24, 0.80);
-      border: 1px solid rgba(244, 114, 182, 0.36);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 24px rgba(244, 114, 182, 0.12);
-      backdrop-filter: blur(12px);
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      width: 390px;
+      min-height: 210px;
+      padding: 17px 19px;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(244, 114, 182, 0.24), transparent 52%),
+        radial-gradient(circle at 90% 88%, rgba(168, 85, 247, 0.24), transparent 55%),
+        radial-gradient(circle at 78% 18%, rgba(56, 189, 248, 0.12), transparent 45%),
+        rgba(12, 7, 22, 0.86);
+      border: 1.5px solid rgba(249, 168, 212, 0.45);
+      box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.58),
+        0 0 28px rgba(244, 114, 182, 0.20),
+        inset 0 0 22px rgba(251, 207, 232, 0.08);
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    .overlay-wrap::before {
+      content: "";
+      position: absolute;
+      top: -60%;
+      left: -60%;
+      width: 220%;
+      height: 220%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg 65deg,
+        rgba(244, 114, 182, 0.28) 95deg,
+        rgba(168, 85, 247, 0.28) 130deg,
+        rgba(56, 189, 248, 0.20) 165deg,
+        transparent 200deg 360deg
+      );
+      animation: auroraSweep 11s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .overlay-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
+      border-radius: 18.5px;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(244, 114, 182, 0.18), transparent 50%),
+        radial-gradient(circle at 86% 84%, rgba(168, 85, 247, 0.18), transparent 52%),
+        rgba(14, 8, 25, 0.90);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    @keyframes auroraSweep {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .overlay-wrap.is-track-flash {
+      border-color: #ffffff;
+      box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.62),
+        0 0 38px rgba(249, 168, 212, 0.55),
+        0 0 64px rgba(168, 85, 247, 0.35);
     }
 
     .overlay-wrap.is-roulette-mode {
-      border-color: rgba(251, 207, 232, 0.72);
-      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.58), 0 0 34px rgba(244, 114, 182, 0.28);
+      border-color: rgba(251, 207, 232, 0.82);
+      box-shadow:
+        0 16px 42px rgba(0, 0, 0, 0.65),
+        0 0 42px rgba(244, 114, 182, 0.36);
+    }
+
+    .view-panel {
+      position: relative;
+      z-index: 1;
     }
 
     .view-panel.is-hidden {
       display: none;
     }
 
-    .now-label {
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #fbcfe8;
-      margin-bottom: 4px;
+    .now-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
     }
+
+    .now-label-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.10em;
+      color: #fbcfe8;
+      text-shadow: 0 0 12px rgba(244, 114, 182, 0.6);
+    }
+
+    .live-disc {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fbcfe8, #ec4899);
+      box-shadow: 0 0 10px #f472b6, 0 0 20px #ec4899;
+      animation: discPulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes discPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 15px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(244, 114, 182, 0.14);
+      border: 1px solid rgba(249, 168, 212, 0.28);
+    }
+
+    .eq-bar {
+      width: 3px;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff, #f472b6, #a855f7);
+      animation: eqBounce 0.85s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; height: 11px; }
+    .eq-bar:nth-child(3) { animation-delay: 0.32s; height: 7px; }
+    .eq-bar:nth-child(4) { animation-delay: 0.48s; height: 12px; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; opacity: 0.65; }
+      50% { height: 13px; opacity: 1; }
+    }
+
+    .now-card {
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: linear-gradient(120deg, rgba(244, 114, 182, 0.20), rgba(168, 85, 247, 0.16), rgba(25, 14, 38, 0.85));
+      border: 1px solid rgba(249, 168, 212, 0.34);
+      box-shadow: inset 0 0 16px rgba(244, 114, 182, 0.10);
+      margin-bottom: 12px;
+    }
+
     .now-title {
-      font-size: 0.98rem;
+      font-size: 1.02rem;
       font-weight: 800;
       color: #ffffff;
-      padding-bottom: 10px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid rgba(244, 114, 182, 0.22);
+      text-shadow: 0 0 14px rgba(244, 114, 182, 0.45);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
     }
+
+    .now-title.is-changed {
+      animation: trackPopIn 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes trackPopIn {
+      0% { opacity: 0.2; transform: translateY(6px) scale(0.98); color: #fbcfe8; }
+      60% { opacity: 1; transform: translateY(-1px) scale(1.02); color: #ffffff; }
+      100% { opacity: 1; transform: translateY(0) scale(1); color: #ffffff; }
+    }
+
     .queue-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       font-size: 0.72rem;
       font-weight: 700;
-      color: #cbb3c7;
-      margin-bottom: 6px;
+      letter-spacing: 0.06em;
+      color: #e9d5ff;
+      margin-bottom: 7px;
     }
+
     ul {
       list-style: none;
       margin: 0;
@@ -71,37 +210,57 @@
       flex-direction: column;
       gap: 6px;
     }
+
     li {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.85rem;
-      color: #f8e8f2;
+      gap: 7px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(244, 114, 182, 0.14);
+      font-size: 0.84rem;
+      color: #fff5f9;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
+    li:first-child {
+      background: rgba(244, 114, 182, 0.13);
+      border-color: rgba(249, 168, 212, 0.34);
+    }
+
     .badge {
       flex-shrink: 0;
-      font-size: 0.65rem;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 5px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
     }
+
     .badge-yt {
-      background: rgba(255, 0, 51, 0.22);
-      color: #ff99ad;
-      border: 1px solid rgba(255, 0, 51, 0.42);
+      background: rgba(255, 0, 51, 0.24);
+      color: #ffb3c1;
+      border: 1px solid rgba(255, 64, 105, 0.50);
+      box-shadow: 0 0 10px rgba(255, 0, 51, 0.22);
     }
+
     .badge-live {
-      background: rgba(16, 185, 129, 0.2);
+      background: rgba(16, 185, 129, 0.22);
       color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.42);
+      border: 1px solid rgba(52, 211, 153, 0.48);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.20);
     }
+
     .empty {
+      justify-content: center;
       font-size: 0.8rem;
       color: #cbb3c7;
-      opacity: 0.82;
+      opacity: 0.84;
+      background: rgba(255, 255, 255, 0.02);
+      border-style: dashed;
     }
 
     .roulette-header {
@@ -110,23 +269,28 @@
       justify-content: space-between;
       margin-bottom: 10px;
     }
+
     .roulette-badge {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       color: #fbcfe8;
+      text-shadow: 0 0 14px rgba(244, 114, 182, 0.65);
     }
+
     .roulette-sub {
       font-size: 0.72rem;
-      color: #cbb3c7;
+      color: #e9d5ff;
     }
+
     .roulette-box {
       position: relative;
-      min-height: 78px;
+      min-height: 82px;
       padding: 12px 14px;
-      border-radius: 12px;
-      background: radial-gradient(circle at 50% 35%, rgba(244, 114, 182, 0.24), rgba(24, 14, 36, 0.94) 80%);
-      border: 1px solid rgba(249, 168, 212, 0.42);
+      border-radius: 13px;
+      background: radial-gradient(circle at 50% 35%, rgba(244, 114, 182, 0.28), rgba(24, 14, 36, 0.95) 82%);
+      border: 1.5px solid rgba(249, 168, 212, 0.48);
+      box-shadow: inset 0 0 20px rgba(168, 85, 247, 0.18);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -134,6 +298,7 @@
       overflow: hidden;
       transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
+
     .roulette-trail {
       position: absolute;
       inset: 0;
@@ -144,41 +309,52 @@
       text-align: center;
       font-size: 1.04rem;
       font-weight: 700;
-      color: rgba(249, 168, 212, 0.36);
+      color: rgba(249, 168, 212, 0.38);
       pointer-events: none;
       word-break: keep-all;
       will-change: transform, opacity, filter;
       opacity: 0;
     }
+
     .roulette-main {
       position: relative;
       z-index: 2;
-      font-size: 1.08rem;
+      font-size: 1.1rem;
       font-weight: 800;
       color: #fff5f9;
       word-break: keep-all;
       will-change: transform, opacity, filter;
     }
+
     .roulette-box.is-won {
-      border-color: #fbcfe8;
-      background: linear-gradient(135deg, rgba(236, 72, 153, 0.42), rgba(168, 85, 247, 0.36));
-      box-shadow: 0 0 24px rgba(244, 114, 182, 0.35);
+      border-color: #ffffff;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.48), rgba(168, 85, 247, 0.42));
+      box-shadow: 0 0 30px rgba(244, 114, 182, 0.55), inset 0 0 20px rgba(255, 255, 255, 0.18);
       animation: winPop 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+
     .roulette-box.is-won .roulette-main {
       color: #ffffff;
+      text-shadow: 0 0 16px rgba(255, 255, 255, 0.55);
       filter: none;
     }
+
     .roulette-box.is-won .roulette-trail {
       opacity: 0;
     }
+
     .roulette-footer {
-      margin-top: 8px;
-      font-size: 0.76rem;
-      color: #f9a8d4;
+      margin-top: 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #fbcfe8;
       text-align: center;
       min-height: 18px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+
     @keyframes winPop {
       0% { transform: scale(0.94); }
       65% { transform: scale(1.04); }
@@ -189,9 +365,27 @@
 <body>
   <div class="overlay-wrap" id="overlay-wrap">
     <div class="view-panel" id="queue-panel">
-      <div class="now-label">NOW PLAYING</div>
-      <div class="now-title" id="now-title">재생 대기 중</div>
-      <div class="queue-title">NEXT QUEUE</div>
+      <div class="now-header">
+        <div class="now-label-group">
+          <span class="live-disc"></span>
+          <span>NOW PLAYING</span>
+        </div>
+        <div class="eq-bars" aria-hidden="true">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </div>
+      </div>
+
+      <div class="now-card">
+        <div class="now-title" id="now-title">재생 대기 중</div>
+      </div>
+
+      <div class="queue-title">
+        <span>NEXT QUEUE</span>
+        <span id="queue-count-label" style="color:#f9a8d4;">0곡</span>
+      </div>
       <ul id="queue-list">
         <li class="empty">대기 중인 곡이 없습니다.</li>
       </ul>
@@ -233,17 +427,47 @@
 
     let ytItems = [];
     let liveItems = [];
+    let lastNowPlayingTitle = null;
+    let flashTimer = null;
     let lastHandledSpinId = null;
     let spinRafId = null;
     let returnToQueueTimer = null;
 
+    function renderNowPlaying(rawTitle) {
+      const nextText = (rawTitle || "").trim() || "재생 대기 중";
+      const titleEl = document.getElementById("now-title");
+      const wrapEl = document.getElementById("overlay-wrap");
+      if (!titleEl || !wrapEl) return;
+
+      const changed = lastNowPlayingTitle !== null && lastNowPlayingTitle !== nextText;
+      lastNowPlayingTitle = nextText;
+      titleEl.textContent = nextText;
+
+      if (changed && nextText !== "재생 대기 중") {
+        titleEl.classList.remove("is-changed");
+        wrapEl.classList.remove("is-track-flash");
+        void titleEl.offsetWidth;
+        titleEl.classList.add("is-changed");
+        wrapEl.classList.add("is-track-flash");
+
+        if (flashTimer) clearTimeout(flashTimer);
+        flashTimer = setTimeout(() => {
+          wrapEl.classList.remove("is-track-flash");
+          titleEl.classList.remove("is-changed");
+        }, 1100);
+      }
+    }
+
     function renderQueue() {
       const ul = document.getElementById("queue-list");
-      const combined = [...ytItems, ...liveItems]
+      const countLabel = document.getElementById("queue-count-label");
+      const allPending = [...ytItems, ...liveItems]
         .filter((i) => !i.completed)
-        .sort((a, b) => (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0))
-        .slice(0, 5);
+        .sort((a, b) => (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0));
 
+      if (countLabel) countLabel.textContent = `${allPending.length}곡`;
+
+      const combined = allPending.slice(0, 5);
       if (!combined.length) {
         ul.innerHTML = `<li class="empty">대기 중인 곡이 없습니다.</li>`;
         return;
@@ -354,7 +578,6 @@
         const eased = easeOutQuint(p);
         const exactPos = eased * maxIdx;
 
-        // 프레임 간 이동 속도(초당 곡 수)에 비례한 수직 모션 블러
         const speed = Math.abs(exactPos - prevPos) / dt;
         prevPos = exactPos;
 
@@ -409,7 +632,7 @@
     if (bjId) {
       onValue(ref(db, `streamers/${bjId}/now_playing`), (snap) => {
         const val = snap.val() || {};
-        document.getElementById("now-title").textContent = val.title || "재생 대기 중";
+        renderNowPlaying(val.title || "");
       });
       onValue(ref(db, `streamers/${bjId}/requests_youtube`), (snap) => {
         const val = snap.val();
@@ -425,6 +648,8 @@
         const val = snap.val();
         if (val) playOverlayRoulette(val);
       });
+    } else {
+      renderNowPlaying("오버레이 주소에 ?bj=아이디 를 확인해주세요");
     }
   </script>
 </body>
