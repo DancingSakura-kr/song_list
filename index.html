@@ -1273,7 +1273,7 @@
               <input
                 type="text"
                 id="auto-mix-seed-input"
-                placeholder="자동 브금 시드곡 유튜브 링크 또는 영상 ID (비워두면 마지막 곡 기준)"
+                placeholder="자동 브금 시드곡: 가수 - 제목 또는 유튜브 링크 (비워두면 마지막 곡)"
                 onkeydown="if(event.key==='Enter') startAutoMixFromInput()"
               />
               <button class="purple mini" onclick="startAutoMixFromInput()">추천 믹스 시작</button>
@@ -2911,7 +2911,7 @@
         showToast("자동 복사에 실패했습니다. 문구를 직접 복사해주세요.");
       }
 
-      window.location.href = "https://gemini.google.com/app";
+      window.open("https://gemini.google.com/app", "_blank", "noopener");
     };
 
     function stripDecorations(text) {
@@ -3217,6 +3217,7 @@
     window.refreshRequestsView = () => { renderQueue("youtube"); renderQueue("live"); };
     window.getYoutubeQueue = () => (canManageChannel() ? youtubeQueue : []);
     window.extractVideoIdPublic = extractVideoId;
+    window.searchYoutubeVideoIdPublic = searchYoutubeVideoId;
 
     function extractVideoId(url) {
       if (!url) return "";
@@ -3428,21 +3429,40 @@
       setNowPlayingText(`[자동 브금] ${title || "유튜브 추천 믹스"}`);
     }
 
-    function startAutoMixFromInput() {
+    async function startAutoMixFromInput() {
       if (window.canManageChannelNow && !window.canManageChannelNow()) return;
       const seedEl = document.getElementById("auto-mix-seed-input");
       const raw = (seedEl?.value || "").trim();
-      const extracted = window.extractVideoIdPublic ? window.extractVideoIdPublic(raw) : "";
-      const seedId = extracted || (/^[a-zA-Z0-9_-]{8,}$/.test(raw) ? raw : "") || lastSeedVideoId;
 
-      if (!seedId) {
-        if (window.showToast) window.showToast("추천 믹스 기준이 될 유튜브 링크 또는 영상 ID를 입력해주세요.");
+      if (!raw) {
+        if (!lastSeedVideoId) {
+          if (window.showToast) window.showToast("노래 제목(가수 - 제목) 또는 유튜브 링크를 입력해주세요.");
+          return;
+        }
+        playAutoMixByVideoId(lastSeedVideoId, "유튜브 추천 믹스", 0);
+        if (window.showToast) window.showToast("마지막 곡 기준으로 추천 믹스를 시작합니다.");
         return;
       }
 
-      if (seedEl) seedEl.value = seedId;
-      playAutoMixByVideoId(seedId, "유튜브 추천 믹스", 0);
-      if (window.showToast) window.showToast("유튜브 추천 믹스 자동 재생을 시작합니다.");
+      const extracted = window.extractVideoIdPublic ? window.extractVideoIdPublic(raw) : "";
+      let seedId = extracted || (/^[a-zA-Z0-9_-]{8,}$/.test(raw) ? raw : "");
+      let seedTitle = raw;
+
+      if (!seedId) {
+        if (window.searchYoutubeVideoIdPublic) {
+          if (window.showToast) window.showToast(`'${raw}' 검색 중...`);
+          seedId = await window.searchYoutubeVideoIdPublic(raw);
+        }
+        if (!seedId) {
+          if (window.showToast) window.showToast("영상을 찾지 못했습니다. 검색어를 다시 확인하거나 링크를 넣어주세요.");
+          return;
+        }
+      } else {
+        seedTitle = "유튜브 추천 믹스";
+      }
+
+      playAutoMixByVideoId(seedId, seedTitle, 0);
+      if (window.showToast) window.showToast(`'${seedTitle}' 기준 추천 믹스 자동 재생을 시작합니다.`);
     }
 
     function setNowPlayingText(title) {
