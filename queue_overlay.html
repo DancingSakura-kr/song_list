@@ -683,6 +683,7 @@
     let ytItems = [];
     let liveItems = [];
     let lastNowPlayingTitle = null;
+    let lastQueueSignature = null;
     let flashTimer = null;
     let lastHandledSpinId = null;
     let spinRafId = null;
@@ -906,25 +907,30 @@
       wrapEl.classList.toggle("is-idle", isIdle);
       wrapEl.classList.toggle("is-paused", !isIdle && !playing);
 
-      const changed = lastNowPlayingTitle !== null && lastNowPlayingTitle !== nextText;
-      lastNowPlayingTitle = nextText;
-      titleEl.textContent = nextText;
-      updateMarqueeState();
-      syncPlaybackProgress(val, isIdle);
+      const titleChanged = lastNowPlayingTitle !== nextText;
+      const hadPreviousTitle = lastNowPlayingTitle !== null;
 
-      if (changed && !isIdle) {
-        titleEl.classList.remove("is-changed");
-        wrapEl.classList.remove("is-track-flash");
-        void titleEl.offsetWidth;
-        titleEl.classList.add("is-changed");
-        wrapEl.classList.add("is-track-flash");
+      if (titleChanged) {
+        lastNowPlayingTitle = nextText;
+        titleEl.textContent = nextText;
+        updateMarqueeState();
 
-        if (flashTimer) clearTimeout(flashTimer);
-        flashTimer = setTimeout(() => {
-          wrapEl.classList.remove("is-track-flash");
+        if (hadPreviousTitle && !isIdle) {
           titleEl.classList.remove("is-changed");
-        }, 1100);
+          wrapEl.classList.remove("is-track-flash");
+          void titleEl.offsetWidth;
+          titleEl.classList.add("is-changed");
+          wrapEl.classList.add("is-track-flash");
+
+          if (flashTimer) clearTimeout(flashTimer);
+          flashTimer = setTimeout(() => {
+            wrapEl.classList.remove("is-track-flash");
+            titleEl.classList.remove("is-changed");
+          }, 1100);
+        }
       }
+
+      syncPlaybackProgress(val, isIdle);
     }
 
     function renderQueue() {
@@ -937,6 +943,10 @@
       if (countLabel) countLabel.textContent = `${allPending.length}곡`;
 
       const combined = allPending.slice(0, 3);
+      const signature = combined.map((i) => `${i._type}:${i.memo || ""}`).join("|");
+      if (signature === lastQueueSignature) return;
+      lastQueueSignature = signature;
+
       if (!combined.length) {
         ul.innerHTML = `<li class="empty">대기 중인 곡이 없습니다.</li>`;
         return;
