@@ -1440,10 +1440,11 @@
       </div>
 
       <div class="hint" style="margin-bottom:0;">
-        메모장에 적어둔 노래 목록을 붙여넣거나 <code>.txt</code> 파일을 선택하세요. <code>★가수★</code>와 <code>♩</code>/<code>♬</code> 이모티콘은 자동 제거되고 <code>가수 - 제목</code> 형태로 정리됩니다.
+        메모장에 적어둔 노래 목록이나 제미나이에서 정리해 온 목록을 붙여넣거나 <code>.txt</code> 파일을 선택하세요. <code>★가수★</code>와 <code>♩</code>/<code>♬</code> 이모티콘은 자동 제거되고 <code>가수 - 제목</code> 형태로 정리됩니다.
       </div>
 
       <div class="row" style="margin-bottom:0;">
+        <button class="purple mini" onclick="openGeminiWithPrompt()">제미나이로 정리하러 가기</button>
         <button class="ghost mini" onclick="triggerTxtFileUpload()">.txt 파일 불러오기</button>
         <button class="ghost mini" onclick="fillSampleMemoText()">예시 채우기</button>
         <span class="sub" id="parsed-song-summary" style="margin-left:auto;">인식된 곡: 0곡</span>
@@ -1463,11 +1464,12 @@
         id="memo-raw-input"
         oninput="updateJsonPreview()"
         placeholder="예시:
-★가수명★
-♩노래 제목 1
+★샤프★
+♩연극이 끝난 후
 
-★다른 가수★
-♬노래 제목 2"
+또는 제미나이에서 받아온 목록:
+윤하 - 사건의 지평선
+아이브 - LOVE DIVE"
       ></textarea>
 
       <div class="mode-selector">
@@ -2852,6 +2854,22 @@
       showToast(`${label} 대기열을 전체 삭제했습니다.`);
     };
 
+    window.openGeminiWithPrompt = async function () {
+      const basePrompt =
+        '아래 노래 목록을 "가수 - 제목" 형식으로 한 줄에 하나씩만 정리해줘. 번호나 특수기호, 설명 없이 깔끔하게 txt로 복붙할 수 있게 줘.';
+      const rawInput = (document.getElementById("memo-raw-input")?.value || "").trim();
+      const fullPrompt = rawInput ? `${basePrompt}\n\n${rawInput}` : `${basePrompt}\n\n`;
+
+      try {
+        await navigator.clipboard.writeText(fullPrompt);
+        showToast("정리 프롬프트가 복사되었습니다! 제미나이 창에서 Ctrl+V 해주세요.");
+      } catch {
+        showToast("자동 복사에 실패했습니다. 문구를 직접 복사해주세요.");
+      }
+
+      window.open("https://gemini.google.com/app", "_blank", "noopener");
+    };
+
     function stripDecorations(text) {
       return String(text || "")
         .replace(/[★☆♩♪♬♫♭♮♯◆◇■□●○▶▷▼▽✦✧✨🌸🎤]/g, "")
@@ -2930,10 +2948,6 @@
       }
 
       return { songs: results, totalLines: nonEmptyLines.length, parsedCount: results.length };
-    }
-
-    function parseMemoTextToSongArray(rawText) {
-      return parseMemoTextToSongArrayWithStats(rawText).songs;
     }
 
     function setMemoProgressBar(percent, labelText, isApplying = false) {
