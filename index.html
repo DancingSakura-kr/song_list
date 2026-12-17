@@ -521,6 +521,14 @@
       padding-top: 8px;
       border-top: 1px solid rgba(249, 168, 212, 0.18);
     }
+    .automix-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid rgba(249, 168, 212, 0.14);
+    }
     .volume-control {
       display: flex;
       align-items: center;
@@ -1250,10 +1258,25 @@
                 />
                 <span id="volume-label">80%</span>
               </div>
-              <label class="toggle-chip">
-                <input type="checkbox" id="auto-advance-toggle" checked onchange="saveAutoAdvancePreference(this.checked)" />
-                <span>곡 종료 시 다음 곡 자동 재생</span>
-              </label>
+              <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <label class="toggle-chip">
+                  <input type="checkbox" id="auto-advance-toggle" checked onchange="saveAutoAdvancePreference(this.checked)" />
+                  <span>곡 종료 시 다음 곡 자동 재생</span>
+                </label>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="auto-mix-toggle" checked onchange="saveAutoMixPreference(this.checked)" />
+                  <span>대기열 없을 때 추천 믹스 자동 재생</span>
+                </label>
+              </div>
+            </div>
+            <div class="automix-bar">
+              <input
+                type="text"
+                id="auto-mix-seed-input"
+                placeholder="자동 브금 시드곡 유튜브 링크 또는 영상 ID (비워두면 마지막 곡 기준)"
+                onkeydown="if(event.key==='Enter') startAutoMixFromInput()"
+              />
+              <button class="purple mini" onclick="startAutoMixFromInput()">추천 믹스 시작</button>
             </div>
           </div>
         </div>
@@ -3193,6 +3216,7 @@
     window.canManageChannelNow = () => canManageChannel();
     window.refreshRequestsView = () => { renderQueue("youtube"); renderQueue("live"); };
     window.getYoutubeQueue = () => (canManageChannel() ? youtubeQueue : []);
+    window.extractVideoIdPublic = extractVideoId;
 
     function extractVideoId(url) {
       if (!url) return "";
@@ -3224,6 +3248,11 @@
     const savedAutoAdvance = localStorage.getItem("yt_auto_advance");
     let isAutoAdvanceEnabled = savedAutoAdvance !== null ? savedAutoAdvance === "true" : true;
 
+    const savedAutoMix = localStorage.getItem("yt_auto_mix_enabled");
+    let isAutoMixEnabled = savedAutoMix !== null ? savedAutoMix === "true" : true;
+    let lastSeedVideoId = localStorage.getItem("yt_auto_mix_seed") || "";
+    let isPlayingAutoMix = false;
+
     const tag = document.createElement("script");
     tag.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(tag);
@@ -3251,10 +3280,22 @@
             updateVolumeUi(currentVolume, currentMuted);
             const autoEl = document.getElementById("auto-advance-toggle");
             if (autoEl) autoEl.checked = isAutoAdvanceEnabled;
+            const autoMixEl = document.getElementById("auto-mix-toggle");
+            if (autoMixEl) autoMixEl.checked = isAutoMixEnabled;
+            const seedEl = document.getElementById("auto-mix-seed-input");
+            if (seedEl && lastSeedVideoId) seedEl.value = lastSeedVideoId;
           },
           onStateChange: (e) => {
             if (e.data === YT.PlayerState.ENDED) {
               markFinishedAndAdvance(true, isAutoAdvanceEnabled);
+            } else if (e.data === YT.PlayerState.PLAYING && isPlayingAutoMix) {
+              const info = typeof ytPlayer.getVideoData === "function" ? ytPlayer.getVideoData() : null;
+              if (info && info.video_id) {
+                lastSeedVideoId = info.video_id;
+                localStorage.setItem("yt_auto_mix_seed", lastSeedVideoId);
+              }
+              const mixTitle = info && info.title ? info.title : "유튜브 추천 믹스";
+              setNowPlayingText(`[자동 브금] ${mixTitle}`);
             }
           },
           onError: (e) => {
@@ -3362,6 +3403,48 @@
       }
     }
 
+    function saveAutoMixPreference(checked) {
+      isAutoMixEnabled = Boolean(checked);
+      localStorage.setItem("yt_auto_mix_enabled", String(isAutoMixEnabled));
+      if (window.showToast) {
+        window.showToast(isAutoMixEnabled ? "추천 믹스 자동 재생 켜짐" : "추천 믹스 자동 재생 꺼짐");
+      }
+    }
+
+    function playAutoMixByVideoId(seedVideoId, title = "", startIndex = 1) {
+      if (!ytPlayer || !isYtPlayerReady || !seedVideoId) return;
+      isPlayingAutoMix = true;
+      window.__currentPlayingReqId = null;
+      lastSeedVideoId = seedVideoId;
+      localStorage.setItem("yt_auto_mix_seed", lastSeedVideoId);
+
+      ytPlayer.loadPlaylist({
+        list: `RD${seedVideoId}`,
+        listType: "playlist",
+        index: startIndex,
+        suggestedQuality: "default"
+      });
+      syncPlayerAudioToState();
+      setNowPlayingText(`[자동 브금] ${title || "유튜브 추천 믹스"}`);
+    }
+
+    function startAutoMixFromInput() {
+      if (window.canManageChannelNow && !window.canManageChannelNow()) return;
+      const seedEl = document.getElementById("auto-mix-seed-input");
+      const raw = (seedEl?.value || "").trim();
+      const extracted = window.extractVideoIdPublic ? window.extractVideoIdPublic(raw) : "";
+      const seedId = extracted || (/^[a-zA-Z0-9_-]{8,}$/.test(raw) ? raw : "") || lastSeedVideoId;
+
+      if (!seedId) {
+        if (window.showToast) window.showToast("추천 믹스 기준이 될 유튜브 링크 또는 영상 ID를 입력해주세요.");
+        return;
+      }
+
+      if (seedEl) seedEl.value = seedId;
+      playAutoMixByVideoId(seedId, "유튜브 추천 믹스", 0);
+      if (window.showToast) window.showToast("유튜브 추천 믹스 자동 재생을 시작합니다.");
+    }
+
     function setNowPlayingText(title) {
       const el = document.getElementById("now-playing-title");
       const display = title || "재생 대기 중";
@@ -3373,7 +3456,10 @@
     }
 
     window.resetNowPlayingText = function () { setNowPlayingText("재생 대기 중"); };
-    window.stopPlayerVideo = function () { if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo(); };
+    window.stopPlayerVideo = function () {
+      isPlayingAutoMix = false;
+      if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
+    };
 
     function playRequest(videoId, title, reqId = null) {
       if (window.canManageChannelNow && !window.canManageChannelNow()) return;
@@ -3381,8 +3467,11 @@
         clearTimeout(errorSkipTimer);
         errorSkipTimer = null;
       }
+      isPlayingAutoMix = false;
       if (reqId) window.__currentPlayingReqId = reqId;
       if (ytPlayer && videoId) {
+        lastSeedVideoId = videoId;
+        localStorage.setItem("yt_auto_mix_seed", lastSeedVideoId);
         ytPlayer.loadVideoById(videoId);
         syncPlayerAudioToState();
         setNowPlayingText(title);
@@ -3406,13 +3495,16 @@
 
       const currentIndex = activeReqId ? queue.findIndex((item) => item.id === activeReqId) : -1;
       const currentItem = currentIndex >= 0 ? queue[currentIndex] : null;
-      const nextItem = queue.slice(currentIndex + 1).find((item) => !item.completed) || null;
+      const nextItem = activeReqId
+        ? (queue.slice(currentIndex + 1).find((item) => !item.completed) || null)
+        : (queue.find((item) => !item.completed) || null);
 
       if (markCompleted && currentItem && canManage && window.toggleCompleteQueueItem) {
         window.toggleCompleteQueueItem("youtube", currentItem.id, true);
       }
 
       if (!shouldPlayNext) {
+        isPlayingAutoMix = false;
         window.__currentPlayingReqId = null;
         setNowPlayingText("재생 대기 중");
         return;
@@ -3422,10 +3514,14 @@
         if (nextItem.videoId) {
           playRequest(nextItem.videoId, `[유튜브] ${nextItem.memo}`, nextItem.id);
         } else {
+          isPlayingAutoMix = false;
           window.__currentPlayingReqId = nextItem.id;
           setNowPlayingText(`[유튜브] ${nextItem.memo}`);
         }
+      } else if (isAutoMixEnabled && lastSeedVideoId) {
+        playAutoMixByVideoId(lastSeedVideoId, "유튜브 추천 믹스", 1);
       } else {
+        isPlayingAutoMix = false;
         window.__currentPlayingReqId = null;
         setNowPlayingText("재생 대기 중");
       }
@@ -3434,7 +3530,8 @@
     function nextSong() {
       if (window.canManageChannelNow && !window.canManageChannelNow()) return;
       const queue = window.getYoutubeQueue ? window.getYoutubeQueue() : [];
-      if (!queue || !queue.length) {
+      const hasPending = queue.some((item) => !item.completed);
+      if (!hasPending && !(isAutoMixEnabled && lastSeedVideoId)) {
         if (window.showToast) window.showToast("유튜브 대기열에 곡이 없습니다.");
         return;
       }
