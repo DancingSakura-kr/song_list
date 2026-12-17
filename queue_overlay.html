@@ -22,7 +22,7 @@
       position: relative;
       width: 390px;
       height: 210px;
-      padding: 13px 16px;
+      padding: 12px 15px;
       border-radius: 20px;
       background:
         radial-gradient(circle at 12% 10%, rgba(244, 114, 182, 0.24), transparent 52%),
@@ -118,8 +118,8 @@
     .now-label-group {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: 0.7rem;
+      gap: 6px;
+      font-size: 0.68rem;
       font-weight: 800;
       letter-spacing: 0.10em;
       color: #fbcfe8;
@@ -127,8 +127,8 @@
     }
 
     .live-disc {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: linear-gradient(135deg, #fbcfe8, #ec4899);
       box-shadow: 0 0 10px #f472b6, 0 0 20px #ec4899;
@@ -144,41 +144,147 @@
       display: inline-flex;
       align-items: flex-end;
       gap: 2.5px;
-      height: 14px;
-      padding: 2px 6px;
+      height: 15px;
+      padding: 2px 7px;
       border-radius: 999px;
       background: rgba(244, 114, 182, 0.14);
-      border: 1px solid rgba(249, 168, 212, 0.28);
+      border: 1px solid rgba(249, 168, 212, 0.30);
     }
 
     .eq-bar {
       width: 3px;
-      height: 5px;
+      height: 4px;
       border-radius: 999px;
       background: linear-gradient(180deg, #ffffff, #f472b6, #a855f7);
-      animation: eqBounce 0.85s ease-in-out infinite;
+      animation: eqBounce 0.78s ease-in-out infinite;
     }
-    .eq-bar:nth-child(2) { animation-delay: 0.15s; height: 10px; }
-    .eq-bar:nth-child(3) { animation-delay: 0.32s; height: 6px; }
-    .eq-bar:nth-child(4) { animation-delay: 0.48s; height: 11px; }
+    .eq-bar:nth-child(2) { animation-delay: 0.12s; height: 10px; }
+    .eq-bar:nth-child(3) { animation-delay: 0.24s; height: 6px; }
+    .eq-bar:nth-child(4) { animation-delay: 0.36s; height: 12px; }
+    .eq-bar:nth-child(5) { animation-delay: 0.48s; height: 8px; }
+
+    .overlay-wrap.is-idle .eq-bar {
+      animation: none;
+      height: 4px;
+      opacity: 0.45;
+    }
 
     @keyframes eqBounce {
-      0%, 100% { height: 4px; opacity: 0.65; }
+      0%, 100% { height: 3px; opacity: 0.65; }
       50% { height: 12px; opacity: 1; }
     }
 
-    .now-card {
+    .now-row {
       flex-shrink: 0;
-      padding: 7px 11px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 7px;
+    }
+
+    .lp-stage {
+      position: relative;
+      width: 50px;
+      height: 50px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vinyl-disc {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          rgba(255, 255, 255, 0.06) 0px,
+          rgba(255, 255, 255, 0.06) 1px,
+          rgba(16, 10, 26, 0.96) 1.5px,
+          rgba(26, 15, 38, 0.96) 3.5px
+        ),
+        conic-gradient(
+          from 35deg,
+          rgba(244, 114, 182, 0.26),
+          transparent 70deg,
+          rgba(168, 85, 247, 0.24) 170deg,
+          transparent 260deg,
+          rgba(251, 207, 232, 0.24) 360deg
+        );
+      border: 1.5px solid rgba(249, 168, 212, 0.55);
+      box-shadow:
+        0 0 14px rgba(244, 114, 182, 0.28),
+        inset 0 0 8px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: lpSpin 3.6s linear infinite;
+    }
+
+    .overlay-wrap.is-idle .vinyl-disc {
+      animation-duration: 12s;
+      opacity: 0.72;
+    }
+
+    .vinyl-label {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fbcfe8, #ec4899 60%, #9333ea);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vinyl-spindle {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #12081c;
+    }
+
+    .tone-arm {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 16px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fbcfe8, #f472b6);
+      box-shadow: 0 0 8px rgba(244, 114, 182, 0.6);
+      transform-origin: right center;
+      transform: rotate(34deg);
+      transition: transform 0.35s ease;
+      pointer-events: none;
+    }
+
+    .overlay-wrap:not(.is-idle) .tone-arm {
+      transform: rotate(22deg);
+    }
+
+    @keyframes lpSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .now-card {
+      flex: 1;
+      min-width: 0;
+      height: 50px;
+      padding: 0 11px;
       border-radius: 12px;
       background: linear-gradient(120deg, rgba(244, 114, 182, 0.20), rgba(168, 85, 247, 0.16), rgba(25, 14, 38, 0.85));
       border: 1px solid rgba(249, 168, 212, 0.34);
       box-shadow: inset 0 0 16px rgba(244, 114, 182, 0.10);
-      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
     }
 
     .now-title {
-      font-size: 0.96rem;
+      width: 100%;
+      font-size: 0.94rem;
       font-weight: 800;
       line-height: 1.25;
       color: #ffffff;
@@ -392,7 +498,7 @@
   </style>
 </head>
 <body>
-  <div class="overlay-wrap" id="overlay-wrap">
+  <div class="overlay-wrap is-idle" id="overlay-wrap">
     <div class="view-panel" id="queue-panel">
       <div class="now-header">
         <div class="now-label-group">
@@ -404,11 +510,22 @@
           <span class="eq-bar"></span>
           <span class="eq-bar"></span>
           <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
         </div>
       </div>
 
-      <div class="now-card">
-        <div class="now-title" id="now-title">재생 대기 중</div>
+      <div class="now-row">
+        <div class="lp-stage" aria-hidden="true">
+          <div class="vinyl-disc">
+            <div class="vinyl-label">
+              <div class="vinyl-spindle"></div>
+            </div>
+          </div>
+          <div class="tone-arm"></div>
+        </div>
+        <div class="now-card">
+          <div class="now-title" id="now-title">재생 대기 중</div>
+        </div>
       </div>
 
       <div class="queue-title">
@@ -468,11 +585,14 @@
       const wrapEl = document.getElementById("overlay-wrap");
       if (!titleEl || !wrapEl) return;
 
+      const isIdle = nextText === "재생 대기 중" || nextText.startsWith("오버레이 주소에");
+      wrapEl.classList.toggle("is-idle", isIdle);
+
       const changed = lastNowPlayingTitle !== null && lastNowPlayingTitle !== nextText;
       lastNowPlayingTitle = nextText;
       titleEl.textContent = nextText;
 
-      if (changed && nextText !== "재생 대기 중") {
+      if (changed && !isIdle) {
         titleEl.classList.remove("is-changed");
         wrapEl.classList.remove("is-track-flash");
         void titleEl.offsetWidth;
