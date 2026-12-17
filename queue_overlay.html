@@ -312,9 +312,11 @@
       will-change: transform, opacity;
     }
 
-    .now-title.is-scrolling {
+    .is-scrolling {
+      display: inline-block;
       padding-right: 16px;
       animation: titleMarquee var(--scroll-duration, 10s) linear infinite;
+      will-change: transform;
     }
 
     @keyframes titleMarquee {
@@ -410,15 +412,20 @@
       color: #fff5f9;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
       transition: transform 0.2s ease, opacity 0.2s ease;
     }
 
-    li > span:last-child {
+    .queue-text-viewport {
+      flex: 1;
       min-width: 0;
-      white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .queue-text-inner {
+      display: inline-block;
+      white-space: nowrap;
+      vertical-align: middle;
     }
 
     li:first-child {
@@ -515,25 +522,22 @@
       opacity: 0;
     }
 
-    .roulette-main {
+    .roulette-main-viewport {
       position: relative;
       z-index: 2;
+      max-width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+
+    .roulette-main {
+      display: inline-block;
       font-size: 0.98rem;
       font-weight: 800;
       color: #fff5f9;
-      padding: 0 4px;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
       will-change: transform, opacity, filter;
-    }
-
-    .roulette-box.is-won {
-      border-color: rgba(255, 255, 255, 0.92);
-      background: linear-gradient(135deg, rgba(236, 72, 153, 0.48), rgba(168, 85, 247, 0.42));
-      box-shadow: 0 0 14px rgba(244, 114, 182, 0.42), inset 0 0 14px rgba(255, 255, 255, 0.14);
-      animation: winPop 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .roulette-box.is-won .roulette-main {
@@ -547,18 +551,22 @@
       opacity: 0;
     }
 
-    .roulette-footer {
+    .roulette-footer-viewport {
       flex-shrink: 0;
       margin-top: 7px;
+      height: 18px;
+      line-height: 18px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .roulette-footer {
+      display: inline-block;
       font-size: 0.76rem;
       font-weight: 600;
       color: #fbcfe8;
-      text-align: center;
-      height: 18px;
-      line-height: 18px;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     @keyframes winPop {
@@ -638,9 +646,13 @@
       </div>
       <div class="roulette-box" id="roulette-box">
         <div class="roulette-trail" id="roulette-trail"></div>
-        <div class="roulette-main" id="roulette-main">두근두근...</div>
+        <div class="roulette-main-viewport" id="roulette-main-viewport">
+          <div class="roulette-main" id="roulette-main">두근두근...</div>
+        </div>
       </div>
-      <div class="roulette-footer" id="roulette-footer">랜덤 선곡을 고르는 중입니다</div>
+      <div class="roulette-footer-viewport" id="roulette-footer-viewport">
+        <div class="roulette-footer" id="roulette-footer">랜덤 선곡을 고르는 중입니다</div>
+      </div>
     </div>
   </div>
 
@@ -707,24 +719,52 @@
       return true;
     }
 
+    function applyHorizontalMarquee(viewportEl, textEl, options = {}) {
+      if (!viewportEl || !textEl) return;
+      const threshold = options.threshold ?? 4;
+      const speedPxPerSec = options.speedPxPerSec ?? 24;
+      const minSec = options.minSec ?? 7.5;
+      const maxSec = options.maxSec ?? 20;
+
+      textEl.classList.remove("is-scrolling");
+      textEl.style.removeProperty("--scroll-distance");
+      textEl.style.removeProperty("--scroll-duration");
+
+      requestAnimationFrame(() => {
+        const overflow = textEl.scrollWidth - viewportEl.clientWidth;
+        if (overflow > threshold) {
+          const distance = overflow + 14;
+          const duration = Math.max(minSec, Math.min(maxSec, distance / speedPxPerSec + 3.5));
+          textEl.style.setProperty("--scroll-distance", `${distance}px`);
+          textEl.style.setProperty("--scroll-duration", `${duration.toFixed(1)}s`);
+          textEl.classList.add("is-scrolling");
+        }
+      });
+    }
+
     function updateMarqueeState() {
       const viewport = document.getElementById("marquee-viewport");
       const titleEl = document.getElementById("now-title");
-      if (!viewport || !titleEl) return;
+      applyHorizontalMarquee(viewport, titleEl);
 
-      titleEl.classList.remove("is-scrolling");
-      titleEl.style.removeProperty("--scroll-distance");
-      titleEl.style.removeProperty("--scroll-duration");
+      document.querySelectorAll("#queue-list li:not(.empty)").forEach((li) => {
+        const qViewport = li.querySelector(".queue-text-viewport");
+        const qInner = li.querySelector(".queue-text-inner");
+        applyHorizontalMarquee(qViewport, qInner, {
+          threshold: 2,
+          speedPxPerSec: 22,
+          minSec: 6.5,
+          maxSec: 18
+        });
+      });
 
-      requestAnimationFrame(() => {
-        const overflow = titleEl.scrollWidth - viewport.clientWidth;
-        if (overflow > 4) {
-          const distance = overflow + 14;
-          const duration = Math.max(7.5, Math.min(20, distance / 24 + 3.5));
-          titleEl.style.setProperty("--scroll-distance", `${distance}px`);
-          titleEl.style.setProperty("--scroll-duration", `${duration.toFixed(1)}s`);
-          titleEl.classList.add("is-scrolling");
-        }
+      const footerViewport = document.getElementById("roulette-footer-viewport");
+      const footerEl = document.getElementById("roulette-footer");
+      applyHorizontalMarquee(footerViewport, footerEl, {
+        threshold: 2,
+        speedPxPerSec: 24,
+        minSec: 5.5,
+        maxSec: 14
       });
     }
 
@@ -901,9 +941,14 @@
       combined.forEach((item) => {
         const li = document.createElement("li");
         const isLive = item._type === "live";
-        li.innerHTML = `<span class="badge ${isLive ? "badge-live" : "badge-bgm"}">${isLive ? "라이브" : "BGM"}</span><span>${escapeHtml(item.memo || "")}</span>`;
+        li.innerHTML = `
+          <span class="badge ${isLive ? "badge-live" : "badge-bgm"}">${isLive ? "라이브" : "BGM"}</span>
+          <span class="queue-text-viewport"><span class="queue-text-inner">${escapeHtml(item.memo || "")}</span></span>
+        `;
         ul.appendChild(li);
       });
+
+      updateMarqueeState();
     }
 
     function escapeHtml(s) {
@@ -929,6 +974,7 @@
         mainEl.style.transform = "";
         mainEl.style.opacity = "";
         mainEl.style.filter = "";
+        mainEl.classList.remove("is-scrolling");
       }
       if (trailEl) {
         trailEl.style.transform = "";
@@ -958,12 +1004,15 @@
       const mainEl = document.getElementById("roulette-main");
       const trailEl = document.getElementById("roulette-trail");
       const footer = document.getElementById("roulette-footer");
+      const footerViewport = document.getElementById("roulette-footer-viewport");
 
       wrap.classList.add("is-roulette-mode");
       queuePanel.classList.add("is-hidden");
       roulettePanel.classList.remove("is-hidden");
 
       box.classList.remove("is-won");
+      mainEl.classList.remove("is-scrolling");
+      footer.classList.remove("is-scrolling");
       badge.textContent = "🎲 RANDOM ROULETTE";
       sub.textContent = "추첨 중...";
       footer.textContent = "랜덤 선곡을 고르는 중입니다";
@@ -1044,6 +1093,13 @@
         badge.textContent = "★ 당첨 곡 ★";
         sub.textContent = "선곡 완료";
         footer.textContent = winner;
+
+        applyHorizontalMarquee(footerViewport, footer, {
+          threshold: 2,
+          speedPxPerSec: 24,
+          minSec: 5.5,
+          maxSec: 14
+        });
 
         returnToQueueTimer = setTimeout(() => {
           showQueueView();
