@@ -22,7 +22,7 @@
       position: relative;
       width: 390px;
       height: 210px;
-      padding: 11px 15px;
+      padding: 10px 15px 12px;
       border-radius: 20px;
       background:
         radial-gradient(circle at 12% 10%, rgba(244, 114, 182, 0.24), transparent 52%),
@@ -112,14 +112,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .now-label-group {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 800;
       letter-spacing: 0.10em;
       color: #fbcfe8;
@@ -150,7 +150,7 @@
       display: inline-flex;
       align-items: flex-end;
       gap: 2.5px;
-      height: 14px;
+      height: 13px;
       padding: 2px 7px;
       border-radius: 999px;
       background: rgba(244, 114, 182, 0.14);
@@ -164,10 +164,10 @@
       background: linear-gradient(180deg, #ffffff, #f472b6, #a855f7);
       animation: eqBounce 0.78s ease-in-out infinite;
     }
-    .eq-bar:nth-child(2) { animation-delay: 0.12s; height: 10px; }
-    .eq-bar:nth-child(3) { animation-delay: 0.24s; height: 6px; }
-    .eq-bar:nth-child(4) { animation-delay: 0.36s; height: 12px; }
-    .eq-bar:nth-child(5) { animation-delay: 0.48s; height: 8px; }
+    .eq-bar:nth-child(2) { animation-delay: 0.12s; height: 9px; }
+    .eq-bar:nth-child(3) { animation-delay: 0.24s; height: 5px; }
+    .eq-bar:nth-child(4) { animation-delay: 0.36s; height: 11px; }
+    .eq-bar:nth-child(5) { animation-delay: 0.48s; height: 7px; }
 
     .overlay-wrap.is-paused .eq-bar,
     .overlay-wrap.is-idle .eq-bar {
@@ -178,21 +178,21 @@
 
     @keyframes eqBounce {
       0%, 100% { height: 3px; opacity: 0.65; }
-      50% { height: 12px; opacity: 1; }
+      50% { height: 11px; opacity: 1; }
     }
 
     .now-row {
       flex-shrink: 0;
       display: flex;
       align-items: center;
-      gap: 9px;
-      margin-bottom: 5px;
+      gap: 8px;
+      margin-bottom: 4px;
     }
 
     .lp-stage {
       position: relative;
-      width: 46px;
-      height: 46px;
+      width: 40px;
+      height: 40px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -200,8 +200,8 @@
     }
 
     .vinyl-disc {
-      width: 44px;
-      height: 44px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background:
         repeating-radial-gradient(
@@ -240,8 +240,8 @@
     }
 
     .vinyl-label {
-      width: 16px;
-      height: 16px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       background: linear-gradient(135deg, #fbcfe8, #ec4899 60%, #9333ea);
       border: 1px solid rgba(255, 255, 255, 0.65);
@@ -251,8 +251,8 @@
     }
 
     .vinyl-spindle {
-      width: 4px;
-      height: 4px;
+      width: 3.5px;
+      height: 3.5px;
       border-radius: 50%;
       background: #12081c;
     }
@@ -260,8 +260,8 @@
     .tone-arm {
       position: absolute;
       top: 1px;
-      right: 1px;
-      width: 15px;
+      right: 0px;
+      width: 13px;
       height: 2.5px;
       border-radius: 999px;
       background: linear-gradient(90deg, #fbcfe8, #f472b6);
@@ -284,9 +284,9 @@
     .now-card {
       flex: 1;
       min-width: 0;
-      height: 46px;
-      padding: 0 11px;
-      border-radius: 12px;
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 11px;
       background: linear-gradient(120deg, rgba(244, 114, 182, 0.20), rgba(168, 85, 247, 0.16), rgba(25, 14, 38, 0.85));
       border: 1px solid rgba(249, 168, 212, 0.34);
       box-shadow: inset 0 0 16px rgba(244, 114, 182, 0.10);
@@ -304,7 +304,7 @@
 
     .now-title {
       display: inline-block;
-      font-size: 0.90rem;
+      font-size: 0.88rem;
       font-weight: 800;
       line-height: 1.25;
       color: #ffffff;
@@ -334,13 +334,13 @@
 
     .progress-wrap {
       flex-shrink: 0;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .progress-track {
       position: relative;
       width: 100%;
-      height: 5px;
+      height: 4px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.10);
       border: 1px solid rgba(249, 168, 212, 0.22);
@@ -360,12 +360,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 3px;
-      font-size: 0.63rem;
+      margin-top: 2px;
+      font-size: 0.61rem;
       font-weight: 600;
       color: #e9d5ff;
       opacity: 0.88;
-      line-height: 1;
+      line-height: 1.1;
     }
 
     .queue-title {
@@ -373,26 +373,28 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       color: #e9d5ff;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
+      line-height: 1.15;
     }
 
     ul {
       list-style: none;
       margin: 0;
       padding: 0;
-      height: 85px;
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      justify-content: space-between;
       overflow: hidden;
     }
 
     li {
-      height: 25px;
+      height: 24px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -401,7 +403,7 @@
       border-radius: 8px;
       background: rgba(255, 255, 255, 0.035);
       border: 1px solid rgba(244, 114, 182, 0.14);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: #fff5f9;
       white-space: nowrap;
       overflow: hidden;
@@ -422,7 +424,7 @@
 
     .badge {
       flex-shrink: 0;
-      font-size: 0.6rem;
+      font-size: 0.59rem;
       font-weight: 800;
       padding: 2px 6px;
       border-radius: 6px;
@@ -445,7 +447,7 @@
 
     .empty {
       justify-content: center;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: #cbb3c7;
       opacity: 0.84;
       background: rgba(255, 255, 255, 0.02);
