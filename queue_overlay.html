@@ -435,11 +435,11 @@
       letter-spacing: 0.02em;
     }
 
-    .badge-yt {
-      background: rgba(255, 0, 51, 0.24);
-      color: #ffb3c1;
-      border: 1px solid rgba(255, 64, 105, 0.50);
-      box-shadow: 0 0 10px rgba(255, 0, 51, 0.22);
+    .badge-bgm {
+      background: rgba(244, 114, 182, 0.22);
+      color: #fbcfe8;
+      border: 1px solid rgba(249, 168, 212, 0.45);
+      box-shadow: 0 0 10px rgba(244, 114, 182, 0.18);
     }
 
     .badge-live {
@@ -901,7 +901,7 @@
       combined.forEach((item) => {
         const li = document.createElement("li");
         const isLive = item._type === "live";
-        li.innerHTML = `<span class="badge ${isLive ? "badge-live" : "badge-yt"}">${isLive ? "라이브" : "유튜브"}</span><span>${escapeHtml(item.memo || "")}</span>`;
+        li.innerHTML = `<span class="badge ${isLive ? "badge-live" : "badge-bgm"}">${isLive ? "라이브" : "BGM"}</span><span>${escapeHtml(item.memo || "")}</span>`;
         ul.appendChild(li);
       });
     }
