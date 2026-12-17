@@ -315,14 +315,15 @@
 
     .is-scrolling {
       display: inline-block;
-      padding-right: 20px;
-      animation: titleMarquee var(--scroll-duration, 8s) linear infinite;
+      padding-right: 4px;
+      animation: titlePingPong var(--scroll-duration, 8s) ease-in-out infinite;
       will-change: transform;
     }
 
-    @keyframes titleMarquee {
-      0%, 10% { transform: translateX(0px); }
-      88%, 100% { transform: translateX(calc(-1 * var(--scroll-distance, 0px))); }
+    @keyframes titlePingPong {
+      0%, 14% { transform: translateX(0px); }
+      46%, 56% { transform: translateX(calc(-1 * var(--scroll-distance, 0px))); }
+      88%, 100% { transform: translateX(0px); }
     }
 
     .now-title.is-changed:not(.is-scrolling) {
@@ -724,9 +725,9 @@
     function applyHorizontalMarquee(viewportEl, textEl, options = {}) {
       if (!viewportEl || !textEl) return;
       const threshold = options.threshold ?? 1;
-      const speedPxPerSec = options.speedPxPerSec ?? 32;
-      const minSec = options.minSec ?? 5.5;
-      const maxSec = options.maxSec ?? 16;
+      const speedPxPerSec = options.speedPxPerSec ?? 28;
+      const minSec = options.minSec ?? 6.5;
+      const maxSec = options.maxSec ?? 18;
 
       textEl.classList.remove("is-scrolling");
       textEl.style.removeProperty("--scroll-distance");
@@ -738,8 +739,8 @@
           const tw = textEl.scrollWidth;
           const overflow = tw - vw;
           if (overflow > threshold) {
-            const distance = overflow + 18;
-            const duration = Math.max(minSec, Math.min(maxSec, distance / speedPxPerSec + 1.5));
+            const distance = overflow + 6;
+            const duration = Math.max(minSec, Math.min(maxSec, (distance * 2) / speedPxPerSec + 2.0));
             textEl.style.setProperty("--scroll-distance", `${distance}px`);
             textEl.style.setProperty("--scroll-duration", `${duration.toFixed(1)}s`);
             textEl.classList.add("is-scrolling");
@@ -758,8 +759,8 @@
         const qInner = li.querySelector(".queue-text-inner");
         applyHorizontalMarquee(qViewport, qInner, {
           threshold: 1,
-          speedPxPerSec: 28,
-          minSec: 5.5,
+          speedPxPerSec: 26,
+          minSec: 6.0,
           maxSec: 16
         });
       });
@@ -768,9 +769,9 @@
       const footerEl = document.getElementById("roulette-footer");
       applyHorizontalMarquee(footerViewport, footerEl, {
         threshold: 1,
-        speedPxPerSec: 28,
-        minSec: 5.0,
-        maxSec: 14
+        speedPxPerSec: 26,
+        minSec: 5.5,
+        maxSec: 15
       });
     }
 
@@ -1111,9 +1112,9 @@
 
         applyHorizontalMarquee(footerViewport, footer, {
           threshold: 1,
-          speedPxPerSec: 28,
-          minSec: 5.0,
-          maxSec: 14
+          speedPxPerSec: 26,
+          minSec: 5.5,
+          maxSec: 15
         });
 
         returnToQueueTimer = setTimeout(() => {
