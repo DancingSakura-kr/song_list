@@ -1,4 +1,3 @@
-<script>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -3374,12 +3373,486 @@
   </script>
 
   <script>
-let ytPlayer = null;
-let isYtPlayerReady = false;
-let errorSkipTimer = null;
-@@ -480,3 +3854,5 @@
-}
-});
-</script>
+    let ytPlayer = null;
+    let isYtPlayerReady = false;
+    let errorSkipTimer = null;
+    let playbackSyncTimer = null;
+    let currentTrackLabel = "";
+    let lastSyncedTrackTitle = null;
+    let lastSyncedIsPlaying = null;
+    let lastSyncedDuration = -1;
+    let lastSyncedTime = -1;
+    window.__currentPlayingReqId = null;
+
+    const rawSavedVol = Number(localStorage.getItem("yt_player_volume") ?? 80);
+    let currentVolume = Number.isFinite(rawSavedVol) ? Math.min(100, Math.max(0, rawSavedVol)) : 80;
+    let currentMuted = localStorage.getItem("yt_player_muted") === "true";
+
+    const savedAutoAdvance = localStorage.getItem("yt_auto_advance");
+    let isAutoAdvanceEnabled = savedAutoAdvance !== null ? savedAutoAdvance === "true" : true;
+
+    const savedAutoMix = localStorage.getItem("yt_auto_mix_enabled");
+    let isAutoMixEnabled = savedAutoMix !== null ? savedAutoMix === "true" : true;
+    let lastSeedVideoId = localStorage.getItem("yt_auto_mix_seed") || "";
+    let isPlayingAutoMix = false;
+
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+
+    function readPlayerPlaybackSnapshot(overridePlaying = null) {
+      if (!currentTrackLabel) {
+        return { duration: 0, currentTime: 0, isPlaying: false };
+      }
+
+      let duration = 0;
+      let currentTime = 0;
+      let isPlaying = typeof overridePlaying === "boolean" ? overridePlaying : false;
+
+      if (ytPlayer && isYtPlayerReady) {
+        try {
+          if (typeof ytPlayer.getDuration === "function") {
+            const d = Number(ytPlayer.getDuration());
+            if (Number.isFinite(d) && d > 0) duration = d;
+          }
+          if (typeof ytPlayer.getCurrentTime === "function") {
+            const c = Number(ytPlayer.getCurrentTime());
+            if (Number.isFinite(c) && c >= 0) currentTime = c;
+          }
+          if (typeof overridePlaying !== "boolean" && typeof ytPlayer.getPlayerState === "function") {
+            isPlaying = ytPlayer.getPlayerState() === YT.PlayerState.PLAYING;
+          }
+        } catch {}
+      }
+
+      return { duration, currentTime, isPlaying };
+    }
+
+    function pushPlaybackProgressToOverlay(overridePlaying = null, force = false) {
+      if (!window.updateNowPlayingOverlay) return;
+      const snap = readPlayerPlaybackSnapshot(overridePlaying);
+      const roundedTime = Math.floor(snap.currentTime * 10) / 10;
+      const roundedDur = Math.floor(snap.duration * 10) / 10;
+
+      const shouldSend =
+        force ||
+        lastSyncedTrackTitle !== currentTrackLabel ||
+        lastSyncedIsPlaying !== snap.isPlaying ||
+        Math.abs(lastSyncedDuration - roundedDur) >= 0.5 ||
+        Math.abs(lastSyncedTime - roundedTime) >= 0.8;
+
+      if (!shouldSend) return;
+
+      lastSyncedTrackTitle = currentTrackLabel;
+      lastSyncedIsPlaying = snap.isPlaying;
+      lastSyncedDuration = roundedDur;
+      lastSyncedTime = roundedTime;
+
+      window.updateNowPlayingOverlay(currentTrackLabel, snap);
+    }
+
+    function stopPlaybackSyncLoop() {
+      if (playbackSyncTimer) {
+        clearInterval(playbackSyncTimer);
+        playbackSyncTimer = null;
+      }
+    }
+
+    function startPlaybackSyncLoop() {
+      stopPlaybackSyncLoop();
+      pushPlaybackProgressToOverlay(true, true);
+      playbackSyncTimer = setInterval(() => {
+        if (!currentTrackLabel) {
+          stopPlaybackSyncLoop();
+          return;
+        }
+        pushPlaybackProgressToOverlay(null, false);
+      }, 450);
+    }
+
+    function syncPlayerAudioToState() {
+      if (!ytPlayer || !isYtPlayerReady) return;
+      if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(currentVolume);
+      if (currentMuted) {
+        if (typeof ytPlayer.mute === "function") ytPlayer.mute();
+      } else {
+        if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+      }
+    }
+
+    function onYouTubeIframeAPIReady() {
+      ytPlayer = new YT.Player("player", {
+        height: "360",
+        width: "640",
+        videoId: "",
+        playerVars: { autoplay: 1, controls: 1 },
+        events: {
+          onReady: () => {
+            isYtPlayerReady = true;
+            syncPlayerAudioToState();
+            updateVolumeUi(currentVolume, currentMuted);
+            const autoEl = document.getElementById("auto-advance-toggle");
+            if (autoEl) autoEl.checked = isAutoAdvanceEnabled;
+            const autoMixEl = document.getElementById("auto-mix-toggle");
+            if (autoMixEl) autoMixEl.checked = isAutoMixEnabled;
+            const seedEl = document.getElementById("auto-mix-seed-input");
+            if (seedEl && lastSeedVideoId) seedEl.value = lastSeedVideoId;
+          },
+          onStateChange: (e) => {
+            if (e.data === YT.PlayerState.ENDED) {
+              stopPlaybackSyncLoop();
+              markFinishedAndAdvance(true, isAutoAdvanceEnabled);
+            } else if (e.data === YT.PlayerState.PLAYING) {
+              if (isPlayingAutoMix) {
+                const info = typeof ytPlayer.getVideoData === "function" ? ytPlayer.getVideoData() : null;
+                if (info && info.video_id) {
+                  lastSeedVideoId = info.video_id;
+                  localStorage.setItem("yt_auto_mix_seed", lastSeedVideoId);
+                }
+                const mixTitle = (info && info.title && info.title.trim())
+                  ? info.title.trim()
+                  : "유튜브 추천 믹스";
+                currentTrackLabel = `[자동 브금] ${mixTitle}`;
+                const titleEl = document.getElementById("now-playing-title");
+                if (titleEl) titleEl.innerHTML = `<strong>${currentTrackLabel}</strong>`;
+                if (window.refreshRequestsView) window.refreshRequestsView();
+              }
+              startPlaybackSyncLoop();
+            } else if (e.data === YT.PlayerState.PAUSED) {
+              stopPlaybackSyncLoop();
+              pushPlaybackProgressToOverlay(false, true);
+            } else if (e.data === YT.PlayerState.BUFFERING || e.data === YT.PlayerState.CUED) {
+              pushPlaybackProgressToOverlay(false, true);
+            }
+          },
+          onError: (e) => {
+            stopPlaybackSyncLoop();
+            const code = e?.data;
+            const msg = (code === 101 || code === 150)
+              ? "외부 재생이 차단된 영상입니다. 잠시 후 다음 곡으로 넘어갑니다."
+              : `유튜브 재생 오류(코드 ${code}). 잠시 후 다음 곡으로 넘어갑니다.`;
+            if (window.showToast) window.showToast(msg);
+            if (errorSkipTimer) clearTimeout(errorSkipTimer);
+            errorSkipTimer = setTimeout(() => {
+              markFinishedAndAdvance(true, isAutoAdvanceEnabled);
+            }, 1500);
+          }
+        }
+      });
+    }
+
+    function updateVolumeUi(vol, muted) {
+      const slider = document.getElementById("volume-slider");
+      const label = document.getElementById("volume-label");
+      const muteBtn = document.getElementById("btn-mute-toggle");
+      if (slider) slider.value = muted ? 0 : vol;
+      if (label) label.textContent = muted ? "음소거" : `${vol}%`;
+      if (muteBtn) muteBtn.textContent = muted || vol === 0 ? "해제" : "음소거";
+    }
+
+    window.applyAccountAudioSettings = function (settings) {
+      if (!settings) return;
+      let changed = false;
+
+      if (typeof settings.volume === "number" && Number.isFinite(settings.volume)) {
+        currentVolume = Math.min(100, Math.max(0, Math.round(settings.volume)));
+        localStorage.setItem("yt_player_volume", String(currentVolume));
+        changed = true;
+      }
+      if (typeof settings.muted === "boolean") {
+        currentMuted = settings.muted;
+        localStorage.setItem("yt_player_muted", String(currentMuted));
+        changed = true;
+      }
+      if (typeof settings.autoAdvance === "boolean") {
+        isAutoAdvanceEnabled = settings.autoAdvance;
+        localStorage.setItem("yt_auto_advance", String(isAutoAdvanceEnabled));
+        const autoEl = document.getElementById("auto-advance-toggle");
+        if (autoEl) autoEl.checked = isAutoAdvanceEnabled;
+      }
+
+      if (changed) {
+        syncPlayerAudioToState();
+        updateVolumeUi(currentVolume, currentMuted);
+      }
+    };
+
+    function setPlayerVolume(val) {
+      const vol = Math.min(100, Math.max(0, Number(val) || 0));
+      currentVolume = vol;
+      currentMuted = false;
+
+      localStorage.setItem("yt_player_volume", String(vol));
+      localStorage.setItem("yt_player_muted", "false");
+
+      if (ytPlayer && isYtPlayerReady) {
+        if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+        if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(vol);
+      }
+      updateVolumeUi(vol, false);
+
+      if (window.saveAccountAudioSettings) {
+        window.saveAccountAudioSettings({ volume: vol, muted: false });
+      }
+    }
+
+    function toggleMute() {
+      const nextMuted = !currentMuted;
+      currentMuted = nextMuted;
+      if (!nextMuted && currentVolume === 0) {
+        currentVolume = 60;
+        localStorage.setItem("yt_player_volume", String(currentVolume));
+      }
+      localStorage.setItem("yt_player_muted", String(nextMuted));
+
+      if (ytPlayer && isYtPlayerReady) {
+        if (nextMuted) {
+          if (typeof ytPlayer.mute === "function") ytPlayer.mute();
+        } else {
+          if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+          if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(currentVolume);
+        }
+      }
+      updateVolumeUi(currentVolume, nextMuted);
+
+      if (window.saveAccountAudioSettings) {
+        window.saveAccountAudioSettings({ volume: currentVolume, muted: nextMuted });
+      }
+    }
+
+    function saveAutoAdvancePreference(checked) {
+      isAutoAdvanceEnabled = Boolean(checked);
+      localStorage.setItem("yt_auto_advance", String(isAutoAdvanceEnabled));
+      if (window.saveAccountAudioSettings) {
+        window.saveAccountAudioSettings({ autoAdvance: isAutoAdvanceEnabled });
+      }
+      if (window.showToast) {
+        window.showToast(isAutoAdvanceEnabled ? "곡 종료 시 다음 곡 자동 재생 켜짐" : "곡 종료 시 다음 곡 자동 재생 꺼짐");
+      }
+    }
+
+    function saveAutoMixPreference(checked) {
+      isAutoMixEnabled = Boolean(checked);
+      localStorage.setItem("yt_auto_mix_enabled", String(isAutoMixEnabled));
+      if (window.showToast) {
+        window.showToast(isAutoMixEnabled ? "추천 믹스 자동 재생 켜짐" : "추천 믹스 자동 재생 꺼짐");
+      }
+    }
+
+    function playAutoMixByVideoId(seedVideoId, title = "", startIndex = 1) {
+      if (!ytPlayer || !isYtPlayerReady || !seedVideoId) return;
+      isPlayingAutoMix = true;
+      window.__currentPlayingReqId = null;
+      lastSeedVideoId = seedVideoId;
+      localStorage.setItem("yt_auto_mix_seed", lastSeedVideoId);
+
+      setNowPlayingText(`[자동 브금] ${title || "유튜브 추천 믹스"}`, {
+        duration: 0,
+        currentTime: 0,
+        isPlaying: true
+      });
+
+      ytPlayer.loadPlaylist({
+        list: `RD${seedVideoId}`,
+        listType: "playlist",
+        index: startIndex,
+        suggestedQuality: "default"
+      });
+      syncPlayerAudioToState();
+      startPlaybackSyncLoop();
+    }
+
+    async function startAutoMixFromInput() {
+      if (window.canManageChannelNow && !window.canManageChannelNow()) return;
+      const seedEl = document.getElementById("auto-mix-seed-input");
+      const raw = (seedEl?.value || "").trim();
+
+      if (!raw) {
+        if (!lastSeedVideoId) {
+          if (window.showToast) window.showToast("노래 제목(가수 - 제목) 또는 유튜브 링크를 입력해주세요.");
+          return;
+        }
+        playAutoMixByVideoId(lastSeedVideoId, "유튜브 추천 믹스", 0);
+        if (window.showToast) window.showToast("마지막 곡 기준으로 추천 믹스를 시작합니다.");
+        return;
+      }
+
+      const extracted = window.extractVideoIdPublic ? window.extractVideoIdPublic(raw) : "";
+      let seedId = extracted || (/^[a-zA-Z0-9_-]{8,}$/.test(raw) ? raw : "");
+      let seedTitle = raw;
+
+      if (!seedId) {
+        if (window.searchYoutubeVideoIdPublic) {
+          if (window.showToast) window.showToast(`'${raw}' 검색 중...`);
+          seedId = await window.searchYoutubeVideoIdPublic(raw);
+        }
+        if (!seedId) {
+          if (window.showToast) window.showToast("영상을 찾지 못했습니다. 검색어를 다시 확인하거나 링크를 넣어주세요.");
+          return;
+        }
+      } else {
+        seedTitle = "유튜브 추천 믹스";
+      }
+
+      playAutoMixByVideoId(seedId, seedTitle, 0);
+      if (window.showToast) window.showToast(`'${seedTitle}' 기준 추천 믹스 자동 재생을 시작합니다.`);
+    }
+
+    function setNowPlayingText(title, explicitMeta = null) {
+      const el = document.getElementById("now-playing-title");
+      const raw = (title || "").trim();
+      const cleanTitle = (!raw || raw === "재생 대기 중") ? "" : raw;
+      currentTrackLabel = cleanTitle;
+      const display = cleanTitle || "재생 대기 중";
+      if (el) el.innerHTML = `<strong>${display}</strong>`;
+
+      if (!cleanTitle) {
+        stopPlaybackSyncLoop();
+        lastSyncedTrackTitle = "";
+        lastSyncedIsPlaying = false;
+        lastSyncedDuration = 0;
+        lastSyncedTime = 0;
+        if (window.updateNowPlayingOverlay) {
+          window.updateNowPlayingOverlay("", { duration: 0, currentTime: 0, isPlaying: false });
+        }
+      } else if (window.updateNowPlayingOverlay) {
+        const snap = readPlayerPlaybackSnapshot(explicitMeta?.isPlaying);
+        const payload = {
+          duration: typeof explicitMeta?.duration === "number" ? explicitMeta.duration : snap.duration,
+          currentTime: typeof explicitMeta?.currentTime === "number" ? explicitMeta.currentTime : snap.currentTime,
+          isPlaying: typeof explicitMeta?.isPlaying === "boolean" ? explicitMeta.isPlaying : snap.isPlaying
+        };
+        lastSyncedTrackTitle = cleanTitle;
+        lastSyncedIsPlaying = payload.isPlaying;
+        lastSyncedDuration = payload.duration;
+        lastSyncedTime = payload.currentTime;
+        window.updateNowPlayingOverlay(cleanTitle, payload);
+      }
+
+      if (window.refreshRequestsView) window.refreshRequestsView();
+    }
+
+    window.resetNowPlayingText = function () { setNowPlayingText(""); };
+    window.stopPlayerVideo = function () {
+      isPlayingAutoMix = false;
+      stopPlaybackSyncLoop();
+      if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
+    };
+
+    function playRequest(videoId, title, reqId = null) {
+      if (window.canManageChannelNow && !window.canManageChannelNow()) return;
+      if (errorSkipTimer) {
+        clearTimeout(errorSkipTimer);
+        errorSkipTimer = null;
+      }
+      isPlayingAutoMix = false;
+      if (reqId) window.__currentPlayingReqId = reqId;
+      if (ytPlayer && videoId) {
+        lastSeedVideoId = videoId;
+        localStorage.setItem("yt_auto_mix_seed", lastSeedVideoId);
+        setNowPlayingText(title, { duration: 0, currentTime: 0, isPlaying: true });
+        ytPlayer.loadVideoById(videoId);
+        syncPlayerAudioToState();
+        startPlaybackSyncLoop();
+      }
+    }
+
+    function playVideo() {
+      if (window.canManageChannelNow && !window.canManageChannelNow()) return;
+      if (ytPlayer && ytPlayer.playVideo) {
+        ytPlayer.playVideo();
+        startPlaybackSyncLoop();
+      }
+    }
+
+    function pauseVideo() {
+      if (window.canManageChannelNow && !window.canManageChannelNow()) return;
+      if (ytPlayer && ytPlayer.pauseVideo) {
+        ytPlayer.pauseVideo();
+        stopPlaybackSyncLoop();
+        pushPlaybackProgressToOverlay(false, true);
+      }
+    }
+
+    function markFinishedAndAdvance(markCompleted, shouldPlayNext) {
+      const queue = window.getYoutubeQueue ? window.getYoutubeQueue() : [];
+      const canManage = window.canManageChannelNow ? window.canManageChannelNow() : false;
+      const activeReqId = window.__currentPlayingReqId;
+
+      const currentIndex = activeReqId ? queue.findIndex((item) => item.id === activeReqId) : -1;
+      const currentItem = currentIndex >= 0 ? queue[currentIndex] : null;
+      const nextItem = activeReqId
+        ? (queue.slice(currentIndex + 1).find((item) => !item.completed) || null)
+        : (queue.find((item) => !item.completed) || null);
+
+      if (markCompleted && currentItem && canManage && window.toggleCompleteQueueItem) {
+        window.toggleCompleteQueueItem("youtube", currentItem.id, true);
+      }
+
+      if (!shouldPlayNext) {
+        isPlayingAutoMix = false;
+        window.__currentPlayingReqId = null;
+        setNowPlayingText("");
+        return;
+      }
+
+      if (nextItem) {
+        if (nextItem.videoId) {
+          playRequest(nextItem.videoId, `[유튜브] ${nextItem.memo}`, nextItem.id);
+        } else {
+          isPlayingAutoMix = false;
+          window.__currentPlayingReqId = nextItem.id;
+          setNowPlayingText(`[유튜브] ${nextItem.memo}`, { duration: 0, currentTime: 0, isPlaying: false });
+        }
+      } else if (isAutoMixEnabled && lastSeedVideoId) {
+        playAutoMixByVideoId(lastSeedVideoId, "유튜브 추천 믹스", 1);
+      } else {
+        isPlayingAutoMix = false;
+        window.__currentPlayingReqId = null;
+        setNowPlayingText("");
+      }
+    }
+
+    function nextSong() {
+      if (window.canManageChannelNow && !window.canManageChannelNow()) return;
+      const queue = window.getYoutubeQueue ? window.getYoutubeQueue() : [];
+      const hasPending = queue.some((item) => !item.completed);
+      if (!hasPending && !(isAutoMixEnabled && lastSeedVideoId)) {
+        if (window.showToast) window.showToast("유튜브 대기열에 곡이 없습니다.");
+        return;
+      }
+      markFinishedAndAdvance(true, true);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const tagName = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      if (tagName === "input" || tagName === "textarea" || tagName === "select") return;
+      if (!window.canManageChannelNow || !window.canManageChannelNow()) return;
+
+      if (e.key === "Escape") {
+        if (window.closeGuideModal) window.closeGuideModal();
+        if (window.closeCandidateModal) window.closeCandidateModal();
+        if (window.closeMemoImportModal) window.closeMemoImportModal();
+        if (window.closeRouletteModal) window.closeRouletteModal();
+      } else if (e.code === "Space") {
+        e.preventDefault();
+        if (ytPlayer && typeof ytPlayer.getPlayerState === "function") {
+          if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) pauseVideo();
+          else playVideo();
+        }
+      } else if (e.key === "n" || e.key === "N") {
+        e.preventDefault();
+        nextSong();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setPlayerVolume(currentVolume + 5);
+        if (window.showToast) window.showToast(`볼륨 ${currentVolume}%`);
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setPlayerVolume(currentVolume - 5);
+        if (window.showToast) window.showToast(`볼륨 ${currentVolume}%`);
+      }
+    });
+  </script>
 </body>
 </html>
