@@ -121,7 +121,8 @@
       color: #cbb3c7;
     }
     .roulette-box {
-      min-height: 76px;
+      position: relative;
+      min-height: 78px;
       padding: 12px 14px;
       border-radius: 12px;
       background: radial-gradient(circle at 50% 35%, rgba(244, 114, 182, 0.24), rgba(24, 14, 36, 0.94) 80%);
@@ -130,19 +131,46 @@
       align-items: center;
       justify-content: center;
       text-align: center;
+      overflow: hidden;
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .roulette-trail {
+      position: absolute;
+      inset: 0;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: rgba(249, 168, 212, 0.36);
+      pointer-events: none;
+      word-break: keep-all;
+      will-change: transform, opacity, filter;
+      opacity: 0;
+    }
+    .roulette-main {
+      position: relative;
+      z-index: 2;
       font-size: 1.08rem;
       font-weight: 800;
       color: #fff5f9;
       word-break: keep-all;
-      will-change: transform, opacity;
-      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+      will-change: transform, opacity, filter;
     }
     .roulette-box.is-won {
-      color: #ffffff;
       border-color: #fbcfe8;
       background: linear-gradient(135deg, rgba(236, 72, 153, 0.42), rgba(168, 85, 247, 0.36));
       box-shadow: 0 0 24px rgba(244, 114, 182, 0.35);
       animation: winPop 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .roulette-box.is-won .roulette-main {
+      color: #ffffff;
+      filter: none;
+    }
+    .roulette-box.is-won .roulette-trail {
+      opacity: 0;
     }
     .roulette-footer {
       margin-top: 8px;
@@ -174,7 +202,10 @@
         <span class="roulette-badge" id="roulette-badge">🎲 RANDOM ROULETTE</span>
         <span class="roulette-sub" id="roulette-sub">추첨 중...</span>
       </div>
-      <div class="roulette-box" id="roulette-box">두근두근...</div>
+      <div class="roulette-box" id="roulette-box">
+        <div class="roulette-trail" id="roulette-trail"></div>
+        <div class="roulette-main" id="roulette-main">두근두근...</div>
+      </div>
       <div class="roulette-footer" id="roulette-footer">랜덤 선곡을 고르는 중입니다</div>
     </div>
   </div>
@@ -244,10 +275,17 @@
 
     function showQueueView() {
       clearRouletteTimers();
-      const box = document.getElementById("roulette-box");
-      if (box) {
-        box.style.transform = "";
-        box.style.opacity = "";
+      const mainEl = document.getElementById("roulette-main");
+      const trailEl = document.getElementById("roulette-trail");
+      if (mainEl) {
+        mainEl.style.transform = "";
+        mainEl.style.opacity = "";
+        mainEl.style.filter = "";
+      }
+      if (trailEl) {
+        trailEl.style.transform = "";
+        trailEl.style.opacity = "0";
+        trailEl.style.filter = "";
       }
       document.getElementById("overlay-wrap").classList.remove("is-roulette-mode");
       document.getElementById("roulette-panel").classList.add("is-hidden");
@@ -268,6 +306,8 @@
       const badge = document.getElementById("roulette-badge");
       const sub = document.getElementById("roulette-sub");
       const box = document.getElementById("roulette-box");
+      const mainEl = document.getElementById("roulette-main");
+      const trailEl = document.getElementById("roulette-trail");
       const footer = document.getElementById("roulette-footer");
 
       wrap.classList.add("is-roulette-mode");
@@ -284,7 +324,7 @@
         ? payload.candidates.map((c) => String(c))
         : [winner];
 
-      const steps = Math.min(30, Math.max(18, candidates.length * 2));
+      const steps = Math.min(34, Math.max(20, candidates.length * 2));
       const seq = [];
       for (let i = 0; i < steps - 1; i++) {
         let pick = candidates[Math.floor(Math.random() * candidates.length)];
@@ -295,8 +335,10 @@
       }
       seq.push(winner);
 
-      const duration = 2900;
+      const duration = 3100;
       const start = performance.now();
+      let prevTime = start;
+      let prevPos = 0;
       const maxIdx = seq.length - 1;
 
       function easeOutQuint(t) {
@@ -304,21 +346,37 @@
       }
 
       function tick(now) {
+        const dt = Math.max(0.001, (now - prevTime) / 1000);
+        prevTime = now;
+
         const elapsed = now - start;
         const p = Math.min(1, elapsed / duration);
         const eased = easeOutQuint(p);
-
         const exactPos = eased * maxIdx;
+
+        // 프레임 간 이동 속도(초당 곡 수)에 비례한 수직 모션 블러
+        const speed = Math.abs(exactPos - prevPos) / dt;
+        prevPos = exactPos;
+
         const idx = Math.min(maxIdx, Math.floor(exactPos));
+        const prevIdx = Math.max(0, idx - 1);
         const frac = exactPos - idx;
 
-        const velocity = (1 - p);
-        const slideY = (0.5 - frac) * 22 * Math.max(0.18, velocity);
-        const opacity = 1 - Math.sin(frac * Math.PI) * 0.25 * velocity;
+        const blurPx = Math.min(7.5, speed * 0.24);
+        const slideY = (0.5 - frac) * 24 * Math.min(1, speed * 0.08 + 0.25);
 
-        box.textContent = seq[idx];
-        box.style.transform = `translateY(${slideY.toFixed(2)}px)`;
-        box.style.opacity = opacity.toFixed(3);
+        mainEl.textContent = seq[idx];
+        mainEl.style.transform = `translateY(${slideY.toFixed(2)}px)`;
+        mainEl.style.filter = `blur(0px ${blurPx.toFixed(2)}px)`;
+
+        if (blurPx > 0.6 && idx > 0) {
+          trailEl.textContent = seq[prevIdx];
+          trailEl.style.opacity = Math.min(0.55, blurPx * 0.08).toFixed(3);
+          trailEl.style.transform = `translateY(${(slideY - 18).toFixed(2)}px)`;
+          trailEl.style.filter = `blur(0px ${(blurPx * 1.35).toFixed(2)}px)`;
+        } else {
+          trailEl.style.opacity = "0";
+        }
 
         if (p < 1) {
           spinRafId = requestAnimationFrame(tick);
@@ -326,9 +384,14 @@
         }
 
         spinRafId = null;
-        box.textContent = winner;
-        box.style.transform = "";
-        box.style.opacity = "";
+        mainEl.textContent = winner;
+        mainEl.style.transform = "";
+        mainEl.style.opacity = "";
+        mainEl.style.filter = "";
+        trailEl.style.opacity = "0";
+        trailEl.style.transform = "";
+        trailEl.style.filter = "";
+
         box.classList.add("is-won");
         badge.textContent = "★ 당첨 곡 ★";
         sub.textContent = "선곡 완료";
@@ -339,7 +402,7 @@
         }, 3200);
       }
 
-      box.textContent = seq[0];
+      mainEl.textContent = seq[0];
       spinRafId = requestAnimationFrame(tick);
     }
 
