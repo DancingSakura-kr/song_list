@@ -102,6 +102,10 @@
       overflow: hidden;
     }
 
+    #roulette-panel {
+      padding: 0 2px;
+    }
+
     .view-panel.is-hidden {
       display: none;
     }
@@ -526,16 +530,16 @@
     }
 
     .roulette-box.is-won {
-      border-color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.92);
       background: linear-gradient(135deg, rgba(236, 72, 153, 0.48), rgba(168, 85, 247, 0.42));
-      box-shadow: 0 0 24px rgba(244, 114, 182, 0.50), inset 0 0 16px rgba(255, 255, 255, 0.16);
-      animation: winPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      box-shadow: 0 0 14px rgba(244, 114, 182, 0.42), inset 0 0 14px rgba(255, 255, 255, 0.14);
+      animation: winPop 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .roulette-box.is-won .roulette-main {
       font-size: 0.94rem;
       color: #ffffff;
-      text-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.38);
       filter: none;
     }
 
@@ -558,8 +562,7 @@
     }
 
     @keyframes winPop {
-      0% { transform: scale(0.97); }
-      65% { transform: scale(1.015); }
+      0% { transform: scale(0.98); }
       100% { transform: scale(1); }
     }
   </style>
