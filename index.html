@@ -1065,7 +1065,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 44px;
+      min-width: 40px;
       padding: 4px 8px;
       border-radius: 999px;
       font-size: 0.74rem;
@@ -1187,14 +1187,14 @@
                 <div id="now-playing-title"><strong>재생 대기 중</strong></div>
               </div>
               <div class="controls">
-                <button class="ghost" onclick="playVideo()">▶ 재생</button>
-                <button class="ghost" onclick="pauseVideo()">⏸ 정지</button>
-                <button class="warn" onclick="nextSong()">⏭ 다음 곡</button>
+                <button class="ghost" onclick="playVideo()">재생</button>
+                <button class="ghost" onclick="pauseVideo()">정지</button>
+                <button class="warn" onclick="nextSong()">다음 곡</button>
               </div>
             </div>
             <div class="now-playing-bottom">
               <div class="volume-control">
-                <button class="ghost mini" id="btn-mute-toggle" onclick="toggleMute()">🔊 음소거</button>
+                <button class="ghost mini" id="btn-mute-toggle" onclick="toggleMute()">음소거</button>
                 <input
                   type="range"
                   id="volume-slider"
@@ -1298,7 +1298,7 @@
 
           <div class="filter-tabs" id="song-tag-filter-tabs" style="margin-bottom: 10px;">
             <button class="tab-btn active" data-tag="all" onclick="setSongTagFilter('all')">전체</button>
-            <button class="tab-btn" data-tag="fav" onclick="setSongTagFilter('fav')">★ 즐겨찾기</button>
+            <button class="tab-btn" data-tag="fav" onclick="setSongTagFilter('fav')">즐겨찾기</button>
             <button class="tab-btn" data-tag="발라드" onclick="setSongTagFilter('발라드')">발라드</button>
             <button class="tab-btn" data-tag="댄스" onclick="setSongTagFilter('댄스')">댄스</button>
             <button class="tab-btn" data-tag="팝송" onclick="setSongTagFilter('팝송')">팝송</button>
@@ -1339,11 +1339,11 @@
   <div class="modal-backdrop" id="roulette-modal" onclick="if(event.target===this) closeRouletteModal()">
     <div class="modal-card roulette-card">
       <div class="modal-header">
-        <div class="modal-title">🎲 랜덤 선곡 룰렛</div>
-        <button class="ghost mini" id="btn-roulette-close" onclick="closeRouletteModal()">✕ 닫기</button>
+        <div class="modal-title">랜덤 선곡 룰렛</div>
+        <button class="ghost mini" id="btn-roulette-close" onclick="closeRouletteModal()">닫기</button>
       </div>
       <div class="roulette-stage is-spinning" id="roulette-stage">
-        <div class="roulette-pointer">▼ PICKING SONG ▼</div>
+        <div class="roulette-pointer">PICKING SONG</div>
         <div class="roulette-reel" id="roulette-reel">두근두근...</div>
         <div class="roulette-status" id="roulette-status">노래 리스트에서 곡을 고르는 중입니다</div>
       </div>
@@ -1353,10 +1353,10 @@
           <span>당첨 후 자동 추가</span>
         </label>
         <div class="actions">
-          <button class="purple mini" onclick="spinRouletteAnimation()">🔄 다시 돌리기</button>
+          <button class="purple mini" onclick="spinRouletteAnimation()">다시 돌리기</button>
           <div class="roulette-add-group">
             <button class="ok mini" id="btn-roulette-add-now" onclick="addRouletteWinnerNow()" disabled>지금 대기열 추가</button>
-            <span class="roulette-countdown-badge" id="roulette-countdown-badge" aria-live="polite">5s</span>
+            <span class="roulette-countdown-badge" id="roulette-countdown-badge" aria-live="polite">3s</span>
           </div>
         </div>
       </div>
@@ -1367,8 +1367,8 @@
   <div class="modal-backdrop" id="candidate-modal" onclick="if(event.target===this) closeCandidateModal()">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title" id="candidate-modal-title">🎬 유튜브 후보 & 링크 설정</div>
-        <button class="ghost mini" onclick="closeCandidateModal()">✕ 닫기</button>
+        <div class="modal-title" id="candidate-modal-title">유튜브 후보 & 링크 설정</div>
+        <button class="ghost mini" onclick="closeCandidateModal()">닫기</button>
       </div>
       <div class="hint" id="candidate-modal-desc" style="margin-bottom:0;">
         후보를 클릭해 연결하거나, 검색어/유튜브 링크를 입력해 바로 적용하세요.
@@ -1393,8 +1393,8 @@
   <div class="modal-backdrop" id="memo-import-modal" onclick="if(event.target===this) closeMemoImportModal()">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title">📝 메모장 텍스트 → JSON 자동 변환 & 적용</div>
-        <button class="ghost mini" onclick="closeMemoImportModal()">✕ 닫기</button>
+        <div class="modal-title">메모장 텍스트 → JSON 자동 변환 & 적용</div>
+        <button class="ghost mini" onclick="closeMemoImportModal()">닫기</button>
       </div>
 
       <div class="hint" style="margin-bottom:0;">
@@ -1402,7 +1402,7 @@
       </div>
 
       <div class="row" style="margin-bottom:0;">
-        <button class="ghost mini" onclick="triggerTxtFileUpload()">📄 .txt 파일 불러오기</button>
+        <button class="ghost mini" onclick="triggerTxtFileUpload()">.txt 파일 불러오기</button>
         <button class="ghost mini" onclick="fillSampleMemoText()">예시 채우기</button>
         <span class="sub" id="parsed-song-summary" style="margin-left:auto;">인식된 곡: 0곡</span>
       </div>
@@ -2103,7 +2103,7 @@
       const extBtn = document.getElementById("btn-open-external-yt");
 
       currentCandidateContext = { title, queueType, reqId, autoPlay };
-      titleEl.textContent = `🎬 '${title}' 후보 & 링크 설정`;
+      titleEl.textContent = `'${title}' 후보 & 링크 설정`;
       descEl.textContent = "후보를 클릭해 연결하거나, 검색어/유튜브 링크를 입력해 바로 적용하세요.";
       customInput.value = title;
       extBtn.onclick = () => window.openYoutubeSearchTab(customInput.value.trim() || title);
@@ -2186,11 +2186,11 @@
       updateRouletteCountdownBadge(0);
     }
 
-    function startFiveSecondWinnerHold(winnerSong) {
+    function startThreeSecondWinnerHold(winnerSong) {
       const status = document.getElementById("roulette-status");
       const autoAddToggle = document.getElementById("roulette-auto-add-toggle");
       const shouldAutoAdd = Boolean(autoAddToggle && autoAddToggle.checked);
-      const holdSeconds = 5;
+      const holdSeconds = 3;
       const endAt = Date.now() + holdSeconds * 1000;
 
       function syncCountdownTick() {
@@ -2218,7 +2218,7 @@
       }
 
       syncCountdownTick();
-      rouletteCountdownInterval = setInterval(syncCountdownTick, 200);
+      rouletteCountdownInterval = setInterval(syncCountdownTick, 150);
     }
 
     window.closeRouletteModal = function () {
@@ -2261,7 +2261,7 @@
 
       stage.classList.remove("is-won");
       stage.classList.add("is-spinning");
-      pointer.textContent = "▼ PICKING SONG ▼";
+      pointer.textContent = "PICKING SONG";
       status.textContent = "노래 리스트에서 곡을 고르는 중입니다";
 
       const targetSong = allSongs[Math.floor(Math.random() * allSongs.length)];
@@ -2329,10 +2329,10 @@
 
         stage.classList.remove("is-spinning");
         stage.classList.add("is-won");
-        pointer.textContent = "★ 당첨 곡 ★";
+        pointer.textContent = "당첨 곡";
         if (addNowBtn) addNowBtn.disabled = false;
 
-        startFiveSecondWinnerHold(targetSong);
+        startThreeSecondWinnerHold(targetSong);
       }
 
       reel.textContent = spinSequence[0];
@@ -2743,7 +2743,7 @@
             <div class="title-line">
               <strong>${req.originalIdx + 1}.</strong>
               ${badgeHtml}
-              ${isPlaying ? `<span class="playing-badge">▶ 재생 중</span>` : ""}
+              ${isPlaying ? `<span class="playing-badge">재생 중</span>` : ""}
               ${isDone ? `<span class="done-badge">완료</span>` : ""}
               <strong class="song-title-text">${escapeHtml(memo)}</strong>
             </div>
@@ -3132,7 +3132,7 @@
       const muteBtn = document.getElementById("btn-mute-toggle");
       if (slider) slider.value = muted ? 0 : vol;
       if (label) label.textContent = muted ? "음소거" : `${vol}%`;
-      if (muteBtn) muteBtn.textContent = muted || vol === 0 ? "🔇 해제" : "🔊 음소거";
+      if (muteBtn) muteBtn.textContent = muted || vol === 0 ? "해제" : "음소거";
     }
 
     window.applyAccountAudioSettings = function (settings) {
