@@ -914,7 +914,6 @@
     }
     .modal-title { font-size: 1.02rem; font-weight: 700; }
 
-    /* 심플 사용 설명서 스타일 */
     .guide-modal-card { max-width: 540px; }
     .guide-tabs {
       display: flex;
@@ -3424,7 +3423,9 @@
                 lastSeedVideoId = info.video_id;
                 localStorage.setItem("yt_auto_mix_seed", lastSeedVideoId);
               }
-              const mixTitle = info && info.title ? info.title : "유튜브 추천 믹스";
+              const mixTitle = (info && info.title && info.title.trim())
+                ? info.title.trim()
+                : "유튜브 추천 믹스";
               setNowPlayingText(`[자동 브금] ${mixTitle}`);
             }
           },
@@ -3548,6 +3549,8 @@
       lastSeedVideoId = seedVideoId;
       localStorage.setItem("yt_auto_mix_seed", lastSeedVideoId);
 
+      setNowPlayingText(`[자동 브금] ${title || "유튜브 추천 믹스"}`);
+
       ytPlayer.loadPlaylist({
         list: `RD${seedVideoId}`,
         listType: "playlist",
@@ -3555,7 +3558,14 @@
         suggestedQuality: "default"
       });
       syncPlayerAudioToState();
-      setNowPlayingText(`[자동 브금] ${title || "유튜브 추천 믹스"}`);
+
+      setTimeout(() => {
+        if (!isPlayingAutoMix || !ytPlayer || typeof ytPlayer.getVideoData !== "function") return;
+        const info = ytPlayer.getVideoData();
+        if (info && info.title && info.title.trim()) {
+          setNowPlayingText(`[자동 브금] ${info.title.trim()}`);
+        }
+      }, 1200);
     }
 
     async function startAutoMixFromInput() {
