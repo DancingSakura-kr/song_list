@@ -297,6 +297,7 @@
     .marquee-viewport {
       position: relative;
       width: 100%;
+      min-width: 0;
       overflow: hidden;
       white-space: nowrap;
     }
@@ -314,14 +315,14 @@
 
     .is-scrolling {
       display: inline-block;
-      padding-right: 16px;
-      animation: titleMarquee var(--scroll-duration, 10s) linear infinite;
+      padding-right: 20px;
+      animation: titleMarquee var(--scroll-duration, 8s) linear infinite;
       will-change: transform;
     }
 
     @keyframes titleMarquee {
-      0%, 16% { transform: translateX(0px); }
-      84%, 100% { transform: translateX(calc(-1 * var(--scroll-distance, 0px))); }
+      0%, 10% { transform: translateX(0px); }
+      88%, 100% { transform: translateX(calc(-1 * var(--scroll-distance, 0px))); }
     }
 
     .now-title.is-changed:not(.is-scrolling) {
@@ -721,24 +722,28 @@
 
     function applyHorizontalMarquee(viewportEl, textEl, options = {}) {
       if (!viewportEl || !textEl) return;
-      const threshold = options.threshold ?? 4;
-      const speedPxPerSec = options.speedPxPerSec ?? 24;
-      const minSec = options.minSec ?? 7.5;
-      const maxSec = options.maxSec ?? 20;
+      const threshold = options.threshold ?? 1;
+      const speedPxPerSec = options.speedPxPerSec ?? 32;
+      const minSec = options.minSec ?? 5.5;
+      const maxSec = options.maxSec ?? 16;
 
       textEl.classList.remove("is-scrolling");
       textEl.style.removeProperty("--scroll-distance");
       textEl.style.removeProperty("--scroll-duration");
 
       requestAnimationFrame(() => {
-        const overflow = textEl.scrollWidth - viewportEl.clientWidth;
-        if (overflow > threshold) {
-          const distance = overflow + 14;
-          const duration = Math.max(minSec, Math.min(maxSec, distance / speedPxPerSec + 3.5));
-          textEl.style.setProperty("--scroll-distance", `${distance}px`);
-          textEl.style.setProperty("--scroll-duration", `${duration.toFixed(1)}s`);
-          textEl.classList.add("is-scrolling");
-        }
+        requestAnimationFrame(() => {
+          const vw = viewportEl.getBoundingClientRect().width || viewportEl.clientWidth;
+          const tw = textEl.scrollWidth;
+          const overflow = tw - vw;
+          if (overflow > threshold) {
+            const distance = overflow + 18;
+            const duration = Math.max(minSec, Math.min(maxSec, distance / speedPxPerSec + 1.5));
+            textEl.style.setProperty("--scroll-distance", `${distance}px`);
+            textEl.style.setProperty("--scroll-duration", `${duration.toFixed(1)}s`);
+            textEl.classList.add("is-scrolling");
+          }
+        });
       });
     }
 
@@ -751,19 +756,19 @@
         const qViewport = li.querySelector(".queue-text-viewport");
         const qInner = li.querySelector(".queue-text-inner");
         applyHorizontalMarquee(qViewport, qInner, {
-          threshold: 2,
-          speedPxPerSec: 22,
-          minSec: 6.5,
-          maxSec: 18
+          threshold: 1,
+          speedPxPerSec: 28,
+          minSec: 5.5,
+          maxSec: 16
         });
       });
 
       const footerViewport = document.getElementById("roulette-footer-viewport");
       const footerEl = document.getElementById("roulette-footer");
       applyHorizontalMarquee(footerViewport, footerEl, {
-        threshold: 2,
-        speedPxPerSec: 24,
-        minSec: 5.5,
+        threshold: 1,
+        speedPxPerSec: 28,
+        minSec: 5.0,
         maxSec: 14
       });
     }
@@ -1095,9 +1100,9 @@
         footer.textContent = winner;
 
         applyHorizontalMarquee(footerViewport, footer, {
-          threshold: 2,
-          speedPxPerSec: 24,
-          minSec: 5.5,
+          threshold: 1,
+          speedPxPerSec: 28,
+          minSec: 5.0,
           maxSec: 14
         });
 
