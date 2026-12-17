@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>대기열 오버레이</title>
+  <title>대기열 & 룰렛 통합 오버레이</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <style>
@@ -16,15 +16,32 @@
       color: #fff5f9;
       overflow: hidden;
     }
+
     .overlay-wrap {
-      width: 340px;
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: rgba(16, 10, 24, 0.78);
-      border: 1px solid rgba(244, 114, 182, 0.35);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(10px);
+      position: relative;
+      width: 360px;
+      min-height: 180px;
+      padding: 15px 17px;
+      border-radius: 16px;
+      background: rgba(16, 10, 24, 0.80);
+      border: 1px solid rgba(244, 114, 182, 0.36);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 24px rgba(244, 114, 182, 0.12);
+      backdrop-filter: blur(12px);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
+
+    .overlay-wrap.is-roulette-mode {
+      border-color: rgba(251, 207, 232, 0.72);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.58), 0 0 34px rgba(244, 114, 182, 0.28);
+    }
+
+    .view-panel {
+      transition: opacity 0.26s ease, transform 0.26s ease;
+    }
+    .view-panel.is-hidden {
+      display: none;
+    }
+
     .now-label {
       font-size: 0.7rem;
       font-weight: 800;
@@ -33,7 +50,7 @@
       margin-bottom: 4px;
     }
     .now-title {
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       font-weight: 800;
       color: #ffffff;
       padding-bottom: 10px;
@@ -55,13 +72,13 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
     li {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       color: #f8e8f2;
       white-space: nowrap;
       overflow: hidden;
@@ -71,34 +88,100 @@
       flex-shrink: 0;
       font-size: 0.65rem;
       font-weight: 700;
-      padding: 1px 5px;
+      padding: 1px 6px;
       border-radius: 5px;
     }
     .badge-yt {
       background: rgba(255, 0, 51, 0.22);
       color: #ff99ad;
-      border: 1px solid rgba(255, 0, 51, 0.4);
+      border: 1px solid rgba(255, 0, 51, 0.42);
     }
     .badge-live {
       background: rgba(16, 185, 129, 0.2);
       color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.4);
+      border: 1px solid rgba(16, 185, 129, 0.42);
     }
     .empty {
       font-size: 0.8rem;
       color: #cbb3c7;
-      opacity: 0.8;
+      opacity: 0.82;
+    }
+
+    .roulette-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .roulette-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #fbcfe8;
+    }
+    .roulette-sub {
+      font-size: 0.72rem;
+      color: #cbb3c7;
+    }
+    .roulette-box {
+      min-height: 76px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 50% 35%, rgba(244, 114, 182, 0.24), rgba(24, 14, 36, 0.94) 80%);
+      border: 1px solid rgba(249, 168, 212, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #fff5f9;
+      word-break: keep-all;
+      will-change: transform, opacity;
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+    }
+    .roulette-box.is-won {
+      color: #ffffff;
+      border-color: #fbcfe8;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.42), rgba(168, 85, 247, 0.36));
+      box-shadow: 0 0 24px rgba(244, 114, 182, 0.35);
+      animation: winPop 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .roulette-footer {
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: #f9a8d4;
+      text-align: center;
+      min-height: 18px;
+    }
+    @keyframes winPop {
+      0% { transform: scale(0.94); }
+      65% { transform: scale(1.04); }
+      100% { transform: scale(1); }
     }
   </style>
 </head>
 <body>
-  <div class="overlay-wrap">
-    <div class="now-label">NOW PLAYING</div>
-    <div class="now-title" id="now-title">재생 대기 중</div>
-    <div class="queue-title">NEXT QUEUE</div>
-    <ul id="queue-list">
-      <li class="empty">대기 중인 곡이 없습니다.</li>
-    </ul>
+  <div class="overlay-wrap" id="overlay-wrap">
+    <!-- 기본 대기열 뷰 -->
+    <div class="view-panel" id="queue-panel">
+      <div class="now-label">NOW PLAYING</div>
+      <div class="now-title" id="now-title">재생 대기 중</div>
+      <div class="queue-title">NEXT QUEUE</div>
+      <ul id="queue-list">
+        <li class="empty">대기 중인 곡이 없습니다.</li>
+      </ul>
+    </div>
+
+    <!-- 룰렛 추첨 뷰 -->
+    <div class="view-panel is-hidden" id="roulette-panel">
+      <div class="roulette-header">
+        <span class="roulette-badge" id="roulette-badge">🎲 RANDOM ROULETTE</span>
+        <span class="roulette-sub" id="roulette-sub">추첨 중...</span>
+      </div>
+      <div class="roulette-box" id="roulette-box">두근두근...</div>
+      <div class="roulette-footer" id="roulette-footer">랜덤 선곡을 고르는 중입니다</div>
+    </div>
   </div>
 
   <script type="module">
@@ -124,8 +207,11 @@
 
     let ytItems = [];
     let liveItems = [];
+    let lastHandledSpinId = null;
+    let spinRafId = null;
+    let returnToQueueTimer = null;
 
-    function render() {
+    function renderQueue() {
       const ul = document.getElementById("queue-list");
       const combined = [...ytItems, ...liveItems]
         .filter((i) => !i.completed)
@@ -150,6 +236,101 @@
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
+    function clearRouletteTimers() {
+      if (spinRafId) {
+        cancelAnimationFrame(spinRafId);
+        spinRafId = null;
+      }
+      if (returnToQueueTimer) {
+        clearTimeout(returnToQueueTimer);
+        returnToQueueTimer = null;
+      }
+    }
+
+    function showQueueView() {
+      clearRouletteTimers();
+      document.getElementById("overlay-wrap").classList.remove("is-roulette-mode");
+      document.getElementById("roulette-panel").classList.add("is-hidden");
+      document.getElementById("queue-panel").classList.remove("is-hidden");
+    }
+
+    function playOverlayRoulette(payload) {
+      if (!payload || !payload.spinId || payload.spinId === lastHandledSpinId) return;
+      const createdAt = Number(payload.createdAt || 0);
+      if (createdAt && Date.now() - createdAt > 10000) return;
+
+      lastHandledSpinId = payload.spinId;
+      clearRouletteTimers();
+
+      const wrap = document.getElementById("overlay-wrap");
+      const queuePanel = document.getElementById("queue-panel");
+      const roulettePanel = document.getElementById("roulette-panel");
+      const badge = document.getElementById("roulette-badge");
+      const sub = document.getElementById("roulette-sub");
+      const box = document.getElementById("roulette-box");
+      const footer = document.getElementById("roulette-footer");
+
+      wrap.classList.add("is-roulette-mode");
+      queuePanel.classList.add("is-hidden");
+      roulettePanel.classList.remove("is-hidden");
+
+      box.classList.remove("is-won");
+      badge.textContent = "🎲 RANDOM ROULETTE";
+      sub.textContent = "추첨 중...";
+      footer.textContent = "랜덤 선곡을 고르는 중입니다";
+
+      const winner = String(payload.winnerTitle || "제목 없음");
+      const candidates = Array.isArray(payload.candidates) && payload.candidates.length
+        ? payload.candidates.map((c) => String(c))
+        : [winner];
+
+      const seq = [];
+      const steps = Math.min(24, Math.max(14, candidates.length * 2));
+      for (let i = 0; i < steps - 1; i++) {
+        seq.push(candidates[Math.floor(Math.random() * candidates.length)]);
+      }
+      seq.push(winner);
+
+      const duration = 2400;
+      const start = performance.now();
+      let lastIdx = -1;
+
+      function easeOutQuart(t) {
+        return 1 - Math.pow(1 - t, 4);
+      }
+
+      function tick(now) {
+        const elapsed = now - start;
+        const p = Math.min(1, elapsed / duration);
+        const eased = easeOutQuart(p);
+        const idx = Math.min(seq.length - 1, Math.floor(eased * seq.length));
+
+        if (idx !== lastIdx) {
+          lastIdx = idx;
+          box.textContent = seq[idx];
+        }
+
+        if (p < 1) {
+          spinRafId = requestAnimationFrame(tick);
+          return;
+        }
+
+        spinRafId = null;
+        box.textContent = winner;
+        box.classList.add("is-won");
+        badge.textContent = "★ 당첨 곡 ★";
+        sub.textContent = "선곡 완료";
+        footer.textContent = winner;
+
+        returnToQueueTimer = setTimeout(() => {
+          showQueueView();
+        }, 3200);
+      }
+
+      box.textContent = seq[0];
+      spinRafId = requestAnimationFrame(tick);
+    }
+
     if (bjId) {
       onValue(ref(db, `streamers/${bjId}/now_playing`), (snap) => {
         const val = snap.val() || {};
@@ -158,12 +339,16 @@
       onValue(ref(db, `streamers/${bjId}/requests_youtube`), (snap) => {
         const val = snap.val();
         ytItems = val ? Object.entries(val).map(([id, item]) => ({ id, _type: "yt", ...item })) : [];
-        render();
+        renderQueue();
       });
       onValue(ref(db, `streamers/${bjId}/requests_live`), (snap) => {
         const val = snap.val();
         liveItems = val ? Object.entries(val).map(([id, item]) => ({ id, _type: "live", ...item })) : [];
-        render();
+        renderQueue();
+      });
+      onValue(ref(db, `streamers/${bjId}/roulette_overlay`), (snap) => {
+        const val = snap.val();
+        if (val) playOverlayRoulette(val);
       });
     }
   </script>
