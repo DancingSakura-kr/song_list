@@ -1,1060 +1,272 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>대기열 & 룰렛 통합 오버레이</title>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
+from pathlib import Path
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: transparent;
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #fff5f9;
-      overflow: hidden;
+src = Path("/mnt/data/붙여넣은 텍스트(1)(1).txt")
+out = Path("/mnt/data/queue_overlay_neon.html")
+html = src.read_text(encoding="utf-8")
+
+override = r"""
+    /* ===== NEON PREMIUM THEME OVERRIDES ===== */
+    :root {
+      --neon-pink: #ff4fc8;
+      --neon-violet: #a855f7;
+      --neon-cyan: #45e8ff;
+      --glass: rgba(13, 9, 29, 0.92);
     }
 
     .overlay-wrap {
-      position: relative;
-      width: 390px;
-      height: 210px;
-      padding: 10px 15px 12px;
-      border-radius: 20px;
+      border: 1px solid rgba(105, 232, 255, 0.72);
+      border-radius: 23px;
       background:
-        radial-gradient(circle at 12% 10%, rgba(244, 114, 182, 0.24), transparent 52%),
-        radial-gradient(circle at 90% 88%, rgba(168, 85, 247, 0.24), transparent 55%),
-        radial-gradient(circle at 78% 18%, rgba(56, 189, 248, 0.12), transparent 45%),
-        rgba(12, 7, 22, 0.86);
-      border: 1.5px solid rgba(249, 168, 212, 0.45);
+        radial-gradient(ellipse at 8% 0%, rgba(255, 79, 200, .30), transparent 43%),
+        radial-gradient(ellipse at 100% 100%, rgba(69, 232, 255, .22), transparent 48%),
+        linear-gradient(135deg, rgba(28, 13, 49, .97), rgba(10, 8, 25, .96) 58%, rgba(24, 10, 42, .96));
       box-shadow:
-        0 16px 40px rgba(0, 0, 0, 0.58),
-        0 0 28px rgba(244, 114, 182, 0.20),
-        inset 0 0 22px rgba(251, 207, 232, 0.08);
-      backdrop-filter: blur(14px);
-      overflow: hidden;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+        0 18px 48px rgba(0, 0, 0, .68),
+        0 0 9px rgba(69, 232, 255, .55),
+        0 0 28px rgba(168, 85, 247, .35),
+        inset 0 1px 0 rgba(255, 255, 255, .20),
+        inset 0 0 28px rgba(168, 85, 247, .13);
+      backdrop-filter: blur(18px) saturate(145%);
     }
 
     .overlay-wrap::before {
-      content: "";
-      position: absolute;
-      top: -60%;
-      left: -60%;
-      width: 220%;
-      height: 220%;
+      inset: -85%;
       background: conic-gradient(
         from 0deg,
-        transparent 0deg 65deg,
-        rgba(244, 114, 182, 0.28) 95deg,
-        rgba(168, 85, 247, 0.28) 130deg,
-        rgba(56, 189, 248, 0.20) 165deg,
-        transparent 200deg 360deg
+        transparent 0deg 42deg,
+        rgba(69, 232, 255, .20) 72deg,
+        transparent 105deg 150deg,
+        rgba(255, 79, 200, .24) 190deg,
+        rgba(168, 85, 247, .20) 225deg,
+        transparent 265deg 360deg
       );
-      animation: auroraSweep 11s linear infinite;
-      pointer-events: none;
-      z-index: 0;
+      animation: auroraSweep 16s linear infinite;
+      opacity: .9;
     }
 
     .overlay-wrap::after {
-      content: "";
-      position: absolute;
-      inset: 1.5px;
-      border-radius: 18.5px;
+      inset: 2px;
+      border-radius: 20px;
       background:
-        radial-gradient(circle at 15% 12%, rgba(244, 114, 182, 0.18), transparent 50%),
-        radial-gradient(circle at 86% 84%, rgba(168, 85, 247, 0.18), transparent 52%),
-        rgba(14, 8, 25, 0.90);
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    @keyframes auroraSweep {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+        linear-gradient(115deg, rgba(255,255,255,.035), transparent 30% 72%, rgba(69,232,255,.035)),
+        radial-gradient(circle at 12% 8%, rgba(255,79,200,.14), transparent 44%),
+        radial-gradient(circle at 92% 92%, rgba(69,232,255,.12), transparent 48%),
+        rgba(12, 8, 27, .91);
     }
 
     .overlay-wrap.is-track-flash {
-      border-color: #ffffff;
+      border-color: #fff;
       box-shadow:
-        0 18px 44px rgba(0, 0, 0, 0.62),
-        0 0 38px rgba(249, 168, 212, 0.55),
-        0 0 64px rgba(168, 85, 247, 0.35);
-    }
-
-    .overlay-wrap.is-roulette-mode {
-      border-color: rgba(251, 207, 232, 0.82);
-      box-shadow:
-        0 16px 42px rgba(0, 0, 0, 0.65),
-        0 0 42px rgba(244, 114, 182, 0.36);
-    }
-
-    .view-panel {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .view-panel.is-hidden {
-      display: none;
-    }
-
-    .now-header {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 3px;
+        0 18px 48px rgba(0,0,0,.68),
+        0 0 14px rgba(255,255,255,.85),
+        0 0 38px rgba(69,232,255,.65),
+        0 0 66px rgba(255,79,200,.42),
+        inset 0 0 24px rgba(255,255,255,.13);
     }
 
     .now-label-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.66rem;
-      font-weight: 800;
-      letter-spacing: 0.10em;
-      color: #fbcfe8;
-      text-shadow: 0 0 12px rgba(244, 114, 182, 0.6);
+      color: #8ff5ff;
+      text-shadow: 0 0 8px rgba(69,232,255,.8), 0 0 18px rgba(69,232,255,.4);
+      letter-spacing: .14em;
     }
 
     .live-disc {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #fbcfe8, #ec4899);
-      box-shadow: 0 0 10px #f472b6, 0 0 20px #ec4899;
-      animation: discPulse 1.6s ease-in-out infinite;
-    }
-
-    .overlay-wrap.is-paused .live-disc,
-    .overlay-wrap.is-idle .live-disc {
-      animation: none;
-      opacity: 0.45;
-    }
-
-    @keyframes discPulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.25); opacity: 0.7; }
+      background: linear-gradient(135deg, #fff, var(--neon-cyan) 45%, var(--neon-pink));
+      box-shadow: 0 0 9px var(--neon-cyan), 0 0 20px var(--neon-pink);
     }
 
     .eq-bars {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 2.5px;
-      height: 13px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(244, 114, 182, 0.14);
-      border: 1px solid rgba(249, 168, 212, 0.30);
+      background: linear-gradient(110deg, rgba(69,232,255,.12), rgba(255,79,200,.16));
+      border: 1px solid rgba(126, 236, 255, .42);
+      box-shadow: 0 0 12px rgba(69,232,255,.13), inset 0 0 10px rgba(255,255,255,.05);
     }
 
     .eq-bar {
-      width: 3px;
-      height: 4px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #ffffff, #f472b6, #a855f7);
-      transition: height 0.07s linear, opacity 0.18s ease;
-      will-change: height;
+      background: linear-gradient(180deg, #fff, var(--neon-cyan) 45%, var(--neon-pink));
+      box-shadow: 0 0 7px rgba(69,232,255,.45);
     }
 
-    .overlay-wrap.is-paused .eq-bar,
-    .overlay-wrap.is-idle .eq-bar {
-      height: 4px !important;
-      opacity: 0.45;
+    .lp-stage::before {
+      content: "";
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(69,232,255,.48);
+      box-shadow: 0 0 12px rgba(69,232,255,.24), inset 0 0 10px rgba(255,79,200,.16);
+      animation: ringBreathe 2.8s ease-in-out infinite;
     }
 
-    .now-row {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .lp-stage {
-      position: relative;
-      width: 40px;
-      height: 40px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    @keyframes ringBreathe {
+      0%, 100% { transform: scale(.96); opacity: .55; }
+      50% { transform: scale(1.08); opacity: 1; }
     }
 
     .vinyl-disc {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
+      border-color: rgba(111, 238, 255, .72);
       background:
-        repeating-radial-gradient(
-          circle at center,
-          rgba(255, 255, 255, 0.06) 0px,
-          rgba(255, 255, 255, 0.06) 1px,
-          rgba(16, 10, 26, 0.96) 1.5px,
-          rgba(26, 15, 38, 0.96) 3.5px
-        ),
-        conic-gradient(
-          from 35deg,
-          rgba(244, 114, 182, 0.26),
-          transparent 70deg,
-          rgba(168, 85, 247, 0.24) 170deg,
-          transparent 260deg,
-          rgba(251, 207, 232, 0.24) 360deg
-        );
-      border: 1.5px solid rgba(249, 168, 212, 0.55);
-      box-shadow:
-        0 0 14px rgba(244, 114, 182, 0.28),
-        inset 0 0 8px rgba(0, 0, 0, 0.75);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: lpSpin 3.6s linear infinite;
-    }
-
-    .overlay-wrap.is-paused .vinyl-disc {
-      animation-play-state: paused;
-      opacity: 0.85;
-    }
-
-    .overlay-wrap.is-idle .vinyl-disc {
-      animation: none;
-      opacity: 0.65;
+        repeating-radial-gradient(circle at center,
+          rgba(255,255,255,.09) 0 1px,
+          rgba(12,8,25,.97) 1.5px 3.5px),
+        conic-gradient(from 35deg,
+          rgba(69,232,255,.42), transparent 65deg,
+          rgba(255,79,200,.38) 155deg, transparent 250deg,
+          rgba(168,85,247,.42) 360deg);
+      box-shadow: 0 0 16px rgba(69,232,255,.30), 0 0 26px rgba(255,79,200,.18),
+                  inset 0 0 9px rgba(0,0,0,.8);
     }
 
     .vinyl-label {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #fbcfe8, #ec4899 60%, #9333ea);
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .vinyl-spindle {
-      width: 3.5px;
-      height: 3.5px;
-      border-radius: 50%;
-      background: #12081c;
+      background: conic-gradient(from 20deg, #fff, var(--neon-cyan), var(--neon-violet), var(--neon-pink), #fff);
+      box-shadow: 0 0 12px rgba(255,79,200,.7);
     }
 
     .tone-arm {
-      position: absolute;
-      top: 1px;
-      right: 0px;
-      width: 13px;
-      height: 2.5px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #fbcfe8, #f472b6);
-      box-shadow: 0 0 8px rgba(244, 114, 182, 0.6);
-      transform-origin: right center;
-      transform: rotate(34deg);
-      transition: transform 0.35s ease;
-      pointer-events: none;
-    }
-
-    .overlay-wrap:not(.is-idle) .tone-arm {
-      transform: rotate(22deg);
-    }
-
-    @keyframes lpSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+      background: linear-gradient(90deg, #fff, var(--neon-cyan), var(--neon-pink));
+      box-shadow: 0 0 10px rgba(69,232,255,.75);
     }
 
     .now-card {
-      flex: 1;
-      min-width: 0;
-      height: 40px;
-      padding: 0 10px;
-      border-radius: 11px;
-      background: linear-gradient(120deg, rgba(244, 114, 182, 0.20), rgba(168, 85, 247, 0.16), rgba(25, 14, 38, 0.85));
-      border: 1px solid rgba(249, 168, 212, 0.34);
-      box-shadow: inset 0 0 16px rgba(244, 114, 182, 0.10);
-      display: flex;
-      align-items: center;
-      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(117, 231, 255, .48);
+      border-radius: 12px;
+      background:
+        linear-gradient(105deg, rgba(255,79,200,.22), rgba(120,65,210,.20) 48%, rgba(69,232,255,.12)),
+        rgba(18, 12, 35, .86);
+      box-shadow: 0 0 16px rgba(168,85,247,.16), inset 0 0 18px rgba(69,232,255,.08);
     }
 
-    .marquee-viewport {
-      position: relative;
-      width: 100%;
-      overflow: hidden;
-      white-space: nowrap;
+    .now-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -45%;
+      width: 28%;
+      height: 100%;
+      transform: skewX(-24deg);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.13), transparent);
+      animation: cardShimmer 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes cardShimmer {
+      0%, 62% { left: -45%; opacity: 0; }
+      72% { opacity: 1; }
+      100% { left: 130%; opacity: 0; }
     }
 
     .now-title {
-      display: inline-block;
-      font-size: 0.88rem;
-      font-weight: 800;
-      line-height: 1.25;
-      color: #ffffff;
-      text-shadow: 0 0 14px rgba(244, 114, 182, 0.45);
-      white-space: nowrap;
-      will-change: transform, opacity;
-    }
-
-    .now-title.is-scrolling {
-      padding-right: 16px;
-      animation: titleMarquee var(--scroll-duration, 10s) linear infinite;
-    }
-
-    @keyframes titleMarquee {
-      0%, 16% { transform: translateX(0px); }
-      84%, 100% { transform: translateX(calc(-1 * var(--scroll-distance, 0px))); }
-    }
-
-    .now-title.is-changed:not(.is-scrolling) {
-      animation: trackFadeIn 0.36s ease-out;
-    }
-
-    @keyframes trackFadeIn {
-      0% { opacity: 0.25; color: #fbcfe8; }
-      100% { opacity: 1; color: #ffffff; }
-    }
-
-    .progress-wrap {
-      flex-shrink: 0;
-      margin-bottom: 4px;
+      text-shadow: 0 0 9px rgba(255,255,255,.32), 0 0 18px rgba(69,232,255,.26);
+      letter-spacing: -.015em;
     }
 
     .progress-track {
-      position: relative;
-      width: 100%;
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.10);
-      border: 1px solid rgba(249, 168, 212, 0.22);
-      overflow: hidden;
+      height: 5px;
+      background: rgba(255,255,255,.09);
+      border: 1px solid rgba(117,231,255,.30);
+      box-shadow: inset 0 0 7px rgba(0,0,0,.45);
     }
 
     .progress-fill {
-      width: 0%;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #f472b6, #e879f9, #38bdf8);
-      box-shadow: 0 0 10px rgba(244, 114, 182, 0.65);
-      transition: width 0.12s linear;
-      will-change: width;
+      background: linear-gradient(90deg, #ff4fc8 0%, #b46bff 48%, #45e8ff 100%);
+      box-shadow: 0 0 8px rgba(255,79,200,.75), 0 0 16px rgba(69,232,255,.55);
     }
 
     .progress-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 2px;
-      font-size: 0.61rem;
-      font-weight: 600;
-      color: #e9d5ff;
-      opacity: 0.88;
-      line-height: 1.1;
-      font-variant-numeric: tabular-nums;
+      color: #b8f7ff;
+      text-shadow: 0 0 8px rgba(69,232,255,.25);
     }
 
     .queue-title {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.66rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: #e9d5ff;
-      margin-bottom: 4px;
-      line-height: 1.15;
+      color: #d9c7ff;
+      letter-spacing: .12em;
+      text-shadow: 0 0 10px rgba(168,85,247,.35);
+    }
+
+    .queue-title span:last-child {
+      color: #8ff5ff !important;
+      text-shadow: 0 0 10px rgba(69,232,255,.65);
     }
 
     ul {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
       gap: 5px;
-      overflow: hidden;
-      transition: gap 0.2s ease;
     }
 
     li {
-      height: 26px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: 0 9px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(244, 114, 182, 0.14);
-      font-size: 0.77rem;
-      color: #fff5f9;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: transform 0.2s ease, opacity 0.2s ease;
-    }
-
-    li > span:last-child {
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      height: 27px;
+      border-radius: 9px;
+      border: 1px solid rgba(159, 121, 221, .24);
+      background: linear-gradient(100deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.045);
+      transition: border-color .2s ease, background .2s ease, transform .2s ease;
     }
 
     li:first-child {
-      background: rgba(244, 114, 182, 0.13);
-      border-color: rgba(249, 168, 212, 0.34);
+      border-color: rgba(255,79,200,.55);
+      background: linear-gradient(100deg, rgba(255,79,200,.20), rgba(168,85,247,.12), rgba(69,232,255,.07));
+      box-shadow: 0 0 13px rgba(255,79,200,.10), inset 0 0 12px rgba(255,255,255,.035);
     }
 
     .badge {
-      flex-shrink: 0;
-      font-size: 0.59rem;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 6px;
-      letter-spacing: 0.02em;
-    }
-
-    .badge-yt {
-      background: rgba(255, 0, 51, 0.24);
-      color: #ffb3c1;
-      border: 1px solid rgba(255, 64, 105, 0.50);
-      box-shadow: 0 0 10px rgba(255, 0, 51, 0.22);
+      border-radius: 999px;
+      padding: 3px 7px;
+      letter-spacing: .025em;
     }
 
     .badge-live {
-      background: rgba(16, 185, 129, 0.22);
-      color: #6ee7b7;
-      border: 1px solid rgba(52, 211, 153, 0.48);
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.20);
+      color: #83ffe0;
+      border-color: rgba(45,240,190,.55);
+      background: rgba(16,185,129,.19);
+      box-shadow: 0 0 11px rgba(45,240,190,.18);
     }
 
-    .empty {
-      justify-content: center;
-      font-size: 0.75rem;
-      color: #cbb3c7;
-      opacity: 0.84;
-      background: rgba(255, 255, 255, 0.02);
-      border-style: dashed;
-    }
-
-    .roulette-header {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-
-    .roulette-badge {
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #fbcfe8;
-      text-shadow: 0 0 14px rgba(244, 114, 182, 0.65);
-    }
-
-    .roulette-sub {
-      font-size: 0.7rem;
-      color: #e9d5ff;
+    .badge-yt {
+      color: #ffc0d5;
+      border-color: rgba(255,90,140,.58);
+      background: rgba(255,40,100,.19);
+      box-shadow: 0 0 11px rgba(255,40,100,.18);
     }
 
     .roulette-box {
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      padding: 10px 14px;
-      border-radius: 13px;
-      background: radial-gradient(circle at 50% 35%, rgba(244, 114, 182, 0.28), rgba(24, 14, 36, 0.95) 82%);
-      border: 1.5px solid rgba(249, 168, 212, 0.48);
-      box-shadow: inset 0 0 20px rgba(168, 85, 247, 0.18);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      overflow: hidden;
-      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      border-color: rgba(117,231,255,.62);
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255,79,200,.30), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(69,232,255,.18), transparent 60%),
+        rgba(17,10,34,.94);
+      box-shadow: inset 0 0 24px rgba(168,85,247,.20), 0 0 18px rgba(69,232,255,.10);
     }
 
-    .roulette-trail {
-      position: absolute;
-      inset: 0;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: rgba(249, 168, 212, 0.38);
-      pointer-events: none;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      will-change: transform, opacity, filter;
-      opacity: 0;
+    .roulette-badge {
+      color: #9af6ff;
+      text-shadow: 0 0 12px rgba(69,232,255,.65), 0 0 22px rgba(255,79,200,.32);
     }
 
     .roulette-main {
-      position: relative;
-      z-index: 2;
-      font-size: 1.04rem;
-      font-weight: 800;
-      color: #fff5f9;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-      will-change: transform, opacity, filter;
+      text-shadow: 0 0 12px rgba(255,255,255,.45), 0 0 24px rgba(255,79,200,.35);
     }
 
     .roulette-box.is-won {
-      border-color: #ffffff;
-      background: linear-gradient(135deg, rgba(236, 72, 153, 0.48), rgba(168, 85, 247, 0.42));
-      box-shadow: 0 0 30px rgba(244, 114, 182, 0.55), inset 0 0 20px rgba(255, 255, 255, 0.18);
-      animation: winPop 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .roulette-box.is-won .roulette-main {
-      color: #ffffff;
-      text-shadow: 0 0 16px rgba(255, 255, 255, 0.55);
-      filter: none;
-    }
-
-    .roulette-box.is-won .roulette-trail {
-      opacity: 0;
+      border-color: #fff;
+      background: linear-gradient(135deg, rgba(255,79,200,.58), rgba(139,92,246,.48), rgba(69,232,255,.30));
+      box-shadow: 0 0 18px rgba(255,255,255,.35), 0 0 38px rgba(255,79,200,.48),
+                  0 0 58px rgba(69,232,255,.25), inset 0 0 22px rgba(255,255,255,.2);
     }
 
     .roulette-footer {
-      flex-shrink: 0;
-      margin-top: 7px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: #fbcfe8;
-      text-align: center;
-      height: 18px;
-      line-height: 18px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      color: #a9f6ff;
+      text-shadow: 0 0 10px rgba(69,232,255,.35);
     }
 
-    @keyframes winPop {
-      0% { transform: scale(0.94); }
-      65% { transform: scale(1.04); }
-      100% { transform: scale(1); }
+    @media (prefers-reduced-motion: reduce) {
+      .overlay-wrap::before, .lp-stage::before, .now-card::after,
+      .vinyl-disc, .live-disc { animation: none !important; }
     }
-  </style>
-</head>
-<body>
-  <div class="overlay-wrap is-idle" id="overlay-wrap">
-    <div class="view-panel" id="queue-panel">
-      <div class="now-header">
-        <div class="now-label-group">
-          <span class="live-disc"></span>
-          <span>NOW PLAYING</span>
-        </div>
-        <div class="eq-bars" id="eq-bars" aria-hidden="true">
-          <span class="eq-bar"></span>
-          <span class="eq-bar"></span>
-          <span class="eq-bar"></span>
-          <span class="eq-bar"></span>
-          <span class="eq-bar"></span>
-        </div>
-      </div>
-
-      <div class="now-row">
-        <div class="lp-stage" aria-hidden="true">
-          <div class="vinyl-disc">
-            <div class="vinyl-label">
-              <div class="vinyl-spindle"></div>
-            </div>
-          </div>
-          <div class="tone-arm"></div>
-        </div>
-        <div class="now-card">
-          <div class="marquee-viewport" id="marquee-viewport">
-            <div class="now-title" id="now-title">재생 대기 중</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="progress-wrap">
-        <div class="progress-track">
-          <div class="progress-fill" id="progress-fill"></div>
-        </div>
-        <div class="progress-meta">
-          <span id="time-elapsed">00:00</span>
-          <span id="time-total">--:--</span>
-        </div>
-      </div>
-
-      <div class="queue-title">
-        <span>NEXT QUEUE</span>
-        <span id="queue-count-label" style="color:#f9a8d4;">0곡</span>
-      </div>
-      <ul id="queue-list">
-        <li class="empty">대기 중인 곡이 없습니다.</li>
-      </ul>
-    </div>
-
-    <div class="view-panel is-hidden" id="roulette-panel">
-      <div class="roulette-header">
-        <span class="roulette-badge" id="roulette-badge">🎲 RANDOM ROULETTE</span>
-        <span class="roulette-sub" id="roulette-sub">추첨 중...</span>
-      </div>
-      <div class="roulette-box" id="roulette-box">
-        <div class="roulette-trail" id="roulette-trail"></div>
-        <div class="roulette-main" id="roulette-main">두근두근...</div>
-      </div>
-      <div class="roulette-footer" id="roulette-footer">랜덤 선곡을 고르는 중입니다</div>
-    </div>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDwLf3n5TvLE7-Da9vozLTY70uaH22sB_w",
-      authDomain: "soop-song-list.firebaseapp.com",
-      databaseURL: "https://soop-song-list-default-rtdb.firebaseio.com",
-      projectId: "soop-song-list",
-      storageBucket: "soop-song-list.firebasestorage.app",
-      messagingSenderId: "273925067388",
-      appId: "1:273925067388:web:9d6bc5f716b1c8f2146ff9",
-      measurementId: "G-Y4B6DFZF3X"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-
-    const params = new URLSearchParams(window.location.search);
-    const bjId = (params.get("bj") || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
-
-    const eqBarEls = Array.from(document.querySelectorAll("#eq-bars .eq-bar"));
-
-    let ytItems = [];
-    let liveItems = [];
-    let lastNowPlayingTitle = null;
-    let flashTimer = null;
-    let lastHandledSpinId = null;
-    let spinRafId = null;
-    let returnToQueueTimer = null;
-    let syncRafId = null;
-
-    let playbackState = {
-      active: false,
-      playing: false,
-      durationSec: 0,
-      basePositionSec: 0,
-      baseTimestampMs: Date.now()
-    };
-
-    function formatTime(sec) {
-      const s = Math.max(0, Math.floor(Number(sec) || 0));
-      const m = Math.floor(s / 60);
-      const r = s % 60;
-      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
-    }
-
-    function normalizeDurationSec(raw) {
-      const num = Number(raw);
-      if (!Number.isFinite(num) || num <= 0) return 0;
-      return num > 10000 ? num / 1000 : num;
-    }
-
-    function isTrackPlaying(val, isIdle) {
-      if (isIdle) return false;
-      if (typeof val?.isPlaying === "boolean") return val.isPlaying;
-      if (typeof val?.playing === "boolean") return val.playing;
-      if (typeof val?.paused === "boolean") return !val.paused;
-      const status = String(val?.status ?? val?.state ?? "").toLowerCase();
-      if (["paused", "pause", "stopped", "stop", "ended", "idle"].includes(status)) return false;
-      return true;
-    }
-
-    function updateMarqueeState() {
-      const viewport = document.getElementById("marquee-viewport");
-      const titleEl = document.getElementById("now-title");
-      if (!viewport || !titleEl) return;
-
-      titleEl.classList.remove("is-scrolling");
-      titleEl.style.removeProperty("--scroll-distance");
-      titleEl.style.removeProperty("--scroll-duration");
-
-      requestAnimationFrame(() => {
-        const overflow = titleEl.scrollWidth - viewport.clientWidth;
-        if (overflow > 4) {
-          const distance = overflow + 14;
-          const duration = Math.max(7.5, Math.min(20, distance / 24 + 3.5));
-          titleEl.style.setProperty("--scroll-distance", `${distance}px`);
-          titleEl.style.setProperty("--scroll-duration", `${duration.toFixed(1)}s`);
-          titleEl.classList.add("is-scrolling");
-        }
-      });
-    }
-
-    function getCurrentPositionSec(nowMs = Date.now()) {
-      if (!playbackState.active) return 0;
-      if (!playbackState.playing) {
-        return playbackState.durationSec > 0
-          ? Math.min(playbackState.durationSec, playbackState.basePositionSec)
-          : playbackState.basePositionSec;
-      }
-      const deltaSec = Math.max(0, (nowMs - playbackState.baseTimestampMs) / 1000);
-      if (playbackState.durationSec > 0) {
-        return Math.min(playbackState.durationSec, playbackState.basePositionSec + deltaSec);
-      }
-      return playbackState.basePositionSec + deltaSec;
-    }
-
-    function renderEqualizer(posSec, nowMs) {
-      if (!playbackState.active || !playbackState.playing) {
-        eqBarEls.forEach((bar) => {
-          bar.style.height = "4px";
-          bar.style.opacity = "0.45";
-        });
-        return;
-      }
-
-      const t = nowMs * 0.009 + posSec * 1.65;
-      eqBarEls.forEach((bar, idx) => {
-        const w1 = Math.sin(t + idx * 0.85) * 0.5 + 0.5;
-        const w2 = Math.cos(t * 1.55 - idx * 0.65) * 0.5 + 0.5;
-        const norm = Math.min(1, Math.max(0.15, w1 * 0.62 + w2 * 0.38));
-        const px = Math.round(3 + norm * 8);
-        bar.style.height = `${px}px`;
-        bar.style.opacity = (0.65 + norm * 0.35).toFixed(2);
-      });
-    }
-
-    function tickProgressAndEq(nowMs = Date.now()) {
-      const fillEl = document.getElementById("progress-fill");
-      const elapsedEl = document.getElementById("time-elapsed");
-      const totalEl = document.getElementById("time-total");
-      if (!fillEl || !elapsedEl || !totalEl) return;
-
-      if (!playbackState.active) {
-        fillEl.style.width = "0%";
-        elapsedEl.textContent = "00:00";
-        totalEl.textContent = "--:--";
-        renderEqualizer(0, nowMs);
-        return;
-      }
-
-      const currentSec = getCurrentPositionSec(nowMs);
-      elapsedEl.textContent = formatTime(currentSec);
-
-      if (playbackState.durationSec > 0) {
-        const pct = Math.min(100, Math.max(0, (currentSec / playbackState.durationSec) * 100));
-        fillEl.style.width = `${pct.toFixed(2)}%`;
-        totalEl.textContent = formatTime(playbackState.durationSec);
-      } else {
-        fillEl.style.width = "0%";
-        totalEl.textContent = playbackState.playing ? "재생 중" : "일시정지";
-      }
-
-      renderEqualizer(currentSec, nowMs);
-    }
-
-    function stopSyncLoop() {
-      if (syncRafId) {
-        cancelAnimationFrame(syncRafId);
-        syncRafId = null;
-      }
-    }
-
-    function startSyncLoop() {
-      stopSyncLoop();
-      const step = (perfNow) => {
-        const nowMs = Date.now();
-        tickProgressAndEq(nowMs);
-        if (playbackState.active && playbackState.playing) {
-          syncRafId = requestAnimationFrame(step);
-        } else {
-          syncRafId = null;
-        }
-      };
-      syncRafId = requestAnimationFrame(step);
-    }
-
-    function syncPlaybackProgress(val, isIdle) {
-      const playing = isTrackPlaying(val, isIdle);
-      const durationSec = normalizeDurationSec(val?.duration ?? val?.durationSec ?? val?.length);
-      const rawPos = val?.currentTime ?? val?.position ?? val?.elapsed;
-      let basePositionSec = 0;
-
-      if (typeof rawPos === "number" && Number.isFinite(rawPos) && rawPos >= 0) {
-        basePositionSec = rawPos > 10000 ? rawPos / 1000 : rawPos;
-      } else if (val?.startedAt) {
-        const startedMs = Number(val.startedAt);
-        if (Number.isFinite(startedMs) && startedMs > 0) {
-          const refMs = playing ? Date.now() : Number(val?.pausedAt ?? val?.updatedAt ?? Date.now());
-          basePositionSec = Math.max(0, (refMs - startedMs) / 1000);
-        }
-      } else if (!isIdle && playbackState.active) {
-        basePositionSec = getCurrentPositionSec();
-      }
-
-      if (durationSec > 0) {
-        basePositionSec = Math.min(durationSec, basePositionSec);
-      }
-
-      playbackState = {
-        active: !isIdle,
-        playing,
-        durationSec,
-        basePositionSec,
-        baseTimestampMs: Date.now()
-      };
-
-      tickProgressAndEq(Date.now());
-      if (!isIdle && playing) {
-        startSyncLoop();
-      } else {
-        stopSyncLoop();
-      }
-    }
-
-    function renderNowPlaying(rawTitle, val = {}) {
-      const nextText = (rawTitle || "").trim() || "재생 대기 중";
-      const titleEl = document.getElementById("now-title");
-      const wrapEl = document.getElementById("overlay-wrap");
-      if (!titleEl || !wrapEl) return;
-
-      const isIdle = nextText === "재생 대기 중" || nextText.startsWith("오버레이 주소에");
-      const playing = isTrackPlaying(val, isIdle);
-      wrapEl.classList.toggle("is-idle", isIdle);
-      wrapEl.classList.toggle("is-paused", !isIdle && !playing);
-
-      const changed = lastNowPlayingTitle !== null && lastNowPlayingTitle !== nextText;
-      lastNowPlayingTitle = nextText;
-      titleEl.textContent = nextText;
-      updateMarqueeState();
-      syncPlaybackProgress(val, isIdle);
-
-      if (changed && !isIdle) {
-        titleEl.classList.remove("is-changed");
-        wrapEl.classList.remove("is-track-flash");
-        void titleEl.offsetWidth;
-        titleEl.classList.add("is-changed");
-        wrapEl.classList.add("is-track-flash");
-
-        if (flashTimer) clearTimeout(flashTimer);
-        flashTimer = setTimeout(() => {
-          wrapEl.classList.remove("is-track-flash");
-          titleEl.classList.remove("is-changed");
-        }, 1100);
-      }
-    }
-
-    function renderQueue() {
-      const ul = document.getElementById("queue-list");
-      const countLabel = document.getElementById("queue-count-label");
-      const allPending = [...ytItems, ...liveItems]
-        .filter((i) => !i.completed)
-        .sort((a, b) => (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0));
-
-      if (countLabel) countLabel.textContent = `${allPending.length}곡`;
-
-      const combined = allPending.slice(0, 3);
-      if (!combined.length) {
-        ul.innerHTML = `<li class="empty">대기 중인 곡이 없습니다.</li>`;
-        return;
-      }
-
-      ul.innerHTML = "";
-      combined.forEach((item) => {
-        const li = document.createElement("li");
-        const isLive = item._type === "live";
-        li.innerHTML = `<span class="badge ${isLive ? "badge-live" : "badge-yt"}">${isLive ? "라이브" : "유튜브"}</span><span>${escapeHtml(item.memo || "")}</span>`;
-        ul.appendChild(li);
-      });
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-
-    function clearRouletteTimers() {
-      if (spinRafId) {
-        cancelAnimationFrame(spinRafId);
-        spinRafId = null;
-      }
-      if (returnToQueueTimer) {
-        clearTimeout(returnToQueueTimer);
-        returnToQueueTimer = null;
-      }
-    }
-
-    function showQueueView() {
-      clearRouletteTimers();
-      const mainEl = document.getElementById("roulette-main");
-      const trailEl = document.getElementById("roulette-trail");
-      if (mainEl) {
-        mainEl.style.transform = "";
-        mainEl.style.opacity = "";
-        mainEl.style.filter = "";
-      }
-      if (trailEl) {
-        trailEl.style.transform = "";
-        trailEl.style.opacity = "0";
-        trailEl.style.filter = "";
-      }
-      document.getElementById("overlay-wrap").classList.remove("is-roulette-mode");
-      document.getElementById("roulette-panel").classList.add("is-hidden");
-      document.getElementById("queue-panel").classList.remove("is-hidden");
-      updateMarqueeState();
-    }
-
-    function playOverlayRoulette(payload) {
-      if (!payload || !payload.spinId || payload.spinId === lastHandledSpinId) return;
-      const createdAt = Number(payload.createdAt || 0);
-      if (createdAt && Date.now() - createdAt > 10000) return;
-
-      lastHandledSpinId = payload.spinId;
-      clearRouletteTimers();
-
-      const wrap = document.getElementById("overlay-wrap");
-      const queuePanel = document.getElementById("queue-panel");
-      const roulettePanel = document.getElementById("roulette-panel");
-      const badge = document.getElementById("roulette-badge");
-      const sub = document.getElementById("roulette-sub");
-      const box = document.getElementById("roulette-box");
-      const mainEl = document.getElementById("roulette-main");
-      const trailEl = document.getElementById("roulette-trail");
-      const footer = document.getElementById("roulette-footer");
-
-      wrap.classList.add("is-roulette-mode");
-      queuePanel.classList.add("is-hidden");
-      roulettePanel.classList.remove("is-hidden");
-
-      box.classList.remove("is-won");
-      badge.textContent = "🎲 RANDOM ROULETTE";
-      sub.textContent = "추첨 중...";
-      footer.textContent = "랜덤 선곡을 고르는 중입니다";
-
-      const winner = String(payload.winnerTitle || "제목 없음");
-      const candidates = Array.isArray(payload.candidates) && payload.candidates.length
-        ? payload.candidates.map((c) => String(c))
-        : [winner];
-
-      const steps = Math.min(34, Math.max(20, candidates.length * 2));
-      const seq = [];
-      for (let i = 0; i < steps - 1; i++) {
-        let pick = candidates[Math.floor(Math.random() * candidates.length)];
-        if (candidates.length > 1 && pick === seq[seq.length - 1]) {
-          pick = candidates[(candidates.indexOf(pick) + 1) % candidates.length];
-        }
-        seq.push(pick);
-      }
-      seq.push(winner);
-
-      const duration = 3100;
-      const start = performance.now();
-      let prevTime = start;
-      let prevPos = 0;
-      const maxIdx = seq.length - 1;
-
-      function easeOutQuint(t) {
-        return 1 - Math.pow(1 - t, 5);
-      }
-
-      function tick(now) {
-        const dt = Math.max(0.001, (now - prevTime) / 1000);
-        prevTime = now;
-
-        const elapsed = now - start;
-        const p = Math.min(1, elapsed / duration);
-        const eased = easeOutQuint(p);
-        const exactPos = eased * maxIdx;
-
-        const speed = Math.abs(exactPos - prevPos) / dt;
-        prevPos = exactPos;
-
-        const idx = Math.min(maxIdx, Math.floor(exactPos));
-        const prevIdx = Math.max(0, idx - 1);
-        const frac = exactPos - idx;
-
-        const blurPx = Math.min(7.5, speed * 0.24);
-        const slideY = (0.5 - frac) * 24 * Math.min(1, speed * 0.08 + 0.25);
-
-        mainEl.textContent = seq[idx];
-        mainEl.style.transform = `translateY(${slideY.toFixed(2)}px)`;
-        mainEl.style.filter = `blur(0px ${blurPx.toFixed(2)}px)`;
-
-        if (blurPx > 0.6 && idx > 0) {
-          trailEl.textContent = seq[prevIdx];
-          trailEl.style.opacity = Math.min(0.55, blurPx * 0.08).toFixed(3);
-          trailEl.style.transform = `translateY(${(slideY - 18).toFixed(2)}px)`;
-          trailEl.style.filter = `blur(0px ${(blurPx * 1.35).toFixed(2)}px)`;
-        } else {
-          trailEl.style.opacity = "0";
-        }
-
-        if (p < 1) {
-          spinRafId = requestAnimationFrame(tick);
-          return;
-        }
-
-        spinRafId = null;
-        mainEl.textContent = winner;
-        mainEl.style.transform = "";
-        mainEl.style.opacity = "";
-        mainEl.style.filter = "";
-        trailEl.style.opacity = "0";
-        trailEl.style.transform = "";
-        trailEl.style.filter = "";
-
-        box.classList.add("is-won");
-        badge.textContent = "★ 당첨 곡 ★";
-        sub.textContent = "선곡 완료";
-        footer.textContent = winner;
-
-        returnToQueueTimer = setTimeout(() => {
-          showQueueView();
-        }, 3200);
-      }
-
-      mainEl.textContent = seq[0];
-      spinRafId = requestAnimationFrame(tick);
-    }
-
-    if (bjId) {
-      onValue(ref(db, `streamers/${bjId}/now_playing`), (snap) => {
-        const val = snap.val() || {};
-        renderNowPlaying(val.title || "", val);
-      });
-      onValue(ref(db, `streamers/${bjId}/requests_youtube`), (snap) => {
-        const val = snap.val();
-        ytItems = val ? Object.entries(val).map(([id, item]) => ({ id, _type: "yt", ...item })) : [];
-        renderQueue();
-      });
-      onValue(ref(db, `streamers/${bjId}/requests_live`), (snap) => {
-        const val = snap.val();
-        liveItems = val ? Object.entries(val).map(([id, item]) => ({ id, _type: "live", ...item })) : [];
-        renderQueue();
-      });
-      onValue(ref(db, `streamers/${bjId}/roulette_overlay`), (snap) => {
-        const val = snap.val();
-        if (val) playOverlayRoulette(val);
-      });
-    } else {
-      renderNowPlaying("오버레이 주소에 ?bj=아이디 를 확인해주세요");
-    }
-  </script>
-</body>
-</html>
+"""
+
+needle = "  </style>"
+if needle not in html:
+    raise RuntimeError("스타일 영역을 찾지 못했습니다.")
+html = html.replace(needle, override + "\n  </style>", 1)
+out.write_text(html, encoding="utf-8")
+print(f"완성: {out}")
+print(f"파일 크기: {out.stat().st_size:,} bytes")
