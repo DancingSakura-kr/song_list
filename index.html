@@ -31,7 +31,7 @@
       --border-strong: rgba(249, 168, 212, 0.50);
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -2854,6 +2854,27 @@
       showToast(`${label} 대기열을 전체 삭제했습니다.`);
     };
 
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+
+      const helper = document.createElement("textarea");
+      helper.value = text;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      helper.style.left = "-9999px";
+      document.body.appendChild(helper);
+      helper.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(helper);
+      if (!ok) {
+        throw new Error("클립보드 복사 실패");
+      }
+    }
+
     window.openGeminiWithPrompt = async function () {
       const basePrompt =
         '아래 노래 목록을 "가수 - 제목" 형식으로 한 줄에 하나씩만 정리해줘. 번호나 특수기호, 설명 없이 깔끔하게 txt로 복붙할 수 있게 줘.';
@@ -2861,13 +2882,13 @@
       const fullPrompt = rawInput ? `${basePrompt}\n\n${rawInput}` : `${basePrompt}\n\n`;
 
       try {
-        await navigator.clipboard.writeText(fullPrompt);
+        await copyTextToClipboard(fullPrompt);
         showToast("정리 프롬프트가 복사되었습니다! 제미나이 창에서 Ctrl+V 해주세요.");
       } catch {
         showToast("자동 복사에 실패했습니다. 문구를 직접 복사해주세요.");
       }
 
-      window.open("https://gemini.google.com/app", "_blank", "noopener");
+      window.location.href = "https://gemini.google.com/app";
     };
 
     function stripDecorations(text) {
