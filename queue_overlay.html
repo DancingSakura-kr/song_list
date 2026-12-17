@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>대기열 오버레이</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #fff5f9;
+      overflow: hidden;
+    }
+    .overlay-wrap {
+      width: 340px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(16, 10, 24, 0.78);
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+    }
+    .now-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #fbcfe8;
+      margin-bottom: 4px;
+    }
+    .now-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #ffffff;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(244, 114, 182, 0.22);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .queue-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #cbb3c7;
+      margin-bottom: 6px;
+    }
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: #f8e8f2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge {
+      flex-shrink: 0;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    .badge-yt {
+      background: rgba(255, 0, 51, 0.22);
+      color: #ff99ad;
+      border: 1px solid rgba(255, 0, 51, 0.4);
+    }
+    .badge-live {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+    .empty {
+      font-size: 0.8rem;
+      color: #cbb3c7;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay-wrap">
+    <div class="now-label">NOW PLAYING</div>
+    <div class="now-title" id="now-title">재생 대기 중</div>
+    <div class="queue-title">NEXT QUEUE</div>
+    <ul id="queue-list">
+      <li class="empty">대기 중인 곡이 없습니다.</li>
+    </ul>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDwLf3n5TvLE7-Da9vozLTY70uaH22sB_w",
+      authDomain: "soop-song-list.firebaseapp.com",
+      databaseURL: "https://soop-song-list-default-rtdb.firebaseio.com",
+      projectId: "soop-song-list",
+      storageBucket: "soop-song-list.firebasestorage.app",
+      messagingSenderId: "273925067388",
+      appId: "1:273925067388:web:9d6bc5f716b1c8f2146ff9",
+      measurementId: "G-Y4B6DFZF3X"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const bjId = (params.get("bj") || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+
+    let ytItems = [];
+    let liveItems = [];
+
+    function render() {
+      const ul = document.getElementById("queue-list");
+      const combined = [...ytItems, ...liveItems]
+        .filter((i) => !i.completed)
+        .sort((a, b) => (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0))
+        .slice(0, 5);
+
+      if (!combined.length) {
+        ul.innerHTML = `<li class="empty">대기 중인 곡이 없습니다.</li>`;
+        return;
+      }
+
+      ul.innerHTML = "";
+      combined.forEach((item) => {
+        const li = document.createElement("li");
+        const isLive = item._type === "live";
+        li.innerHTML = `<span class="badge ${isLive ? "badge-live" : "badge-yt"}">${isLive ? "라이브" : "유튜브"}</span><span>${escapeHtml(item.memo || "")}</span>`;
+        ul.appendChild(li);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    if (bjId) {
+      onValue(ref(db, `streamers/${bjId}/now_playing`), (snap) => {
+        const val = snap.val() || {};
+        document.getElementById("now-title").textContent = val.title || "재생 대기 중";
+      });
+      onValue(ref(db, `streamers/${bjId}/requests_youtube`), (snap) => {
+        const val = snap.val();
+        ytItems = val ? Object.entries(val).map(([id, item]) => ({ id, _type: "yt", ...item })) : [];
+        render();
+      });
+      onValue(ref(db, `streamers/${bjId}/requests_live`), (snap) => {
+        const val = snap.val();
+        liveItems = val ? Object.entries(val).map(([id, item]) => ({ id, _type: "live", ...item })) : [];
+        render();
+      });
+    }
+  </script>
+</body>
+</html>
