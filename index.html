@@ -971,6 +971,49 @@
       margin-top: 2px;
       accent-color: var(--accent);
     }
+
+    .memo-progress-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(14, 9, 22, 0.85);
+      border: 1px solid var(--border);
+    }
+    .memo-progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--sub);
+    }
+    .memo-progress-percent {
+      font-weight: 700;
+      color: var(--sakura-bright);
+      font-variant-numeric: tabular-nums;
+    }
+    .memo-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .memo-progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--sakura), var(--purple), #38bdf8);
+      box-shadow: 0 0 12px rgba(244, 114, 182, 0.45);
+      transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .memo-progress-box.is-applying .memo-progress-fill {
+      background: linear-gradient(90deg, var(--ok), #34d399, var(--sakura-bright));
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+    }
+
     .json-preview-box {
       background: rgba(8, 5, 13, 0.9);
       border: 1px solid var(--border);
@@ -1406,6 +1449,16 @@
         <span class="sub" id="parsed-song-summary" style="margin-left:auto;">인식된 곡: 0곡</span>
       </div>
 
+      <div class="memo-progress-box" id="memo-progress-box" aria-live="polite">
+        <div class="memo-progress-meta">
+          <span id="memo-progress-label">메모장 텍스트 입력 대기 중</span>
+          <span class="memo-progress-percent" id="memo-progress-percent">0%</span>
+        </div>
+        <div class="memo-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="memo-progress-track">
+          <div class="memo-progress-fill" id="memo-progress-fill"></div>
+        </div>
+      </div>
+
       <textarea
         id="memo-raw-input"
         oninput="updateJsonPreview()"
@@ -1642,6 +1695,7 @@
     let isTransitioningToDashboard = false;
     let currentCandidateContext = null;
     let editingSongId = null;
+    let isApplyingMemoSongs = false;
 
     let rouletteRafId = null;
     let rouletteCountdownInterval = null;
@@ -2806,15 +2860,15 @@
         .trim();
     }
 
-    function parseMemoTextToSongArray(rawText) {
+    function parseMemoTextToSongArrayWithStats(rawText) {
       const text = (rawText || "").trim();
-      if (!text) return [];
+      if (!text) return { songs: [], totalLines: 0, parsedCount: 0 };
 
       if (text.startsWith("[")) {
         try {
           const arr = JSON.parse(text);
           if (Array.isArray(arr)) {
-            return arr
+            const songs = arr
               .map((item) => {
                 if (typeof item === "string") {
                   const cleaned = stripDecorations(item);
@@ -2828,6 +2882,7 @@
                 return null;
               })
               .filter(Boolean);
+            return { songs, totalLines: arr.length, parsedCount: songs.length };
           }
         } catch {}
       }
@@ -2836,13 +2891,11 @@
       const includeArtist = prefixEl ? prefixEl.checked : true;
 
       const lines = text.split(/\r?\n/);
+      const nonEmptyLines = lines.map((l) => l.trim()).filter(Boolean);
       const results = [];
       let currentArtist = "";
 
-      for (const rawLine of lines) {
-        const trimmedRaw = rawLine.trim();
-        if (!trimmedRaw) continue;
-
+      for (const trimmedRaw of nonEmptyLines) {
         const artistMatch = trimmedRaw.match(/^★\s*(.+?)\s*★$/);
         if (artistMatch) {
           currentArtist = stripDecorations(artistMatch[1]);
@@ -2876,7 +2929,26 @@
         results.push({ title: finalTitle, videoId, tag: "", isFavorite: false });
       }
 
-      return results;
+      return { songs: results, totalLines: nonEmptyLines.length, parsedCount: results.length };
+    }
+
+    function parseMemoTextToSongArray(rawText) {
+      return parseMemoTextToSongArrayWithStats(rawText).songs;
+    }
+
+    function setMemoProgressBar(percent, labelText, isApplying = false) {
+      const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+      const box = document.getElementById("memo-progress-box");
+      const fill = document.getElementById("memo-progress-fill");
+      const label = document.getElementById("memo-progress-label");
+      const percentEl = document.getElementById("memo-progress-percent");
+      const track = document.getElementById("memo-progress-track");
+
+      if (box) box.classList.toggle("is-applying", Boolean(isApplying));
+      if (fill) fill.style.width = `${clamped}%`;
+      if (label && typeof labelText === "string") label.textContent = labelText;
+      if (percentEl) percentEl.textContent = `${clamped}%`;
+      if (track) track.setAttribute("aria-valuenow", String(clamped));
     }
 
     function getSelectedImportMode() {
@@ -2886,16 +2958,19 @@
 
     window.openMemoImportModal = function () {
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+      isApplyingMemoSongs = false;
       document.getElementById("memo-import-modal").classList.add("is-open");
       updateJsonPreview();
       document.getElementById("memo-raw-input").focus();
     };
 
     window.closeMemoImportModal = function () {
+      if (isApplyingMemoSongs) return;
       document.getElementById("memo-import-modal").classList.remove("is-open");
     };
 
     window.fillSampleMemoText = function () {
+      setMemoProgressBar(35, "예시 메모장 텍스트 채우는 중...", false);
       document.getElementById("memo-raw-input").value =
         "★샤프★\n♩연극이 끝난 후\n\n★윤하★\n♬사건의 지평선\n♬오르트구름";
       updateJsonPreview();
@@ -2908,7 +2983,9 @@
       input.onchange = async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
+        setMemoProgressBar(25, `'${file.name}' 파일 읽는 중...`, false);
         const text = await file.text();
+        setMemoProgressBar(65, `'${file.name}' 텍스트 분석 중...`, false);
         document.getElementById("memo-raw-input").value = text;
         updateJsonPreview();
         showToast(`'${file.name}' 내용을 불러왔습니다.`);
@@ -2920,15 +2997,37 @@
       const raw = document.getElementById("memo-raw-input").value;
       const skipDup = document.getElementById("skip-duplicate-songs").checked;
       const mode = getSelectedImportMode();
-      let parsed = parseMemoTextToSongArray(raw);
+      const { songs: rawParsed, totalLines } = parseMemoTextToSongArrayWithStats(raw);
+
+      let parsed = rawParsed;
+      let skippedCount = 0;
 
       if (mode === "keep" && skipDup) {
         const existingTitles = new Set(allSongs.map((s) => (s.title || "").trim().toLowerCase()));
-        parsed = parsed.filter((item) => !existingTitles.has(item.title.toLowerCase()));
+        parsed = rawParsed.filter((item) => {
+          const isDup = existingTitles.has(item.title.toLowerCase());
+          if (isDup) skippedCount++;
+          return !isDup;
+        });
       }
 
       document.getElementById("parsed-song-summary").textContent = `적용 대상: ${parsed.length}곡`;
       document.getElementById("memo-json-preview").textContent = JSON.stringify(parsed, null, 2);
+
+      if (!isApplyingMemoSongs) {
+        if (!raw.trim()) {
+          setMemoProgressBar(0, "메모장 텍스트 입력 대기 중", false);
+        } else if (!rawParsed.length) {
+          setMemoProgressBar(15, `입력 ${totalLines}줄 확인 · 변환할 곡을 찾는 중`, false);
+        } else if (parsed.length === 0 && skippedCount > 0) {
+          setMemoProgressBar(100, `인식 ${rawParsed.length}곡 · 중복 ${skippedCount}곡 제외됨`, false);
+        } else {
+          const ratio = Math.min(100, Math.round((parsed.length / Math.max(1, rawParsed.length)) * 100));
+          const dupNote = skippedCount > 0 ? ` (중복 ${skippedCount}곡 제외)` : "";
+          setMemoProgressBar(ratio, `JSON 변환 완료 · ${parsed.length}곡 준비됨${dupNote}`, false);
+        }
+      }
+
       return parsed;
     };
 
@@ -2946,6 +3045,8 @@
 
     window.applyConvertedMemoSongs = async function () {
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+      if (isApplyingMemoSongs) return;
+
       const mode = getSelectedImportMode();
       const parsed = updateJsonPreview();
 
@@ -2957,13 +3058,22 @@
       }
 
       const btn = document.getElementById("btn-apply-memo-json");
+      isApplyingMemoSongs = true;
       btn.disabled = true;
       btn.textContent = "적용 중...";
+      setMemoProgressBar(5, "노래책 반영 준비 중...", true);
 
       try {
-        if (mode === "replace") await remove(songsRef);
+        if (mode === "replace") {
+          setMemoProgressBar(15, "기존 노래 목록 정리 중...", true);
+          await remove(songsRef);
+        }
+
+        const total = parsed.length;
         const baseTime = Date.now();
-        for (let i = 0; i < parsed.length; i++) {
+        const startPercent = mode === "replace" ? 20 : 10;
+
+        for (let i = 0; i < total; i++) {
           const item = parsed[i];
           await push(songsRef, {
             title: item.title,
@@ -2972,14 +3082,24 @@
             isFavorite: Boolean(item.isFavorite),
             createdAt: baseTime + i
           });
+          const stepPercent = startPercent + ((i + 1) / Math.max(1, total)) * (100 - startPercent);
+          setMemoProgressBar(stepPercent, `노래책 반영 중 (${i + 1}/${total}곡)`, true);
         }
-        showToast(mode === "replace" ? `기존 곡 삭제 후 ${parsed.length}곡으로 적용 완료` : `기존 곡 유지 · ${parsed.length}곡 추가 완료`);
-        closeMemoImportModal();
+
+        setMemoProgressBar(100, `노래책 적용 완료 (${total}곡)`, true);
+        showToast(mode === "replace" ? `기존 곡 삭제 후 ${total}곡으로 적용 완료` : `기존 곡 유지 · ${total}곡 추가 완료`);
+        setTimeout(() => {
+          isApplyingMemoSongs = false;
+          btn.disabled = false;
+          btn.textContent = "노래책에 적용";
+          document.getElementById("memo-import-modal").classList.remove("is-open");
+        }, 280);
       } catch {
-        showToast("노래책 적용 중 오류가 발생했습니다.");
-      } finally {
+        isApplyingMemoSongs = false;
         btn.disabled = false;
         btn.textContent = "노래책에 적용";
+        setMemoProgressBar(0, "적용 중 오류가 발생했습니다", false);
+        showToast("노래책 적용 중 오류가 발생했습니다.");
       }
     };
 
