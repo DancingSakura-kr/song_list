@@ -1,47 +1,451 @@
-function formatMinSec(sec) {
-  const s = Math.max(0, Math.floor(Number(sec) || 0));
-  const mins = Math.floor(s / 60);
-  const secs = s % 60;
-  return `${mins}:${String(secs).padStart(2, "0")}`;
-}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>대기열 & 재생바 오버레이</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <style>
+    :root {
+      --bg-card: rgba(16, 10, 24, 0.86);
+      --bg-row: rgba(28, 17, 40, 0.82);
+      --border: rgba(244, 114, 182, 0.28);
+      --border-strong: rgba(249, 168, 212, 0.55);
+      --text: #fff5f9;
+      --sub: #cbb3c7;
+      --sakura: #f472b6;
+      --sakura-bright: #fbcfe8;
+      --purple: #a855f7;
+      --live: #34d399;
+    }
 
-// now_playing 스냅샷 데이터(data)를 받아 화면을 갱신하는 예시
-let latestNowPlaying = null;
+    * { box-sizing: border-box; }
 
-function renderProgressBar(data) {
-  const barFillEl = document.getElementById("progress-fill"); // 실제 재생바 채움 요소 ID로 변경
-  const curTimeEl = document.getElementById("current-time");  // 현재 시간(분:초) 요소 ID로 변경
-  const totalTimeEl = document.getElementById("total-time");  // 전체 길이(분:초) 요소 ID로 변경
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: transparent;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
 
-  if (!data || !data.title || data.title === "재생 대기 중") {
-    if (barFillEl) barFillEl.style.width = "0%";
-    if (curTimeEl) curTimeEl.textContent = "0:00";
-    if (totalTimeEl) totalTimeEl.textContent = "0:00";
-    return;
-  }
+    .overlay-shell {
+      width: 440px;
+      max-width: calc(100vw - 24px);
+      margin: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
-  const duration = Math.max(0, Number(data.duration) || 0);
-  let elapsed = Math.max(0, Number(data.currentTime) || 0);
+    .now-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(244, 114, 182, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
-  if (data.isPlaying && data.updatedAt) {
-    const deltaSec = Math.max(0, (Date.now() - Number(data.updatedAt)) / 1000);
-    elapsed += deltaSec;
-  }
+    .now-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
-  if (duration > 0) {
-    elapsed = Math.min(elapsed, duration);
-  }
+    .now-meta {
+      min-width: 0;
+      flex: 1;
+    }
 
-  const ratio = duration > 0 ? Math.min(100, Math.max(0, (elapsed / duration) * 100)) : 0;
+    .now-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--sakura-bright);
+      margin-bottom: 3px;
+    }
 
-  if (barFillEl) barFillEl.style.width = `${ratio.toFixed(2)}%`;
-  if (curTimeEl) curTimeEl.textContent = formatMinSec(elapsed);
-  if (totalTimeEl) totalTimeEl.textContent = formatMinSec(duration);
-}
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--sub);
+      opacity: 0.5;
+    }
+    .now-card.is-playing .status-dot {
+      background: #34d399;
+      opacity: 1;
+      box-shadow: 0 0 10px #34d399;
+    }
 
-// 100ms마다 재생바와 분:초를 부드럽게 갱신
-setInterval(() => {
-  if (latestNowPlaying) {
-    renderProgressBar(latestNowPlaying);
-  }
-}, 100);
+    .now-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 26px;
+      padding: 4px 7px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(249, 168, 212, 0.22);
+      flex-shrink: 0;
+    }
+
+    .eq-bar {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--sakura-bright), var(--sakura), var(--purple));
+      transform-origin: bottom;
+      transition: height 0.08s linear, opacity 0.2s ease;
+      opacity: 0.45;
+    }
+    .now-card.is-playing .eq-bar {
+      opacity: 1;
+    }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--sakura-bright), var(--sakura), var(--purple));
+      box-shadow: 0 0 12px rgba(244, 114, 182, 0.55);
+      transition: width 0.1s linear;
+    }
+
+    .time-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .queue-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .queue-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--sakura-bright);
+    }
+
+    .queue-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow: hidden;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-row);
+      border: 1px solid rgba(244, 114, 182, 0.16);
+      font-size: 0.84rem;
+    }
+
+    .queue-song {
+      min-width: 0;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+
+    .queue-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      background: rgba(244, 114, 182, 0.18);
+      color: var(--sakura-bright);
+    }
+    .queue-tag.is-live {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--live);
+    }
+
+    .empty-msg {
+      font-size: 0.8rem;
+      color: var(--sub);
+      padding: 6px 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay-shell">
+    <div class="now-card" id="now-card">
+      <div class="now-top">
+        <div class="now-meta">
+          <div class="now-badge">
+            <span class="status-dot"></span>
+            <span id="now-state-label">STANDBY</span>
+          </div>
+          <div class="now-title" id="now-title">재생 대기 중</div>
+        </div>
+        <div class="eq-bars" id="eq-bars" aria-hidden="true">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="time-row">
+          <span id="current-time">0:00</span>
+          <span id="total-time">0:00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="queue-card">
+      <div class="queue-head">
+        <span>대기열</span>
+        <span id="queue-count">0곡</span>
+      </div>
+      <ul class="queue-list" id="queue-list"></ul>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDwLf3n5TvLE7-Da9vozLTY70uaH22sB_w",
+      authDomain: "soop-song-list.firebaseapp.com",
+      databaseURL: "https://soop-song-list-default-rtdb.firebaseio.com",
+      projectId: "soop-song-list",
+      storageBucket: "soop-song-list.firebasestorage.app",
+      messagingSenderId: "273925067388",
+      appId: "1:273925067388:web:9d6bc5f716b1c8f2146ff9",
+      measurementId: "G-Y4B6DFZF3X"
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const bjId = (params.get("bj") || "").trim();
+
+    const nowCardEl = document.getElementById("now-card");
+    const stateLabelEl = document.getElementById("now-state-label");
+    const titleEl = document.getElementById("now-title");
+    const fillEl = document.getElementById("progress-fill");
+    const curTimeEl = document.getElementById("current-time");
+    const totalTimeEl = document.getElementById("total-time");
+    const queueListEl = document.getElementById("queue-list");
+    const queueCountEl = document.getElementById("queue-count");
+    const eqBarEls = Array.from(document.querySelectorAll("#eq-bars .eq-bar"));
+
+    let nowData = null;
+    let ytItems = [];
+    let liveItems = [];
+
+    function formatMinSec(sec) {
+      const total = Math.max(0, Math.floor(Number(sec) || 0));
+      const mins = Math.floor(total / 60);
+      const secs = total % 60;
+      return `${mins}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function getComputedPlayback(data, nowMs = Date.now()) {
+      const rawTitle = String(data?.title || "").trim();
+      const hasActiveTitle = Boolean(rawTitle && rawTitle !== "재생 대기 중");
+      if (!data || !hasActiveTitle) {
+        return {
+          title: "재생 대기 중",
+          isActive: false,
+          isPlaying: false,
+          duration: 0,
+          currentTime: 0,
+          ratio: 0
+        };
+      }
+
+      const duration = Math.max(0, Number(data.duration) || 0);
+      let currentTime = Math.max(0, Number(data.currentTime) || 0);
+      const isPlaying = Boolean(data.isPlaying);
+
+      if (isPlaying && data.updatedAt) {
+        const elapsedSinceSync = Math.max(0, (nowMs - Number(data.updatedAt)) / 1000);
+        currentTime += elapsedSinceSync;
+      }
+
+      if (duration > 0) {
+        currentTime = Math.min(currentTime, duration);
+      }
+
+      const ratio = duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
+
+      return {
+        title: rawTitle,
+        isActive: true,
+        isPlaying,
+        duration,
+        currentTime,
+        ratio
+      };
+    }
+
+    function renderEqualizer(playback, nowMs) {
+      if (!playback.isActive || !playback.isPlaying) {
+        eqBarEls.forEach((bar) => {
+          bar.style.height = "4px";
+        });
+        return;
+      }
+
+      const beatPhase = nowMs * 0.0085 + playback.currentTime * 1.4;
+      eqBarEls.forEach((bar, idx) => {
+        const waveA = Math.sin(beatPhase + idx * 0.75) * 0.5 + 0.5;
+        const waveB = Math.cos(beatPhase * 1.45 - idx * 0.55) * 0.5 + 0.5;
+        const level = Math.min(1, Math.max(0.18, waveA * 0.65 + waveB * 0.35));
+        const px = Math.round(4 + level * 18);
+        bar.style.height = `${px}px`;
+      });
+    }
+
+    function renderOverlayFrame(nowMs = Date.now()) {
+      const pb = getComputedPlayback(nowData, nowMs);
+
+      nowCardEl.classList.toggle("is-playing", pb.isActive && pb.isPlaying);
+      stateLabelEl.textContent = !pb.isActive
+        ? "STANDBY"
+        : (pb.isPlaying ? "NOW PLAYING" : "PAUSED");
+      titleEl.textContent = pb.title;
+
+      fillEl.style.width = `${pb.ratio.toFixed(2)}%`;
+      curTimeEl.textContent = formatMinSec(pb.currentTime);
+      totalTimeEl.textContent = formatMinSec(pb.duration);
+
+      renderEqualizer(pb, nowMs);
+    }
+
+    function renderQueueList() {
+      const merged = [
+        ...ytItems.filter((x) => !x.completed).map((x) => ({ ...x, kind: "유튜브" })),
+        ...liveItems.filter((x) => !x.completed).map((x) => ({ ...x, kind: "라이브" }))
+      ].sort((a, b) => (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0));
+
+      queueCountEl.textContent = `${merged.length}곡`;
+      queueListEl.innerHTML = "";
+
+      if (!merged.length) {
+        queueListEl.innerHTML = `<li class="empty-msg">대기 중인 곡이 없습니다.</li>`;
+        return;
+      }
+
+      merged.slice(0, 6).forEach((item, idx) => {
+        const li = document.createElement("li");
+        li.className = "queue-item";
+        const isLive = item.kind === "라이브";
+        li.innerHTML = `
+          <span class="queue-song">${idx + 1}. ${escapeHtml(item.memo || "")}</span>
+          <span class="queue-tag ${isLive ? "is-live" : ""}">${item.kind}</span>
+        `;
+        queueListEl.appendChild(li);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    if (!bjId) {
+      titleEl.textContent = "bj 파라미터가 없습니다 (?bj=...)";
+    } else {
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      onValue(ref(db, `streamers/${bjId}/now_playing`), (snap) => {
+        nowData = snap.val() || null;
+        renderOverlayFrame();
+      });
+
+      onValue(ref(db, `streamers/${bjId}/requests_youtube`), (snap) => {
+        const val = snap.val();
+        ytItems = val ? Object.values(val) : [];
+        renderQueueList();
+      });
+
+      onValue(ref(db, `streamers/${bjId}/requests_live`), (snap) => {
+        const val = snap.val();
+        liveItems = val ? Object.values(val) : [];
+        renderQueueList();
+      });
+    }
+
+    setInterval(() => {
+      renderOverlayFrame(Date.now());
+    }, 80);
+  </script>
+</body>
+</html>
