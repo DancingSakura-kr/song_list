@@ -92,6 +92,26 @@
         0 0 42px rgba(244, 114, 182, 0.36);
     }
 
+    .overlay-wrap.is-roulette-won {
+      border-color: #fbcfe8;
+      animation: wrapWinGlow 1.3s ease-in-out infinite alternate;
+    }
+
+    @keyframes wrapWinGlow {
+      0% {
+        box-shadow:
+          0 16px 44px rgba(0, 0, 0, 0.68),
+          0 0 34px rgba(244, 114, 182, 0.55),
+          0 0 60px rgba(168, 85, 247, 0.32);
+      }
+      100% {
+        box-shadow:
+          0 18px 48px rgba(0, 0, 0, 0.72),
+          0 0 48px rgba(251, 207, 232, 0.80),
+          0 0 78px rgba(236, 72, 153, 0.45);
+      }
+    }
+
     .view-panel {
       position: relative;
       z-index: 1;
@@ -481,11 +501,25 @@
       letter-spacing: 0.08em;
       color: #fbcfe8;
       text-shadow: 0 0 14px rgba(244, 114, 182, 0.65);
+      transition: transform 0.25s ease, color 0.25s ease, text-shadow 0.25s ease;
+    }
+
+    .roulette-badge.is-won-badge {
+      color: #fef08a;
+      text-shadow: 0 0 14px rgba(250, 204, 21, 0.75), 0 0 24px rgba(244, 114, 182, 0.75);
+      animation: badgeCelebration 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes badgeCelebration {
+      0% { transform: scale(0.75) rotate(-5deg); }
+      60% { transform: scale(1.16) rotate(3deg); }
+      100% { transform: scale(1.04) rotate(0deg); }
     }
 
     .roulette-sub {
       font-size: 0.7rem;
       color: #e9d5ff;
+      font-weight: 700;
     }
 
     .roulette-box {
@@ -505,6 +539,32 @@
       transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
+    .roulette-box.is-won {
+      border-color: #fef08a;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(251, 207, 232, 0.38), rgba(236, 72, 153, 0.24) 48%, rgba(36, 14, 58, 0.96) 88%);
+      box-shadow:
+        0 0 28px rgba(244, 114, 182, 0.55),
+        0 0 46px rgba(168, 85, 247, 0.35),
+        inset 0 0 24px rgba(254, 240, 138, 0.22);
+      animation: winBoxFlash 0.85s ease-out forwards;
+    }
+
+    @keyframes winBoxFlash {
+      0% { transform: scale(0.95); filter: brightness(1.45); }
+      55% { transform: scale(1.025); filter: brightness(1.15); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    .roulette-fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
     .roulette-trail {
       position: absolute;
       inset: 0;
@@ -522,6 +582,7 @@
       text-overflow: ellipsis;
       will-change: transform, opacity, filter;
       opacity: 0;
+      z-index: 1;
     }
 
     .roulette-main-viewport {
@@ -534,6 +595,7 @@
     }
 
     .roulette-main {
+      position: relative;
       display: inline-block;
       font-size: 0.98rem;
       font-weight: 800;
@@ -543,10 +605,33 @@
     }
 
     .roulette-box.is-won .roulette-main {
-      font-size: 0.94rem;
-      color: #ffffff;
-      text-shadow: 0 0 10px rgba(255, 255, 255, 0.38);
-      filter: none;
+      font-size: 1.02rem;
+      font-weight: 900;
+      background: linear-gradient(
+        110deg,
+        #ffffff 0%,
+        #fbcfe8 32%,
+        #fef08a 50%,
+        #f9a8d4 68%,
+        #ffffff 100%
+      );
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 12px rgba(244, 114, 182, 0.72));
+      animation: winTitlePop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards, winShimmer 2.2s linear 0.35s infinite;
+    }
+
+    @keyframes winTitlePop {
+      0% { transform: scale(0.72) translateY(8px); opacity: 0.2; }
+      65% { transform: scale(1.13) translateY(-1px); opacity: 1; }
+      100% { transform: scale(1.03) translateY(0); opacity: 1; }
+    }
+
+    @keyframes winShimmer {
+      0% { background-position: 180% 0; }
+      100% { background-position: -40% 0; }
     }
 
     .roulette-box.is-won .roulette-trail {
@@ -566,14 +651,14 @@
     .roulette-footer {
       display: inline-block;
       font-size: 0.76rem;
-      font-weight: 600;
+      font-weight: 700;
       color: #fbcfe8;
       white-space: nowrap;
     }
 
-    @keyframes winPop {
-      0% { transform: scale(0.98); }
-      100% { transform: scale(1); }
+    .roulette-footer.is-won-footer {
+      color: #fef08a;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
     }
   </style>
 </head>
@@ -647,6 +732,7 @@
         <span class="roulette-sub" id="roulette-sub">추첨 중...</span>
       </div>
       <div class="roulette-box" id="roulette-box">
+        <canvas class="roulette-fx-canvas" id="roulette-fx-canvas"></canvas>
         <div class="roulette-trail" id="roulette-trail"></div>
         <div class="roulette-main-viewport" id="roulette-main-viewport">
           <div class="roulette-main" id="roulette-main">두근두근...</div>
@@ -688,6 +774,7 @@
     let flashTimer = null;
     let lastHandledSpinId = null;
     let spinRafId = null;
+    let winFxRafId = null;
     let returnToQueueTimer = null;
     let syncRafId = null;
 
@@ -847,7 +934,7 @@
 
     function startSyncLoop() {
       stopSyncLoop();
-      const step = (perfNow) => {
+      const step = () => {
         const nowMs = Date.now();
         tickProgressAndEq(nowMs);
         if (playbackState.active && playbackState.playing) {
@@ -971,6 +1058,154 @@
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
+    function stopWinCelebrationCanvas() {
+      if (winFxRafId) {
+        cancelAnimationFrame(winFxRafId);
+        winFxRafId = null;
+      }
+      const canvas = document.getElementById("roulette-fx-canvas");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function startWinCelebrationCanvas() {
+      stopWinCelebrationCanvas();
+      const canvas = document.getElementById("roulette-fx-canvas");
+      const box = document.getElementById("roulette-box");
+      if (!canvas || !box) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = box.getBoundingClientRect();
+      const width = Math.max(120, rect.width || 356);
+      const height = Math.max(60, rect.height || 104);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const colors = ["#fbcfe8", "#f472b6", "#fef08a", "#c084fc", "#67e8f9", "#ffffff"];
+
+      const particles = Array.from({ length: 42 }, (_, idx) => {
+        const angle = (Math.PI * 2 * idx) / 42 + (Math.random() - 0.5) * 0.25;
+        const speed = 1.4 + Math.random() * 3.4;
+        return {
+          x: cx + (Math.random() - 0.5) * 28,
+          y: cy + (Math.random() - 0.5) * 14,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.5,
+          size: 2.2 + Math.random() * 3.2,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.18,
+          life: 0,
+          maxLife: 45 + Math.random() * 45,
+          color: colors[idx % colors.length],
+          shape: idx % 3 === 0 ? "star" : idx % 3 === 1 ? "petal" : "spark"
+        };
+      });
+
+      const rings = [
+        { r: 8, maxR: Math.max(width, height) * 0.72, alpha: 0.9, delay: 0 },
+        { r: 4, maxR: Math.max(width, height) * 0.85, alpha: 0.75, delay: 140 }
+      ];
+
+      const bornAt = performance.now();
+
+      function drawStar4(x, y, radius, rot) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? radius * 1.45 : radius * 0.42;
+          const a = (Math.PI / 4) * i;
+          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawPetal(x, y, radius, rot) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radius * 1.2, radius * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function frame(now) {
+        ctx.clearRect(0, 0, width, height);
+        const elapsed = now - bornAt;
+
+        for (const ring of rings) {
+          if (elapsed < ring.delay) continue;
+          const p = Math.min(1, (elapsed - ring.delay) / 680);
+          const eased = 1 - Math.pow(1 - p, 3);
+          const curR = ring.r + (ring.maxR - ring.r) * eased;
+          const curAlpha = ring.alpha * (1 - eased);
+          if (curAlpha > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = curAlpha;
+            ctx.strokeStyle = "#fbcfe8";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, curR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        let anyAlive = false;
+        for (const pt of particles) {
+          pt.life += 1;
+          if (pt.life > pt.maxLife) continue;
+          anyAlive = true;
+
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vx *= 0.965;
+          pt.vy = pt.vy * 0.965 + 0.035;
+          pt.rot += pt.vRot;
+
+          const fade = 1 - pt.life / pt.maxLife;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, fade);
+          ctx.fillStyle = pt.color;
+          ctx.shadowColor = pt.color;
+          ctx.shadowBlur = 8;
+
+          if (pt.shape === "star") {
+            drawStar4(pt.x, pt.y, pt.size, pt.rot);
+          } else if (pt.shape === "petal") {
+            drawPetal(pt.x, pt.y, pt.size, pt.rot);
+          } else {
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.size * 0.72, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        if (anyAlive || elapsed < 850) {
+          winFxRafId = requestAnimationFrame(frame);
+        } else {
+          winFxRafId = null;
+          ctx.clearRect(0, 0, width, height);
+        }
+      }
+
+      winFxRafId = requestAnimationFrame(frame);
+    }
+
     function clearRouletteTimers() {
       if (spinRafId) {
         cancelAnimationFrame(spinRafId);
@@ -980,12 +1215,15 @@
         clearTimeout(returnToQueueTimer);
         returnToQueueTimer = null;
       }
+      stopWinCelebrationCanvas();
     }
 
     function showQueueView() {
       clearRouletteTimers();
       const mainEl = document.getElementById("roulette-main");
       const trailEl = document.getElementById("roulette-trail");
+      const badgeEl = document.getElementById("roulette-badge");
+      const footerEl = document.getElementById("roulette-footer");
       if (mainEl) {
         mainEl.style.transform = "";
         mainEl.style.opacity = "";
@@ -997,7 +1235,10 @@
         trailEl.style.opacity = "0";
         trailEl.style.filter = "";
       }
-      document.getElementById("overlay-wrap").classList.remove("is-roulette-mode");
+      if (badgeEl) badgeEl.classList.remove("is-won-badge");
+      if (footerEl) footerEl.classList.remove("is-won-footer");
+      const wrap = document.getElementById("overlay-wrap");
+      wrap.classList.remove("is-roulette-mode", "is-roulette-won");
       document.getElementById("roulette-panel").classList.add("is-hidden");
       document.getElementById("queue-panel").classList.remove("is-hidden");
       updateMarqueeState();
@@ -1023,10 +1264,13 @@
       const footerViewport = document.getElementById("roulette-footer-viewport");
 
       wrap.classList.add("is-roulette-mode");
+      wrap.classList.remove("is-roulette-won");
       queuePanel.classList.add("is-hidden");
       roulettePanel.classList.remove("is-hidden");
 
       box.classList.remove("is-won");
+      badge.classList.remove("is-won-badge");
+      footer.classList.remove("is-won-footer");
       mainEl.classList.remove("is-scrolling");
       footer.classList.remove("is-scrolling");
       badge.textContent = "🎲 RANDOM ROULETTE";
@@ -1105,10 +1349,15 @@
         trailEl.style.transform = "";
         trailEl.style.filter = "";
 
+        wrap.classList.add("is-roulette-won");
         box.classList.add("is-won");
-        badge.textContent = "★ 당첨 곡 ★";
-        sub.textContent = "선곡 완료";
-        footer.textContent = winner;
+        badge.classList.add("is-won-badge");
+        footer.classList.add("is-won-footer");
+        badge.textContent = "✨ 당첨 확정 ✨";
+        sub.textContent = "선곡 완료!";
+        footer.textContent = `🎉 ${winner}`;
+
+        startWinCelebrationCanvas();
 
         applyHorizontalMarquee(footerViewport, footer, {
           threshold: 1,
