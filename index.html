@@ -3378,7 +3378,10 @@
     let errorSkipTimer = null;
     let playbackSyncTimer = null;
     let advanceLockTimer = null;
+    let seekReleaseTimer = null;
     let isAdvancingTrack = false;
+    let isSeekingTimeline = false;
+    let lastSeekAt = 0;
     let lastPlayedVideoId = "";
     let currentTrackLabel = "";
     let lastSyncedTrackTitle = null;
@@ -3402,6 +3405,37 @@
     const tag = document.createElement("script");
     tag.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(tag);
+
+    function markTimelineSeeking() {
+      isSeekingTimeline = true;
+      lastSeekAt = Date.now();
+      if (errorSkipTimer) {
+        clearTimeout(errorSkipTimer);
+        errorSkipTimer = null;
+      }
+      if (seekReleaseTimer) {
+        clearTimeout(seekReleaseTimer);
+      }
+      seekReleaseTimer = setTimeout(() => {
+        isSeekingTimeline = false;
+        seekReleaseTimer = null;
+      }, 1200);
+    }
+
+    (function bindTimelineSeekGuards() {
+      const playerBox = document.querySelector(".player-box");
+      if (!playerBox) return;
+      ["pointerdown", "mousedown", "touchstart", "wheel"].forEach((evtName) => {
+        playerBox.addEventListener(evtName, () => {
+          markTimelineSeeking();
+        }, { passive: true });
+      });
+      window.addEventListener("blur", () => {
+        if (document.activeElement && playerBox.contains(document.activeElement)) {
+          markTimelineSeeking();
+        }
+      });
+    })();
 
     function lockTrackAdvance(ms = 900) {
       isAdvancingTrack = true;
@@ -3513,10 +3547,16 @@
           onStateChange: (e) => {
             if (e.data === YT.PlayerState.ENDED) {
               stopPlaybackSyncLoop();
+              const justSeeked = isSeekingTimeline || (Date.now() - lastSeekAt < 1200);
+              if (justSeeked) {
+                isSeekingTimeline = false;
+                return;
+              }
               if (!isAdvancingTrack) {
                 markFinishedAndAdvance(true, isAutoAdvanceEnabled);
               }
             } else if (e.data === YT.PlayerState.PLAYING) {
+              isSeekingTimeline = false;
               const info = typeof ytPlayer.getVideoData === "function" ? ytPlayer.getVideoData() : null;
               if (info && info.video_id) {
                 if (
@@ -3548,10 +3588,16 @@
               stopPlaybackSyncLoop();
               pushPlaybackProgressToOverlay(false, true);
             } else if (e.data === YT.PlayerState.BUFFERING || e.data === YT.PlayerState.CUED) {
+              if (isSeekingTimeline || (Date.now() - lastSeekAt < 1200)) {
+                markTimelineSeeking();
+              }
               pushPlaybackProgressToOverlay(false, true);
             }
           },
           onError: (e) => {
+            if (isSeekingTimeline || (Date.now() - lastSeekAt < 1200)) {
+              return;
+            }
             stopPlaybackSyncLoop();
             const code = e?.data;
             const msg = (code === 101 || code === 150)
@@ -3560,7 +3606,7 @@
             if (window.showToast) window.showToast(msg);
             if (errorSkipTimer) clearTimeout(errorSkipTimer);
             errorSkipTimer = setTimeout(() => {
-              if (!isAdvancingTrack) {
+              if (!isAdvancingTrack && !isSeekingTimeline) {
                 markFinishedAndAdvance(true, isAutoAdvanceEnabled);
               }
             }, 1500);
@@ -3773,6 +3819,7 @@
         clearTimeout(errorSkipTimer);
         errorSkipTimer = null;
       }
+      isSeekingTimeline = false;
       lockTrackAdvance(900);
       isPlayingAutoMix = false;
       if (reqId) {
