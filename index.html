@@ -1392,8 +1392,8 @@
           <span class="sub">노래책 백업 및 복원</span>
           <div class="actions">
             <button class="ok mini" onclick="openMemoImportModal()">메모장 → JSON 적용</button>
-            <button class="ghost mini" onclick="exportSongsJson()">JSON 내보내기</button>
-            <button class="ghost mini" onclick="importSongsJson()">JSON 불러오기</button>
+            <button class="ghost mini" onclick="exportSongsTxt()">TXT 내보내기</button>
+            <button class="ghost mini" onclick="importSongsTxt()">TXT 불러오기</button>
           </div>
         </div>
       </div>
@@ -3161,53 +3161,58 @@
       }
     };
 
-    window.exportSongsJson = function () {
+    window.exportSongsTxt = function () {
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
-      const data = allSongs.map(({ title, videoId, tag, isFavorite }) => ({
-        title,
-        videoId: videoId || "",
-        tag: tag || "",
-        isFavorite: Boolean(isFavorite)
-      }));
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const lines = allSongs.map((s) => (s.title || "").trim()).filter(Boolean);
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `${activeBjId || "user"}_songbook.json`;
+      a.download = `${activeBjId || "user"}_songbook.txt`;
       a.click();
       URL.revokeObjectURL(a.href);
+      showToast(`TXT 파일로 ${lines.length}곡 내보내기 완료`);
     };
 
-    window.importSongsJson = function () {
+    window.importSongsTxt = function () {
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
       const keepExisting = confirm("기존 등록된 노래를 유지한 채 불러올까요?\n\n[확인] 기존 노래 유지 + 추가\n[취소] 기존 노래 삭제 후 새로 적용");
       const input = document.createElement("input");
       input.type = "file";
-      input.accept = "application/json";
+      input.accept = ".txt,text/plain";
       input.onchange = async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
         try {
           const text = await file.text();
-          const parsed = JSON.parse(text);
-          if (!Array.isArray(parsed)) throw new Error("배열 형식이 아닙니다.");
+          const { songs: parsed } = parseMemoTextToSongArrayWithStats(text);
+          if (!parsed.length) throw new Error("불러올 곡이 없습니다.");
+
           if (!keepExisting) await remove(songsRef);
+
+          const existingSet = keepExisting
+            ? new Set(allSongs.map((s) => (s.title || "").trim().toLowerCase()))
+            : new Set();
+
           let added = 0;
           const baseTime = Date.now();
           for (const item of parsed) {
-            if (item && item.title) {
-              await push(songsRef, {
-                title: String(item.title).trim(),
-                videoId: item.videoId ? String(item.videoId).trim() : "",
-                tag: item.tag ? String(item.tag).trim() : "",
-                isFavorite: Boolean(item.isFavorite),
-                createdAt: baseTime + added
-              });
-              added++;
-            }
+            const title = String(item.title || "").trim();
+            if (!title) continue;
+            if (keepExisting && existingSet.has(title.toLowerCase())) continue;
+
+            await push(songsRef, {
+              title,
+              videoId: item.videoId ? String(item.videoId).trim() : "",
+              tag: item.tag ? String(item.tag).trim() : "",
+              isFavorite: Boolean(item.isFavorite),
+              createdAt: baseTime + added
+            });
+            existingSet.add(title.toLowerCase());
+            added++;
           }
           showToast(keepExisting ? `기존 곡 유지 · ${added}곡 추가 완료` : `기존 곡 삭제 후 ${added}곡 적용 완료`);
         } catch {
-          showToast("올바른 JSON 백업 파일이 아닙니다.");
+          showToast("불러올 수 있는 노래 목록이 담긴 TXT 파일이 아닙니다.");
         }
       };
       input.click();
