@@ -1764,6 +1764,15 @@
     let rouletteWinnerSong = null;
     let isRouletteSpinning = false;
     let recentRouletteArtists = [];
+    let recentRouletteSongs = [];
+
+    function normalizeSongKey(title) {
+      return String(title || "")
+        .toLowerCase()
+        .replace(/[\[\]()【】《》「」★☆♩♪♬]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
 
     function extractArtistKey(title) {
       const raw = String(title || "").trim();
@@ -1781,25 +1790,47 @@
       if (!Array.isArray(pool) || pool.length === 0) return null;
       if (pool.length === 1) return pool[0];
 
-      const recentSet = new Set(recentRouletteArtists.slice(-2));
+      const recentSongSet = new Set(recentRouletteSongs.slice(-6));
+      const lastSongKey = recentRouletteSongs[recentRouletteSongs.length - 1] || "";
+      const recentArtistSet = new Set(recentRouletteArtists.slice(-2));
       const lastArtist = recentRouletteArtists[recentRouletteArtists.length - 1] || "";
 
-      const candidatesWithoutRecent = pool.filter((s) => {
-        const key = extractArtistKey(s?.title);
-        return key && !recentSet.has(key);
+      const notRecentSongOrArtist = pool.filter((s) => {
+        const sk = normalizeSongKey(s?.title);
+        const ak = extractArtistKey(s?.title);
+        return (!sk || !recentSongSet.has(sk)) && (!ak || !recentArtistSet.has(ak));
       });
 
-      const candidatesWithoutLast = pool.filter((s) => {
-        const key = extractArtistKey(s?.title);
-        return key && key !== lastArtist;
+      const notRecentSong = pool.filter((s) => {
+        const sk = normalizeSongKey(s?.title);
+        return !sk || !recentSongSet.has(sk);
       });
 
-      const chosenPool = candidatesWithoutRecent.length > 0
-        ? candidatesWithoutRecent
-        : (candidatesWithoutLast.length > 0 ? candidatesWithoutLast : pool);
+      const notRecentArtist = pool.filter((s) => {
+        const sk = normalizeSongKey(s?.title);
+        const ak = extractArtistKey(s?.title);
+        return sk !== lastSongKey && (!ak || ak !== lastArtist);
+      });
+
+      const notSameSong = pool.filter((s) => normalizeSongKey(s?.title) !== lastSongKey);
+
+      const chosenPool =
+        notRecentSongOrArtist.length > 0 ? notRecentSongOrArtist :
+        notRecentSong.length > 0 ? notRecentSong :
+        notRecentArtist.length > 0 ? notRecentArtist :
+        notSameSong.length > 0 ? notSameSong : pool;
 
       const pick = chosenPool[Math.floor(Math.random() * chosenPool.length)];
+      const pickedSongKey = normalizeSongKey(pick?.title);
       const pickedArtist = extractArtistKey(pick?.title);
+
+      if (pickedSongKey) {
+        recentRouletteSongs.push(pickedSongKey);
+        const maxSongHistory = Math.max(1, Math.min(12, pool.length - 1));
+        if (recentRouletteSongs.length > maxSongHistory) {
+          recentRouletteSongs = recentRouletteSongs.slice(-maxSongHistory);
+        }
+      }
       if (pickedArtist) {
         recentRouletteArtists.push(pickedArtist);
         if (recentRouletteArtists.length > 4) {
@@ -1810,17 +1841,23 @@
     }
 
     function buildDiverseCandidateTitles(songs, winnerTitle) {
+      const seenSongs = new Set();
       const seenArtists = new Set();
       const result = [];
+      const winnerKey = normalizeSongKey(winnerTitle);
       const winnerArtist = extractArtistKey(winnerTitle);
+
+      if (winnerKey) seenSongs.add(winnerKey);
       if (winnerArtist) seenArtists.add(winnerArtist);
 
       const shuffled = [...songs].sort(() => Math.random() - 0.5);
       for (const s of shuffled) {
         const title = String(s?.title || "").trim();
-        if (!title || title === winnerTitle) continue;
+        const key = normalizeSongKey(title);
+        if (!title || !key || seenSongs.has(key)) continue;
         const artist = extractArtistKey(title);
         if (artist && seenArtists.has(artist)) continue;
+        seenSongs.add(key);
         if (artist) seenArtists.add(artist);
         result.push(title);
         if (result.length >= 39) break;
@@ -1829,7 +1866,9 @@
       if (result.length < 8) {
         for (const s of shuffled) {
           const title = String(s?.title || "").trim();
-          if (!title || result.includes(title)) continue;
+          const key = normalizeSongKey(title);
+          if (!title || !key || seenSongs.has(key)) continue;
+          seenSongs.add(key);
           result.push(title);
           if (result.length >= 20) break;
         }
@@ -2486,6 +2525,7 @@
 
       const targetSong = pickNonRepeatingRouletteSong(allSongs) || allSongs[Math.floor(Math.random() * allSongs.length)];
       const winnerTitle = targetSong.title || "제목 없음";
+      const winnerKey = normalizeSongKey(winnerTitle);
 
       const spinId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const sampledCandidates = buildDiverseCandidateTitles(allSongs, winnerTitle);
@@ -2497,17 +2537,50 @@
         createdAt: Date.now()
       }).catch(() => {});
 
+      const uniquePool = [];
+      const seenPoolKeys = new Set();
+      for (const title of sampledCandidates) {
+        const key = normalizeSongKey(title);
+        if (!key || seenPoolKeys.has(key)) continue;
+        seenPoolKeys.add(key);
+        uniquePool.push(title);
+      }
+      if (!uniquePool.length) uniquePool.push(winnerTitle);
+
       const spinSequence = [];
-      const totalSteps = Math.min(28, Math.max(16, sampledCandidates.length * 2));
+      const totalSteps = Math.min(28, Math.max(12, uniquePool.length * 2));
+      const usedInSeq = new Set();
       let lastSeqArtist = "";
+      let lastSeqKey = "";
+
       for (let i = 0; i < totalSteps - 1; i++) {
-        const poolWithoutArtist = sampledCandidates.filter((t) => extractArtistKey(t) !== lastSeqArtist);
-        const pool = poolWithoutArtist.length > 0 ? poolWithoutArtist : sampledCandidates;
-        let pick = pool[Math.floor(Math.random() * pool.length)];
-        if (pool.length > 1 && pick === spinSequence[spinSequence.length - 1]) {
-          pick = pool[(pool.indexOf(pick) + 1) % pool.length];
-        }
+        const freshPool = uniquePool.filter((t) => {
+          const k = normalizeSongKey(t);
+          const a = extractArtistKey(t);
+          return k !== winnerKey && k !== lastSeqKey && !usedInSeq.has(k) && (!a || a !== lastSeqArtist);
+        });
+
+        const fallbackPool = uniquePool.filter((t) => {
+          const k = normalizeSongKey(t);
+          const a = extractArtistKey(t);
+          return k !== winnerKey && k !== lastSeqKey && (!a || a !== lastSeqArtist);
+        });
+
+        const lastResortPool = uniquePool.filter((t) => normalizeSongKey(t) !== lastSeqKey);
+
+        const pool =
+          freshPool.length > 0 ? freshPool :
+          fallbackPool.length > 0 ? fallbackPool :
+          lastResortPool.length > 0 ? lastResortPool : uniquePool;
+
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        const pickKey = normalizeSongKey(pick);
         spinSequence.push(pick);
+        usedInSeq.add(pickKey);
+        if (usedInSeq.size >= Math.max(1, uniquePool.length - 1)) {
+          usedInSeq.clear();
+        }
+        lastSeqKey = pickKey;
         lastSeqArtist = extractArtistKey(pick);
       }
       spinSequence.push(winnerTitle);
