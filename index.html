@@ -1263,7 +1263,7 @@
 
   <div class="wrap" id="app-main">
     <div class="notice" id="yt-notice">
-      <strong>유튜브 자동 검색 안내:</strong> 현재 <code>YOUTUBE_API_KEY</code>가 비어 있어 자동 영상 매칭 대신 유튜브 검색 창 열기 모드로 동작합니다.
+      <strong>유튜브 자동 검색 안내:</strong> 현재 <code>MONID_API_KEY</code>와 <code>YOUTUBE_API_KEY</code>가 비어 있어 자동 영상 매칭 대신 유튜브 검색 창 열기 모드로 동작합니다.
     </div>
 
     <div class="topbar">
@@ -1801,11 +1801,14 @@
     };
 
     const YOUTUBE_API_KEY = "AIzaSyB27VUnra2YpBUO2FxJJJR-PbH8qVDYPgo";
+    const MONID_API_KEY = "monid_live_UGOpVs1d0DmlMDaExgxbT83Z";
+    const MONID_RUN_URL = "https://api.monid.ai/v1/run";
     const ADMIN_EMAILS = [];
     const SONG_TAGS = ["", "발라드", "댄스", "팝송", "애니", "기타"];
 
     const hasYoutubeApiKey = Boolean(YOUTUBE_API_KEY && !YOUTUBE_API_KEY.startsWith("YOUR_"));
-    if (!hasYoutubeApiKey) {
+    const hasSearchApiKey = Boolean(MONID_API_KEY || hasYoutubeApiKey);
+    if (!hasSearchApiKey) {
       document.getElementById("yt-notice").classList.add("show");
     }
 
@@ -2215,9 +2218,62 @@
       return score;
     }
 
+    async function searchYoutubeViaMonid(query, maxResults = 12) {
+      if (!MONID_API_KEY || !query) return [];
+      try {
+        const res = await fetch(MONID_RUN_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${MONID_API_KEY}`
+          },
+          body: JSON.stringify({
+            endpoint: "/free/youtube/search",
+            input: { query, max_results: maxResults }
+          })
+        });
+        if (!res.ok) return [];
+        const data = await res.json();
+        const rawItems = Array.isArray(data?.data?.items)
+          ? data.data.items
+          : Array.isArray(data?.items)
+            ? data.items
+            : [];
+
+        return rawItems
+          .map((item) => {
+            const videoId = item.videoId || item.id || extractVideoId(item.url || "");
+            const videoTitle = item.title || "제목 없음";
+            const channelTitle = item.channel || item.channelTitle || "";
+            return {
+              videoId,
+              videoTitle,
+              channelTitle,
+              description: item.description || "",
+              thumb: item.thumbnail || item.thumbnails?.medium?.url || "",
+              score: scoreCandidate(
+                { snippet: { title: videoTitle, channelTitle } },
+                query
+              )
+            };
+          })
+          .filter((c) => Boolean(c.videoId))
+          .sort((a, b) => b.score - a.score);
+      } catch {
+        return [];
+      }
+    }
+
     async function searchYoutubeCandidates(title, customQueryOverride = "", maxResults = 12) {
-      if (!hasYoutubeApiKey || !title) return [];
+      if (!hasSearchApiKey || !title) return [];
       const query = customQueryOverride.trim() || buildSearchQuery(title);
+
+      if (MONID_API_KEY) {
+        const monidResults = await searchYoutubeViaMonid(query, maxResults);
+        if (monidResults.length) return monidResults;
+      }
+
+      if (!hasYoutubeApiKey) return [];
       const endpoint =
         `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=${maxResults}&q=${encodeURIComponent(query)}&key=${encodeURIComponent(YOUTUBE_API_KEY)}`;
 
@@ -2243,7 +2299,7 @@
               channelTitle,
               description,
               thumb,
-              score: scoreCandidate(item, customQueryOverride.trim() || title)
+              score: scoreCandidate(item, query)
             };
           })
           .filter((c) => Boolean(c.videoId))
@@ -2307,7 +2363,7 @@
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
       const { title, queueType = "youtube", reqId = null, autoPlay = true } = options;
 
-      if (!hasYoutubeApiKey) {
+      if (!hasSearchApiKey) {
         window.openYoutubeSearchTab(title);
         return;
       }
@@ -2863,7 +2919,7 @@
 
       btn.disabled = true;
       btn.textContent = "원곡 검색 중...";
-      if (!videoId && hasYoutubeApiKey) {
+      if (!videoId && hasSearchApiKey) {
         videoId = await searchYoutubeVideoId(memo);
       }
       btn.disabled = false;
@@ -3424,7 +3480,6 @@
     let activeMixGenreKey = "연관 추천";
     let isBuildingAutoMix = false;
 
-    // 원하시면 장르별 공개 유튜브 재생목록 ID를 넣어주세요. (비워두면 listType:'search' 폴백 사용)
     const GENRE_PLAYLIST_IDS = {
       발라드: "",
       댄스: "",
