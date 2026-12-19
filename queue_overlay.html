@@ -10,18 +10,26 @@
     *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
+      width: 100%;
+      height: 100%;
       margin: 0;
       padding: 0;
       background: transparent;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
       color: #fff5f9;
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .overlay-wrap {
       position: relative;
       width: 390px;
       height: 210px;
+      flex-shrink: 0;
+      transform-origin: center center;
+      will-change: transform;
       padding: 10px 15px 12px;
       border-radius: 20px;
       background:
@@ -36,7 +44,7 @@
         inset 0 0 22px rgba(251, 207, 232, 0.08);
       backdrop-filter: blur(14px);
       overflow: hidden;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .overlay-wrap::before {
@@ -765,6 +773,9 @@
     const params = new URLSearchParams(window.location.search);
     const bjId = (params.get("bj") || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
 
+    const BASE_W = 390;
+    const BASE_H = 210;
+
     const eqBarEls = Array.from(document.querySelectorAll("#eq-bars .eq-bar"));
 
     let ytItems = [];
@@ -860,6 +871,16 @@
         minSec: 5.5,
         maxSec: 15
       });
+    }
+
+    function fitOverlayAspectRatio() {
+      const wrap = document.getElementById("overlay-wrap");
+      if (!wrap) return;
+      const vw = window.innerWidth || BASE_W;
+      const vh = window.innerHeight || BASE_H;
+      const scale = Math.min(vw / BASE_W, vh / BASE_H);
+      wrap.style.transform = `scale(${scale.toFixed(4)})`;
+      updateMarqueeState();
     }
 
     function getCurrentPositionSec(nowMs = Date.now()) {
@@ -1374,6 +1395,9 @@
       mainEl.textContent = seq[0];
       spinRafId = requestAnimationFrame(tick);
     }
+
+    fitOverlayAspectRatio();
+    window.addEventListener("resize", fitOverlayAspectRatio);
 
     if (bjId) {
       onValue(ref(db, `streamers/${bjId}/now_playing`), (snap) => {
