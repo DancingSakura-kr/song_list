@@ -1801,12 +1801,12 @@
       measurementId: "G-Y4B6DFZF3X"
     };
 
-        const MONID_RUN_URL = "https://quiet-block-6593.sjh040425.workers.dev";
+    const MONID_RUN_URL = "https://quiet-block-6593.sjh040425.workers.dev";
     const ADMIN_EMAILS = [];
     const SONG_TAGS = ["", "발라드", "댄스", "팝송", "애니", "기타"];
 
-    const hasSearchApiKey = Boolean(MONID_RUN_URL);
-    if (!hasSearchApiKey) {
+    const hasSearch = Boolean(MONID_RUN_URL);
+    if (!hasSearch) {
       document.getElementById("yt-notice").classList.add("show");
     }
 
@@ -2216,7 +2216,7 @@
       return score;
     }
 
-        async function searchYoutubeViaMonid(query, maxResults = 12) {
+    async function searchYoutubeViaMonid(query, maxResults = 12) {
       if (!MONID_RUN_URL || !query) return [];
       try {
         const res = await fetch(MONID_RUN_URL, {
@@ -2262,50 +2262,9 @@
     }
 
     async function searchYoutubeCandidates(title, customQueryOverride = "", maxResults = 12) {
-      if (!hasSearchApiKey || !title) return [];
+      if (!hasSearch || !title) return [];
       const query = customQueryOverride.trim() || buildSearchQuery(title);
       return await searchYoutubeViaMonid(query, maxResults);
-    }
-
-      if (MONID_API_KEY) {
-        const monidResults = await searchYoutubeViaMonid(query, maxResults);
-        if (monidResults.length) return monidResults;
-      }
-
-      if (!hasYoutubeApiKey) return [];
-      const endpoint =
-        `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=${maxResults}&q=${encodeURIComponent(query)}&key=${encodeURIComponent(YOUTUBE_API_KEY)}`;
-
-      try {
-        const res = await fetch(endpoint);
-        if (!res.ok) return [];
-        const data = await res.json();
-        const rawItems = Array.isArray(data.items) ? data.items : [];
-
-        return rawItems
-          .map((item) => {
-            const videoId = item?.id?.videoId || "";
-            const videoTitle = item?.snippet?.title || "제목 없음";
-            const channelTitle = item?.snippet?.channelTitle || "";
-            const description = item?.snippet?.description || "";
-            const thumb =
-              item?.snippet?.thumbnails?.medium?.url ||
-              item?.snippet?.thumbnails?.default?.url ||
-              "";
-            return {
-              videoId,
-              videoTitle,
-              channelTitle,
-              description,
-              thumb,
-              score: scoreCandidate(item, query)
-            };
-          })
-          .filter((c) => Boolean(c.videoId))
-          .sort((a, b) => b.score - a.score);
-      } catch {
-        return [];
-      }
     }
 
     async function searchYoutubeVideoId(title) {
@@ -2362,7 +2321,7 @@
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
       const { title, queueType = "youtube", reqId = null, autoPlay = true } = options;
 
-      if (!hasSearchApiKey) {
+      if (!hasSearch) {
         window.openYoutubeSearchTab(title);
         return;
       }
@@ -2918,7 +2877,7 @@
 
       btn.disabled = true;
       btn.textContent = "원곡 검색 중...";
-      if (!videoId && hasSearchApiKey) {
+      if (!videoId && hasSearch) {
         videoId = await searchYoutubeVideoId(memo);
       }
       btn.disabled = false;
