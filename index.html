@@ -1199,7 +1199,7 @@
 
   <div class="wrap" id="app-main">
     <div class="notice" id="yt-notice">
-      <strong>유튜브 자동 검색 안내:</strong> 현재 <code>YOUTUBE_API_KEY</code>가 비어 있어 자동 영상 매칭 대신 유튜브 검색 창 열기 모드로 동작합니다.
+      <strong>유튜브 자동 검색 안내:</strong> 현재 <code>YOUTUBE_API_KEYS</code>가 비어 있어 자동 영상 매칭 대신 유튜브 검색 창 열기 모드로 동작합니다.
     </div>
 
     <div class="topbar">
@@ -1664,11 +1664,17 @@
       measurementId: "G-Y4B6DFZF3X"
     };
 
-    const YOUTUBE_API_KEY = "AIzaSyB27VUnra2YpBUO2FxJJJR-PbH8qVDYPgo";
+    // 여러 개의 YouTube Data API v3 키를 배열로 관리 (한도 초과 시 자동 전환)
+    const YOUTUBE_API_KEYS = [
+      "AIzaSyB27VUnra2YpBUO2FxJJJR-PbH8qVDYPgo", // 1번 키 (기존)
+      "AIzaSyAsEUDhVi5dbfUbgtCgGGsXpa9K15n0Tdg"  // 2번 키 (youtube-api-key-2)
+    ].filter((k) => k && !k.startsWith("YOUR_"));
+
+    let currentYtKeyIndex = 0;
     const ADMIN_EMAILS = [];
     const SONG_TAGS = ["", "발라드", "댄스", "팝송", "애니", "기타"];
 
-    const hasYoutubeApiKey = Boolean(YOUTUBE_API_KEY && !YOUTUBE_API_KEY.startsWith("YOUR_"));
+    const hasYoutubeApiKey = YOUTUBE_API_KEYS.length > 0;
     if (!hasYoutubeApiKey) {
       document.getElementById("yt-notice").classList.add("show");
     }
@@ -2074,37 +2080,71 @@
     async function searchYoutubeCandidates(title, customQueryOverride = "") {
       if (!hasYoutubeApiKey || !title) return [];
       const query = customQueryOverride.trim() || buildSearchQuery(title);
-      const endpoint =
-        `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=8&q=${encodeURIComponent(query)}&key=${encodeURIComponent(YOUTUBE_API_KEY)}`;
 
-      try {
-        const res = await fetch(endpoint);
-        if (!res.ok) return [];
-        const data = await res.json();
-        const rawItems = Array.isArray(data.items) ? data.items : [];
+      for (let attempt = 0; attempt < YOUTUBE_API_KEYS.length; attempt++) {
+        const keyIndex = (currentYtKeyIndex + attempt) % YOUTUBE_API_KEYS.length;
+        const apiKey = YOUTUBE_API_KEYS[keyIndex];
+        const endpoint =
+          `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=8&q=${encodeURIComponent(query)}&key=${encodeURIComponent(apiKey)}`;
 
-        return rawItems
-          .map((item) => {
-            const videoId = item?.id?.videoId || "";
-            const videoTitle = item?.snippet?.title || "제목 없음";
-            const channelTitle = item?.snippet?.channelTitle || "";
-            const thumb =
-              item?.snippet?.thumbnails?.medium?.url ||
-              item?.snippet?.thumbnails?.default?.url ||
-              "";
-            return {
-              videoId,
-              videoTitle,
-              channelTitle,
-              thumb,
-              score: scoreCandidate(item, customQueryOverride.trim() || title)
-            };
-          })
-          .filter((c) => Boolean(c.videoId))
-          .sort((a, b) => b.score - a.score);
-      } catch {
-        return [];
+        try {
+          const res = await fetch(endpoint);
+
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            const reason = errData?.error?.errors?.[0]?.reason || "";
+            const isQuotaOrKeyError =
+              res.status === 403 ||
+              res.status === 429 ||
+              reason === "quotaExceeded" ||
+              reason === "dailyLimitExceeded" ||
+              reason === "keyInvalid";
+
+            if (isQuotaOrKeyError) {
+              console.warn(`[YouTube API] ${keyIndex + 1}번 키 한도 초과/오류 (${reason || res.status}). 다음 키로 전환합니다.`);
+              continue;
+            }
+            return [];
+          }
+
+          if (currentYtKeyIndex !== keyIndex) {
+            currentYtKeyIndex = keyIndex;
+            if (window.showToast) {
+              window.showToast(`API 한도 초과로 ${keyIndex + 1}번 키로 자동 전환되었습니다.`);
+            }
+          }
+
+          const data = await res.json();
+          const rawItems = Array.isArray(data.items) ? data.items : [];
+
+          return rawItems
+            .map((item) => {
+              const videoId = item?.id?.videoId || "";
+              const videoTitle = item?.snippet?.title || "제목 없음";
+              const channelTitle = item?.snippet?.channelTitle || "";
+              const thumb =
+                item?.snippet?.thumbnails?.medium?.url ||
+                item?.snippet?.thumbnails?.default?.url ||
+                "";
+              return {
+                videoId,
+                videoTitle,
+                channelTitle,
+                thumb,
+                score: scoreCandidate(item, customQueryOverride.trim() || title)
+              };
+            })
+            .filter((c) => Boolean(c.videoId))
+            .sort((a, b) => b.score - a.score);
+        } catch {
+          continue;
+        }
       }
+
+      if (window.showToast) {
+        window.showToast("등록된 모든 YouTube API 키의 할당량이 소진되었습니다.");
+      }
+      return [];
     }
 
     async function searchYoutubeVideoId(title) {
