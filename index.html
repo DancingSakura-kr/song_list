@@ -2263,7 +2263,7 @@
 
     async function searchYoutubeCandidates(title, customQueryOverride = "", maxResults = 12) {
       if (!hasSearch || !title) return [];
-      const query = customQueryOverride.trim() || buildSearchQuery(title);
+      const query = (customQueryOverride || "").trim() || buildSearchQuery(title);
       return await searchYoutubeViaMonid(query, maxResults);
     }
 
