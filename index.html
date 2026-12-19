@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+  <link rel="icon" href="data:," />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>스트리머 노래책 & 신청곡 플레이어 v2.7</title>
@@ -1304,7 +1305,7 @@
               </div>
               <div class="controls">
                 <button class="ghost" id="btn-play-pause-toggle" onclick="togglePlayPause()">재생</button>
-                <button class="warn" onclick="nextSong()">다음 곡</button>
+                <button class="warn" onclick="nextSong()">다음 곡 (랜덤)</button>
               </div>
             </div>
             <div class="now-playing-bottom">
@@ -1448,7 +1449,7 @@
             </select>
             <button id="btn-add-song" onclick="addSong()">+ 추가</button>
           </div>
-          <div class="hint" id="manage-hint">단축키: <strong>Space</strong> 재생/정지, <strong>N</strong> 다음 곡, <strong>↑/↓</strong> 볼륨 ±5%</div>
+          <div class="hint" id="manage-hint">단축키: <strong>Space</strong> 재생/정지, <strong>N</strong> 다음 곡(랜덤), <strong>↑/↓</strong> 볼륨 ±5%</div>
         </div>
 
         <ul id="song-list" class="fixed-song-list"></ul>
@@ -1502,7 +1503,7 @@
           <p class="guide-simple-desc">룰렛으로 한 곡을 뽑아 대기열에 넣고, 상단 버튼으로 오버레이·시청자 링크를 복사합니다.</p>
           <div class="guide-kbd-strip">
             <span class="guide-kbd-chip">Space 재생/정지</span>
-            <span class="guide-kbd-chip">N 다음 곡</span>
+            <span class="guide-kbd-chip">N 다음 곡(랜덤)</span>
             <span class="guide-kbd-chip">↑/↓ 볼륨 ±5%</span>
             <span class="guide-kbd-chip">Esc 닫기</span>
           </div>
@@ -3563,6 +3564,24 @@
       }
     }
 
+    function pickRandomItem(items, excludeVideoId = "") {
+      if (!Array.isArray(items) || !items.length) return null;
+      const filtered = excludeVideoId && items.length > 1
+        ? items.filter((item) => item.videoId !== excludeVideoId)
+        : items;
+      const pool = filtered.length ? filtered : items;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
     function readPlayerPlaybackSnapshot(overridePlaying = null) {
       if (!currentTrackLabel) {
         return { duration: 0, currentTime: 0, isPlaying: false };
@@ -3648,9 +3667,11 @@
       try {
         const list = ytPlayer.getPlaylist();
         const idx = typeof ytPlayer.getPlaylistIndex === "function" ? ytPlayer.getPlaylistIndex() : -1;
-        if (Array.isArray(list) && list.length > 0 && idx >= 0 && idx + 1 < list.length) {
+        if (Array.isArray(list) && list.length > 1) {
+          const candidates = list.map((_, i) => i).filter((i) => i !== idx);
+          const nextIdx = candidates[Math.floor(Math.random() * candidates.length)];
           lockTrackAdvance(1100);
-          ytPlayer.nextVideo();
+          ytPlayer.playVideoAt(nextIdx);
           return true;
         }
       } catch {}
@@ -3732,8 +3753,8 @@
             }
             if (tryAdvanceNativePlaylist()) return;
             const msg = (code === 101 || code === 150 || code === 153)
-              ? "외부 재생이 차단된 영상입니다. 잠시 후 다음 곡으로 넘어갑니다."
-              : `유튜브 재생 오류(코드 ${code}). 잠시 후 다음 곡으로 넘어갑니다.`;
+              ? "외부 재생이 차단된 영상입니다. 잠시 후 랜덤 다음 곡으로 넘어갑니다."
+              : `유튜브 재생 오류(코드 ${code}). 잠시 후 랜덤 다음 곡으로 넘어갑니다.`;
             if (window.showToast) window.showToast(msg);
             if (errorSkipTimer) clearTimeout(errorSkipTimer);
             errorSkipTimer = setTimeout(() => {
@@ -3948,7 +3969,8 @@
       }
 
       const cands = await window.searchYoutubeCandidatesPublic(searchQuery, searchQuery, 10);
-      const ids = [...new Set(cands.map((c) => c.videoId).filter(Boolean))];
+      const shuffledCands = shuffleArray(cands);
+      const ids = [...new Set(shuffledCands.map((c) => c.videoId).filter(Boolean))];
       if (!ids.length) {
         isPlayingAutoMix = false;
         setNowPlayingText("");
@@ -3959,12 +3981,13 @@
       try {
         if (typeof ytPlayer.loadPlaylist === "function") {
           ytPlayer.loadPlaylist({ playlist: ids, index: 0 });
+          if (typeof ytPlayer.setShuffle === "function") ytPlayer.setShuffle(true);
         } else {
           ytPlayer.loadVideoById(ids[0], 0);
         }
         syncPlayerAudioToState();
         updatePlayPauseButtonUi(true);
-        setNowPlayingText(`[추천 믹스] ${cands[0].videoTitle}`, {
+        setNowPlayingText(`[추천 믹스] ${shuffledCands[0].videoTitle}`, {
           duration: 0,
           currentTime: 0,
           isPlaying: true
@@ -4146,11 +4169,8 @@
         lastPlayedVideoId = currentItem.videoId;
       }
 
-      const nextItem = activeReqId
-        ? (queue.slice(currentIndex + 1).find((item) => !item.completed && item.id !== activeReqId) ||
-           queue.find((item) => !item.completed && item.id !== activeReqId) ||
-           null)
-        : (queue.find((item) => !item.completed) || null);
+      const pendingPool = queue.filter((item) => !item.completed && item.id !== activeReqId);
+      const nextItem = pickRandomItem(pendingPool, lastPlayedVideoId);
 
       if (markCompleted && currentItem && canManage && window.toggleCompleteQueueItem) {
         currentItem.completed = true;
