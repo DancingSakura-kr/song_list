@@ -215,7 +215,7 @@
 
   <div class="wrap" id="app-main">
     <div class="notice" id="yt-notice">
-      <strong>유튜브 검색 안내:</strong> 검색 서버(Worker)가 설정되지 않아 유튜브 검색 창 열기 모드로 동작합니다.
+      <strong>유튜브 검색 안내:</strong> 검색 서버(Worker) CORS 오류 또는 미설정 시 유튜브 검색 창 열기 모드로 동작합니다.
     </div>
 
     <div class="topbar">
@@ -371,9 +371,9 @@
   </div>
 
   <!-- 모달들 -->
-  <div class="modal-backdrop" id="guide-modal" onclick="if(event.target===this) closeGuideModal()">
+  <div class="modal-backdrop" id="guide-modal">
     <div class="modal-card">
-      <div class="modal-header"><div class="modal-title">사용 설명서</div><button class="ghost mini" onclick="closeGuideModal()">닫기</button></div>
+      <div class="modal-header"><div class="modal-title">사용 설명서</div><button class="ghost mini" data-action="close-guide">닫기</button></div>
       <div class="guide-simple-list">
         <div class="guide-simple-item" data-guide-group="01"><strong>01. Google 로그인</strong><p class="sub">벚꽃을 눌러 로그인합니다.</p></div>
         <div class="guide-simple-item" data-guide-group="02"><strong>02. 노래책</strong><p class="sub">가수 - 제목으로 관리합니다.</p></div>
@@ -381,9 +381,9 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="roulette-modal" onclick="if(event.target===this) closeRouletteModal()">
+  <div class="modal-backdrop" id="roulette-modal">
     <div class="modal-card roulette-card">
-      <div class="modal-header"><div class="modal-title">랜덤 선곡 룰렛</div><button class="ghost mini" onclick="closeRouletteModal()">닫기</button></div>
+      <div class="modal-header"><div class="modal-title">랜덤 선곡 룰렛</div><button class="ghost mini" data-action="close-roulette">닫기</button></div>
       <div class="roulette-stage is-spinning" id="roulette-stage">
         <div class="roulette-pointer">PICKING SONG</div>
         <div class="roulette-reel" id="roulette-reel">두근두근...</div>
@@ -392,53 +392,53 @@
       <div class="roulette-controls">
         <label class="toggle-chip"><input type="checkbox" id="roulette-auto-add-toggle" checked /><span>당첨 후 자동 추가</span></label>
         <div class="roulette-add-group">
-          <button class="purple mini" onclick="spinRouletteAnimation()">다시 돌리기</button>
-          <button class="ok mini" id="btn-roulette-add-now" onclick="addRouletteWinnerNow()" disabled>지금 대기열 추가</button>
+          <button class="purple mini" data-action="spin-roulette">다시 돌리기</button>
+          <button class="ok mini" id="btn-roulette-add-now" data-action="add-roulette-winner" disabled>지금 대기열 추가</button>
           <span class="roulette-countdown-badge" id="roulette-countdown-badge">3s</span>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="candidate-modal" onclick="if(event.target===this) closeCandidateModal()">
+  <div class="modal-backdrop" id="candidate-modal">
     <div class="modal-card">
-      <div class="modal-header"><div class="modal-title" id="candidate-modal-title">유튜브 후보</div><button class="ghost mini" onclick="closeCandidateModal()">닫기</button></div>
+      <div class="modal-header"><div class="modal-title" id="candidate-modal-title">유튜브 후보</div><button class="ghost mini" data-action="close-candidate">닫기</button></div>
       <div class="row">
-        <input type="text" id="candidate-custom-query" onkeydown="if(event.key==='Enter') runCustomCandidateSearch()" />
-        <button class="ghost mini" onclick="runCustomCandidateSearch()">다시 검색</button>
-        <button class="ok mini" onclick="applyManualUrlFromModal()">링크 저장</button>
+        <input type="text" id="candidate-custom-query" />
+        <button class="ghost mini" data-action="search-candidate">다시 검색</button>
+        <button class="ok mini" data-action="save-candidate-url">링크 저장</button>
       </div>
       <div class="candidate-list" id="candidate-list"></div>
       <div class="modal-footer">
         <div class="actions">
           <button class="ghost mini" id="btn-open-external-yt">새 탭 검색</button>
-          <button class="danger mini" onclick="clearLinkedVideoFromModal()">연결 해제</button>
+          <button class="danger mini" data-action="clear-candidate-link">연결 해제</button>
         </div>
-        <button class="ghost" onclick="closeCandidateModal()">닫기</button>
+        <button class="ghost" data-action="close-candidate">닫기</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="memo-import-modal" onclick="if(event.target===this) closeMemoImportModal()">
+  <div class="modal-backdrop" id="memo-import-modal">
     <div class="modal-card">
-      <div class="modal-header"><div class="modal-title">메모장 → JSON 변환</div><button class="ghost mini" onclick="closeMemoImportModal()">닫기</button></div>
+      <div class="modal-header"><div class="modal-title">메모장 → JSON 변환</div><button class="ghost mini" data-action="close-memo">닫기</button></div>
       <div class="memo-progress-box" id="memo-progress-box">
         <div class="memo-progress-meta"><span id="memo-progress-label">대기 중</span><span id="memo-progress-percent">0%</span></div>
         <div class="memo-progress-track"><div class="memo-progress-fill" id="memo-progress-fill"></div></div>
       </div>
-      <textarea id="memo-raw-input" oninput="updateJsonPreview()"></textarea>
+      <textarea id="memo-raw-input"></textarea>
       <div class="mode-selector">
-        <label class="mode-option"><input type="radio" name="import-mode" value="keep" checked onchange="updateJsonPreview()" /><span>기존 유지</span></label>
-        <label class="mode-option"><input type="radio" name="import-mode" value="replace" onchange="updateJsonPreview()" /><span>덮어쓰기</span></label>
+        <label class="mode-option"><input type="radio" name="import-mode" value="keep" checked /><span>기존 유지</span></label>
+        <label class="mode-option"><input type="radio" name="import-mode" value="replace" /><span>덮어쓰기</span></label>
       </div>
-      <label class="toggle-chip"><input type="checkbox" id="include-artist-prefix" checked onchange="updateJsonPreview()" /><span>가수 접두사</span></label>
-      <label class="toggle-chip"><input type="checkbox" id="skip-duplicate-songs" checked onchange="updateJsonPreview()" /><span>중복 제외</span></label>
+      <label class="toggle-chip"><input type="checkbox" id="include-artist-prefix" checked /><span>가수 접두사</span></label>
+      <label class="toggle-chip"><input type="checkbox" id="skip-duplicate-songs" checked /><span>중복 제외</span></label>
       <div class="json-preview-box" id="memo-json-preview">[]</div>
       <div class="modal-footer">
-        <button class="ghost mini" onclick="downloadConvertedJson()">JSON 저장</button>
+        <button class="ghost mini" data-action="download-json">JSON 저장</button>
         <div class="actions">
-          <button class="ghost" onclick="closeMemoImportModal()">취소</button>
-          <button class="ok" id="btn-apply-memo-json" onclick="applyConvertedMemoSongs()">적용</button>
+          <button class="ghost" data-action="close-memo">취소</button>
+          <button class="ok" id="btn-apply-memo-json" data-action="apply-memo-json">적용</button>
         </div>
       </div>
     </div>
@@ -494,6 +494,7 @@
       measurementId: "G-Y4B6DFZF3X"
     };
     const MONID_RUN_URL = "https://quiet-block-6593.sjh040425.workers.dev";
+    const YT_DATA_API_KEY = "";
     const SONG_TAGS = ["", "발라드", "댄스", "팝송", "애니", "기타"];
 
     const app = initializeApp(firebaseConfig);
@@ -509,6 +510,7 @@
     let queueFilters = { youtube: "all", live: "all" }, songTagFilter = "all";
     let wasLoggedIn = false, currentCandidateContext = null, editingSongId = null, isApplyingMemoSongs = false;
     let rouletteRafId = null, rouletteCountdownInterval = null, rouletteWinnerSong = null, isRouletteSpinning = false;
+    let workerCorsBlocked = false;
 
     const sanitizeId = (s) => (s || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
     const canManageChannel = () => Boolean(currentGoogleUser && currentGoogleUser.uid && activeBjId);
@@ -700,26 +702,58 @@
       renderQueue("live");
     }
 
+    function markWorkerCorsNotice() {
+      workerCorsBlocked = true;
+      document.getElementById("yt-notice")?.classList.add("show");
+    }
+
     async function searchYoutubeCandidates(title, customQuery = "", maxResults = 12) {
       const q = (customQuery || title || "").trim();
       if (!q) return [];
-      try {
-        const res = await fetch(MONID_RUN_URL, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ endpoint: "/free/youtube/search", input: { query: q, max_results: maxResults } })
-        });
-        if (!res.ok) return [];
-        const data = await res.json();
-        const raw = Array.isArray(data?.data?.items) ? data.data.items : Array.isArray(data?.items) ? data.items : [];
-        return raw.map((item) => ({
-          videoId: item.videoId || item.id || extractVideoId(item.url || ""),
-          videoTitle: item.title || "제목 없음",
-          channelTitle: item.channel || item.channelTitle || "",
-          thumb: item.thumbnail || item.thumbnails?.medium?.url || ""
-        })).filter((c) => c.videoId);
-      } catch { return []; }
+
+      if (MONID_RUN_URL && !workerCorsBlocked) {
+        try {
+          const res = await fetch(MONID_RUN_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ endpoint: "/free/youtube/search", input: { query: q, max_results: maxResults } })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const raw = Array.isArray(data?.data?.items) ? data.data.items : Array.isArray(data?.items) ? data.items : [];
+            const mapped = raw.map((item) => ({
+              videoId: item.videoId || item.id || extractVideoId(item.url || ""),
+              videoTitle: item.title || "제목 없음",
+              channelTitle: item.channel || item.channelTitle || "",
+              thumb: item.thumbnail || item.thumbnails?.medium?.url || ""
+            })).filter((c) => c.videoId);
+            if (mapped.length) return mapped;
+          }
+        } catch {
+          markWorkerCorsNotice();
+        }
+      }
+
+      if (YT_DATA_API_KEY) {
+        try {
+          const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=${maxResults}&q=${encodeURIComponent(q)}&key=${encodeURIComponent(YT_DATA_API_KEY)}`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            return (data.items || []).map((item) => ({
+              videoId: item.id?.videoId || "",
+              videoTitle: item.snippet?.title || "제목 없음",
+              channelTitle: item.snippet?.channelTitle || "",
+              thumb: item.snippet?.thumbnails?.medium?.url || ""
+            })).filter((c) => c.videoId);
+          }
+        } catch { /* ignore */ }
+      }
+
+      return [];
     }
 
+    window.openYoutubeSearchTab = (q) => window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent((q || "").trim())}`, "_blank", "noopener");
     window.searchYoutubeVideoIdPublic = async (t) => (await searchYoutubeCandidates(t, "", 1))[0]?.videoId || "";
     window.searchYoutubeCandidatesPublic = searchYoutubeCandidates;
     window.extractVideoIdPublic = extractVideoId;
@@ -727,6 +761,18 @@
     window.getYoutubeQueue = () => (canManageChannel() ? youtubeQueue : []);
     window.getSongbookItems = () => (canManageChannel() ? allSongs : []);
     window.refreshRequestsView = () => { renderQueue("youtube"); renderQueue("live"); };
+
+    async function commitInlineSongTitleEdit(id, originalTitle) {
+      if (!canManageChannel()) return;
+      const input = document.getElementById(`inline-edit-${id}`);
+      const nextTitle = input ? input.value.trim() : "";
+      editingSongId = null;
+      if (nextTitle && nextTitle !== originalTitle) {
+        await update(ref(db, `streamers/${activeBjId}/songs/${id}`), { title: nextTitle });
+        window.showToast(`수정됨: ${nextTitle}`);
+      }
+      renderSongs();
+    }
 
     window.renderSongs = () => {
       const ul = document.getElementById("song-list");
@@ -739,28 +785,95 @@
       else if (sort === "fav") list.sort((a, b) => (b.isFavorite ? 1 : 0) - (a.isFavorite ? 1 : 0));
       else list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       if (!list.length) { ul.innerHTML = `<li><span class="sub">표시할 노래가 없습니다.</span></li>`; return; }
+
       list.forEach((song) => {
         const li = document.createElement("li");
-        const safe = (song.title || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-        const opts = SONG_TAGS.map((t) => `<option value="${t}" ${t === (song.tag || "") ? "selected" : ""}>${t || "태그"}</option>`).join("");
-        li.innerHTML = `
-          <div class="meta"><div class="title-line">
-            <button class="star-btn ${song.isFavorite ? "is-fav" : ""}" onclick="toggleFavoriteSong('${song.id}', ${Boolean(song.isFavorite)})">${song.isFavorite ? "★" : "☆"}</button>
-            ${song.tag ? `<span class="tag-pill-badge">${escapeHtml(song.tag)}</span>` : ""}
-            <span class="editable-title-wrap" onclick="startInlineSongTitleEdit('${song.id}')"><strong>${escapeHtml(song.title || "")}</strong><span class="edit-hover-tag">수정</span></span>
-          </div></div>
-          <div class="actions">
-            <select class="tag-select-mini" onchange="updateSongTag('${song.id}', this.value)">${opts}</select>
-            <button class="ok mini" onclick="addSongToQueue('live', '${safe}')">추가</button>
-            <button class="danger mini" onclick="deleteSong('${song.id}')">삭제</button>
-          </div>`;
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        const titleLine = document.createElement("div");
+        titleLine.className = "title-line";
+
+        const starBtn = document.createElement("button");
+        starBtn.className = `star-btn ${song.isFavorite ? "is-fav" : ""}`;
+        starBtn.textContent = song.isFavorite ? "★" : "☆";
+        starBtn.addEventListener("click", () => {
+          if (canManageChannel()) update(ref(db, `streamers/${activeBjId}/songs/${song.id}`), { isFavorite: !song.isFavorite });
+        });
+        titleLine.appendChild(starBtn);
+
+        if (song.tag) {
+          const badge = document.createElement("span");
+          badge.className = "tag-pill-badge";
+          badge.textContent = song.tag;
+          titleLine.appendChild(badge);
+        }
+
+        if (editingSongId === song.id) {
+          const input = document.createElement("input");
+          input.type = "text";
+          input.id = `inline-edit-${song.id}`;
+          input.className = "inline-title-input";
+          input.value = song.title || "";
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            commitInlineSongTitleEdit(song.id, song.title || "");
+          };
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") { e.preventDefault(); finish(); }
+            else if (e.key === "Escape") { done = true; editingSongId = null; renderSongs(); }
+          });
+          input.addEventListener("blur", finish);
+          titleLine.appendChild(input);
+        } else {
+          const wrap = document.createElement("span");
+          wrap.className = "editable-title-wrap";
+          wrap.innerHTML = `<strong>${escapeHtml(song.title || "")}</strong><span class="edit-hover-tag">수정</span>`;
+          wrap.addEventListener("click", () => { editingSongId = song.id; renderSongs(); });
+          titleLine.appendChild(wrap);
+        }
+
+        meta.appendChild(titleLine);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        const tagSelect = document.createElement("select");
+        tagSelect.className = "tag-select-mini";
+        SONG_TAGS.forEach((t) => {
+          const opt = document.createElement("option");
+          opt.value = t;
+          opt.textContent = t || "태그";
+          opt.selected = t === (song.tag || "");
+          tagSelect.appendChild(opt);
+        });
+        tagSelect.addEventListener("change", () => {
+          if (canManageChannel()) update(ref(db, `streamers/${activeBjId}/songs/${song.id}`), { tag: tagSelect.value || "" });
+        });
+
+        const addBtn = document.createElement("button");
+        addBtn.className = "ok mini";
+        addBtn.textContent = "추가";
+        addBtn.addEventListener("click", () => window.addSongToQueue("live", song.title || ""));
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "danger mini";
+        delBtn.textContent = "삭제";
+        delBtn.addEventListener("click", () => {
+          if (canManageChannel()) remove(ref(db, `streamers/${activeBjId}/songs/${song.id}`));
+        });
+
+        actions.append(tagSelect, addBtn, delBtn);
+        li.append(meta, actions);
         ul.appendChild(li);
       });
+
+      if (editingSongId) {
+        const el = document.getElementById(`inline-edit-${editingSongId}`);
+        if (el) { el.focus(); el.select(); }
+      }
     };
 
-    window.toggleFavoriteSong = (id, fav) => canManageChannel() && update(ref(db, `streamers/${activeBjId}/songs/${id}`), { isFavorite: !fav });
-    window.updateSongTag = (id, tag) => canManageChannel() && update(ref(db, `streamers/${activeBjId}/songs/${id}`), { tag: tag || "" });
-    window.startInlineSongTitleEdit = (id) => { editingSongId = id; renderSongs(); };
     window.addSong = async () => {
       if (!canManageChannel()) return;
       const input = document.getElementById("new-song");
@@ -769,7 +882,6 @@
       await push(songsRef, { title, videoId: "", tag: document.getElementById("new-song-tag").value || "", isFavorite: false, createdAt: Date.now() });
       input.value = "";
     };
-    window.deleteSong = (id) => canManageChannel() && remove(ref(db, `streamers/${activeBjId}/songs/${id}`));
     window.clearAllSongs = () => canManageChannel() && confirm("전체 삭제할까요?") && remove(songsRef);
 
     window.addSongToQueue = async (type, title, requester = "") => {
@@ -786,6 +898,9 @@
       const requester = document.getElementById("req-nick").value.trim();
       if (!memo) return;
       let videoId = extractVideoId(url) || await window.searchYoutubeVideoIdPublic(memo);
+      if (!videoId && workerCorsBlocked && !YT_DATA_API_KEY) {
+        window.showToast("Worker CORS 차단으로 링크 없이 등록됩니다. 후보/링크 버튼으로 연결하세요.");
+      }
       const now = Date.now();
       await push(ytRequestsRef, { memo, requester, videoId, category: "유튜브", completed: false, order: now, createdAt: now });
       document.getElementById("req-memo").value = "";
@@ -799,24 +914,50 @@
       const mode = queueFilters[type] || "all";
       const list = getQueueList(type).filter((r) => mode === "all" || (mode === "pending" ? !r.completed : r.completed));
       if (!list.length) { ul.innerHTML = `<li><span class="sub">대기열이 비어 있습니다.</span></li>`; return; }
+
       list.forEach((req, idx) => {
         const li = document.createElement("li");
         const isLive = type === "live";
-        const safe = (req.memo || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         if (req.completed) li.classList.add("is-done");
         if (!isLive && window.__currentPlayingReqId === req.id) li.classList.add("is-playing");
-        li.innerHTML = `
-          <div class="meta"><div class="title-line">
-            <strong>${idx + 1}.</strong>
-            ${isLive ? `<span class="cat-badge cat-live">라이브</span>` : ""}
-            <strong class="song-title-text">${escapeHtml(req.memo || "")}</strong>
-          </div></div>
-          <div class="actions">
-            ${!isLive && req.videoId ? `<button class="ok mini" onclick="playRequest('${req.videoId}', '[유튜브] ${safe}', '${req.id}')">재생</button>` : ""}
-            ${!isLive ? `<button class="ghost mini" onclick="openCandidatePicker({ title: '${safe}', queueType: 'youtube', reqId: '${req.id}', autoPlay: true })">후보/링크</button>` : ""}
-            <button class="ghost mini" onclick="toggleCompleteQueueItem('${type}', '${req.id}', ${!req.completed})">${req.completed ? "해제" : "완료"}</button>
-            <button class="danger mini" onclick="deleteQueueItem('${type}', '${req.id}')">삭제</button>
-          </div>`;
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        const titleLine = document.createElement("div");
+        titleLine.className = "title-line";
+        titleLine.innerHTML = `<strong>${idx + 1}.</strong>${isLive ? `<span class="cat-badge cat-live">라이브</span>` : ""}<strong class="song-title-text">${escapeHtml(req.memo || "")}</strong>`;
+        meta.appendChild(titleLine);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        if (!isLive && req.videoId) {
+          const playBtn = document.createElement("button");
+          playBtn.className = "ok mini";
+          playBtn.textContent = "재생";
+          playBtn.addEventListener("click", () => window.playRequest?.(req.videoId, `[유튜브] ${req.memo || ""}`, req.id));
+          actions.appendChild(playBtn);
+        }
+        if (!isLive) {
+          const candBtn = document.createElement("button");
+          candBtn.className = "ghost mini";
+          candBtn.textContent = "후보/링크";
+          candBtn.addEventListener("click", () => window.openCandidatePicker({ title: req.memo || "", queueType: "youtube", reqId: req.id, autoPlay: true }));
+          actions.appendChild(candBtn);
+        }
+
+        const doneBtn = document.createElement("button");
+        doneBtn.className = "ghost mini";
+        doneBtn.textContent = req.completed ? "해제" : "완료";
+        doneBtn.addEventListener("click", () => window.toggleCompleteQueueItem(type, req.id, !req.completed));
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "danger mini";
+        delBtn.textContent = "삭제";
+        delBtn.addEventListener("click", () => window.deleteQueueItem(type, req.id));
+
+        actions.append(doneBtn, delBtn);
+        li.append(meta, actions);
         ul.appendChild(li);
       });
     }
@@ -831,34 +972,28 @@
       document.getElementById("candidate-modal-title").textContent = `'${title}' 후보`;
       document.getElementById("candidate-custom-query").value = title;
       document.getElementById("candidate-modal").classList.add("is-open");
-      const cands = await searchYoutubeCandidates(title);
       const list = document.getElementById("candidate-list");
+      list.innerHTML = `<div class="sub">검색 중...</div>`;
+      const cands = await searchYoutubeCandidates(title);
       list.innerHTML = "";
+      if (!cands.length) {
+        list.innerHTML = `<div class="sub">검색 결과가 없거나 Worker CORS 차단 상태입니다. '새 탭 검색'으로 유튜브 링크를 복사해 위 입력칸에 붙여넣고 [링크 저장]을 누르세요.</div>`;
+        return;
+      }
       cands.forEach((c, i) => {
         const b = document.createElement("button");
+        b.type = "button";
         b.className = "candidate-item";
-        b.innerHTML = `${c.thumb ? `<img class="candidate-thumb" src="${escapeHtml(c.thumb)}" />` : ""}<div><strong>${i + 1}. ${escapeHtml(c.videoTitle)}</strong><div class="sub">${escapeHtml(c.channelTitle)}</div></div>`;
-        b.onclick = () => {
+        b.innerHTML = `${c.thumb ? `<img class="candidate-thumb" src="${escapeHtml(c.thumb)}" alt="" />` : ""}<div><strong>${i + 1}. ${escapeHtml(c.videoTitle)}</strong><div class="sub">${escapeHtml(c.channelTitle)}</div></div>`;
+        b.addEventListener("click", () => {
           if (reqId) update(ref(db, `streamers/${activeBjId}/${getQueuePath(queueType)}/${reqId}`), { videoId: c.videoId });
           window.closeCandidateModal();
           if (autoPlay) window.playRequest?.(c.videoId, `[유튜브] ${title}`, reqId);
-        };
+        });
         list.appendChild(b);
       });
     };
     window.closeCandidateModal = () => { currentCandidateContext = null; document.getElementById("candidate-modal").classList.remove("is-open"); };
-    window.runCustomCandidateSearch = () => currentCandidateContext && window.openCandidatePicker({ ...currentCandidateContext, title: document.getElementById("candidate-custom-query").value.trim() });
-    window.applyManualUrlFromModal = () => {
-      const vid = extractVideoId(document.getElementById("candidate-custom-query").value.trim());
-      if (!vid || !currentCandidateContext) return;
-      if (currentCandidateContext.reqId) update(ref(db, `streamers/${activeBjId}/${getQueuePath(currentCandidateContext.queueType)}/${currentCandidateContext.reqId}`), { videoId: vid });
-      window.closeCandidateModal();
-      window.playRequest?.(vid, `[유튜브] ${currentCandidateContext.title}`, currentCandidateContext.reqId);
-    };
-    window.clearLinkedVideoFromModal = () => {
-      if (currentCandidateContext?.reqId) update(ref(db, `streamers/${activeBjId}/${getQueuePath(currentCandidateContext.queueType)}/${currentCandidateContext.reqId}`), { videoId: "" });
-      window.closeCandidateModal();
-    };
 
     window.pickRandomSong = () => {
       if (!allSongs.length) return window.showToast("노래가 없습니다.");
@@ -886,32 +1021,31 @@
       rouletteRafId = requestAnimationFrame(step);
     };
 
-    window.openMemoImportModal = () => document.getElementById("memo-import-modal").classList.add("is-open");
+    window.openMemoImportModal = () => { document.getElementById("memo-import-modal").classList.add("is-open"); window.updateJsonPreview(); };
     window.closeMemoImportModal = () => !isApplyingMemoSongs && document.getElementById("memo-import-modal").classList.remove("is-open");
     window.updateJsonPreview = () => {
       const lines = (document.getElementById("memo-raw-input").value || "").split(/\r?\n/).map((l) => l.replace(/[★☆♩♪♬]/g, "").trim()).filter(Boolean);
-      const arr = lines.map((title) => ({ title, videoId: "", tag: "", isFavorite: false }));
+      const skipDup = Boolean(document.getElementById("skip-duplicate-songs")?.checked);
+      const existing = new Set(allSongs.map((s) => (s.title || "").trim().toLowerCase()));
+      const seen = new Set();
+      const arr = [];
+      for (const title of lines) {
+        const key = title.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (skipDup && existing.has(key)) continue;
+        arr.push({ title, videoId: "", tag: "", isFavorite: false });
+      }
       document.getElementById("memo-json-preview").textContent = JSON.stringify(arr, null, 2);
       document.getElementById("memo-progress-fill").style.width = arr.length ? "100%" : "0%";
       document.getElementById("memo-progress-percent").textContent = arr.length ? "100%" : "0%";
       return arr;
     };
-    window.downloadConvertedJson = () => {
-      const blob = new Blob([JSON.stringify(window.updateJsonPreview(), null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "songs.json"; a.click();
-    };
-    window.applyConvertedMemoSongs = async () => {
-      if (!canManageChannel() || isApplyingMemoSongs) return;
-      isApplyingMemoSongs = true;
-      const arr = window.updateJsonPreview();
-      if (document.querySelector('input[name="import-mode"]:checked')?.value === "replace") await remove(songsRef);
-      for (let i = 0; i < arr.length; i++) await push(songsRef, { ...arr[i], createdAt: Date.now() + i });
-      isApplyingMemoSongs = false;
-      window.closeMemoImportModal();
-    };
     window.exportSongsTxt = () => {
       const blob = new Blob([allSongs.map((s) => s.title).join("\n")], { type: "text/plain;charset=utf-8" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "songbook.txt"; a.click();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "songbook.txt"; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
     window.importSongsTxt = () => {
       const input = document.createElement("input"); input.type = "file"; input.accept = ".txt";
@@ -923,14 +1057,67 @@
       input.click();
     };
 
-    // 선등록 중 클릭이 들어왔다면 모듈 준비 직후 실행
+    // 모달 & 액션 바인딩 (addEventListener)
+    document.getElementById("guide-modal")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) window.closeGuideModal(); });
+    document.getElementById("roulette-modal")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) window.closeRouletteModal(); });
+    document.getElementById("candidate-modal")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) window.closeCandidateModal(); });
+    document.getElementById("memo-import-modal")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) window.closeMemoImportModal(); });
+
+    document.querySelector('[data-action="close-guide"]')?.addEventListener("click", window.closeGuideModal);
+    document.querySelector('[data-action="close-roulette"]')?.addEventListener("click", window.closeRouletteModal);
+    document.querySelector('[data-action="spin-roulette"]')?.addEventListener("click", window.spinRouletteAnimation);
+    document.querySelector('[data-action="add-roulette-winner"]')?.addEventListener("click", window.addRouletteWinnerNow);
+    document.querySelector('[data-action="close-memo"]')?.addEventListener("click", window.closeMemoImportModal);
+    document.getElementById("memo-raw-input")?.addEventListener("input", window.updateJsonPreview);
+    document.getElementById("skip-duplicate-songs")?.addEventListener("change", window.updateJsonPreview);
+    document.querySelector('[data-action="download-json"]')?.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(window.updateJsonPreview(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "songs.json"; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    document.querySelector('[data-action="apply-memo-json"]')?.addEventListener("click", async () => {
+      if (!canManageChannel() || isApplyingMemoSongs) return;
+      isApplyingMemoSongs = true;
+      const arr = window.updateJsonPreview();
+      if (document.querySelector('input[name="import-mode"]:checked')?.value === "replace") await remove(songsRef);
+      for (let i = 0; i < arr.length; i++) await push(songsRef, { ...arr[i], createdAt: Date.now() + i });
+      isApplyingMemoSongs = false;
+      window.closeMemoImportModal();
+    });
+
+    document.querySelectorAll('[data-action="close-candidate"]').forEach((b) => b.addEventListener("click", window.closeCandidateModal));
+    document.querySelector('[data-action="search-candidate"]')?.addEventListener("click", () => {
+      if (!currentCandidateContext) return;
+      const q = document.getElementById("candidate-custom-query").value.trim();
+      window.openCandidatePicker({ ...currentCandidateContext, title: q || currentCandidateContext.title });
+    });
+    document.getElementById("candidate-custom-query")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.querySelector('[data-action="search-candidate"]')?.click();
+    });
+    document.querySelector('[data-action="save-candidate-url"]')?.addEventListener("click", () => {
+      const raw = document.getElementById("candidate-custom-query").value.trim();
+      const vid = extractVideoId(raw) || (/^[a-zA-Z0-9_-]{8,}$/.test(raw) ? raw : "");
+      if (!vid || !currentCandidateContext) return window.showToast("유효한 유튜브 링크 또는 영상 ID를 입력하세요.");
+      if (currentCandidateContext.reqId) update(ref(db, `streamers/${activeBjId}/${getQueuePath(currentCandidateContext.queueType)}/${currentCandidateContext.reqId}`), { videoId: vid });
+      window.closeCandidateModal();
+      window.playRequest?.(vid, `[유튜브] ${currentCandidateContext.title}`, currentCandidateContext.reqId);
+    });
+    document.querySelector('[data-action="clear-candidate-link"]')?.addEventListener("click", () => {
+      if (currentCandidateContext?.reqId) update(ref(db, `streamers/${activeBjId}/${getQueuePath(currentCandidateContext.queueType)}/${currentCandidateContext.reqId}`), { videoId: "" });
+      window.closeCandidateModal();
+    });
+    document.getElementById("btn-open-external-yt")?.addEventListener("click", () => {
+      window.openYoutubeSearchTab(document.getElementById("candidate-custom-query").value.trim() || currentCandidateContext?.title || "");
+    });
+
     if (__pendingGoogleLogin) {
       __pendingGoogleLogin = false;
       window.__realStartGoogleLogin();
     }
   </script>
 
-  <!-- 3) YouTube IFrame 플레이어 -->
+  <!-- 3) YouTube IFrame 플레이어 + 단축키 -->
   <script>
     let ytPlayer = null, isYtPlayerReady = false, currentVolume = 80, currentMuted = false, isAutoAdvanceEnabled = true, isAutoMixEnabled = true, currentTrackLabel = "";
     window.__currentPlayingReqId = null;
@@ -959,7 +1146,7 @@
       document.getElementById("volume-label").textContent = currentMuted ? "음소거" : `${currentVolume}%`;
     };
 
-    function setPlayerVolume(v) { currentVolume = Number(v); currentMuted = false; ytPlayer?.unMute?.(); ytPlayer?.setVolume?.(currentVolume); document.getElementById("volume-label").textContent = `${currentVolume}%`; }
+    function setPlayerVolume(v) { currentVolume = Math.max(0, Math.min(100, Number(v))); currentMuted = false; ytPlayer?.unMute?.(); ytPlayer?.setVolume?.(currentVolume); document.getElementById("volume-label").textContent = `${currentVolume}%`; }
     function commitPlayerVolume(v) { setPlayerVolume(v); window.saveAccountAudioSettings?.({ volume: currentVolume, muted: false }); }
     function toggleMute() { currentMuted = !currentMuted; currentMuted ? ytPlayer?.mute?.() : ytPlayer?.unMute?.(); window.applyAccountAudioSettings({ volume: currentVolume, muted: currentMuted, autoAdvance: isAutoAdvanceEnabled }); }
     function saveAutoAdvancePreference(c) { isAutoAdvanceEnabled = c; window.saveAccountAudioSettings?.({ autoAdvance: c }); }
@@ -969,11 +1156,13 @@
       if (!window.canManageChannelNow?.() || !videoId) return;
       window.__currentPlayingReqId = reqId;
       currentTrackLabel = title;
-      document.getElementById("now-playing-title").innerHTML = `<strong>${title}</strong>`;
+      const el = document.getElementById("now-playing-title");
+      if (el) el.textContent = title;
       ytPlayer?.loadVideoById?.(videoId, 0);
       window.updateNowPlayingOverlay?.(title, { isPlaying: true });
       window.refreshRequestsView?.();
     }
+    window.playRequest = playRequest;
 
     function togglePlayPause() {
       if (!ytPlayer || !isYtPlayerReady) return;
@@ -985,7 +1174,11 @@
     async function startAutoMixFromInput() {
       const seed = document.getElementById("auto-mix-seed-input").value.trim() || "인기 노래 추천";
       const cands = await window.searchYoutubeCandidatesPublic?.(seed, seed, 8);
-      if (!cands?.length) return window.showToast("추천 믹스 검색 결과가 없습니다.");
+      if (!cands?.length) {
+        window.showToast("검색 서버 CORS 차단으로 자동 믹스를 불러올 수 없습니다. 새 탭에서 검색해 주세요.");
+        window.openYoutubeSearchTab?.(seed);
+        return;
+      }
       playRequest(cands[0].videoId, `[추천 믹스] ${cands[0].videoTitle}`, null);
     }
 
@@ -999,6 +1192,21 @@
         startAutoMixFromInput();
       }
     }
+
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.code === "Space") { e.preventDefault(); togglePlayPause(); }
+      else if (e.key === "n" || e.key === "N") { e.preventDefault(); nextSong(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); commitPlayerVolume(currentVolume + 5); document.getElementById("volume-slider").value = currentVolume; }
+      else if (e.key === "ArrowDown") { e.preventDefault(); commitPlayerVolume(currentVolume - 5); document.getElementById("volume-slider").value = currentVolume; }
+      else if (e.key === "Escape") {
+        window.closeGuideModal?.();
+        window.closeRouletteModal?.();
+        window.closeCandidateModal?.();
+        window.closeMemoImportModal?.();
+      }
+    });
   </script>
 </body>
 </html>
