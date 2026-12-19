@@ -2082,6 +2082,9 @@
         const items = val ? Object.entries(val).map(([id, item]) => ({ id, queueType: "youtube", ...item })) : [];
         items.sort((a, b) => (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0));
         youtubeQueue = items;
+        if (window.onYoutubeQueueUpdated) {
+          window.onYoutubeQueueUpdated(youtubeQueue);
+        }
         refreshUi();
       });
 
@@ -3472,6 +3475,8 @@
     let isYtPlayerReady = false;
     let errorSkipTimer = null;
     let isPlayerPlayingState = false;
+    let pendingQueueInterruptTimer = null;
+    let lastAutoMixVideoId = "";
     window.__currentPlayingReqId = null;
 
     const rawSavedVol = Number(localStorage.getItem("yt_player_volume") ?? 80);
@@ -3489,6 +3494,13 @@
     const tag = document.createElement("script");
     tag.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(tag);
+
+    function clearPendingQueueInterruptTimer() {
+      if (pendingQueueInterruptTimer) {
+        clearInterval(pendingQueueInterruptTimer);
+        pendingQueueInterruptTimer = null;
+      }
+    }
 
     function syncPlayPauseButtonUi() {
       const btn = document.getElementById("btn-play-pause-toggle");
@@ -3530,12 +3542,23 @@
             syncPlayPauseButtonUi();
 
             if (e.data === YT.PlayerState.ENDED) {
+              clearPendingQueueInterruptTimer();
               markFinishedAndAdvance(true, isAutoAdvanceEnabled, false);
             } else if (e.data === YT.PlayerState.PLAYING && isPlayingAutoMix) {
               const info = typeof ytPlayer.getVideoData === "function" ? ytPlayer.getVideoData() : null;
               if (info && info.video_id) {
                 lastSeedVideoId = info.video_id;
                 localStorage.setItem("yt_auto_mix_seed", lastSeedVideoId);
+                if (lastAutoMixVideoId && lastAutoMixVideoId !== info.video_id) {
+                  const queue = window.getYoutubeQueue ? window.getYoutubeQueue() : [];
+                  const hasPending = queue.some((item) => !item.completed && item.id !== window.__currentPlayingReqId);
+                  if (hasPending && isAutoAdvanceEnabled) {
+                    clearPendingQueueInterruptTimer();
+                    markFinishedAndAdvance(false, true, false);
+                    return;
+                  }
+                }
+                lastAutoMixVideoId = info.video_id;
               }
               const mixTitle = info && info.title ? info.title : "유튜브 추천 믹스";
               setNowPlayingText(`[자동 브금] ${mixTitle}`);
@@ -3656,7 +3679,9 @@
 
     function playAutoMixByVideoId(seedVideoId, title = "", startIndex = 0) {
       if (!ytPlayer || !isYtPlayerReady || !seedVideoId) return;
+      clearPendingQueueInterruptTimer();
       isPlayingAutoMix = true;
+      lastAutoMixVideoId = seedVideoId;
       window.__currentPlayingReqId = null;
       lastSeedVideoId = seedVideoId;
       localStorage.setItem("yt_auto_mix_seed", lastSeedVideoId);
@@ -3724,7 +3749,9 @@
 
     window.resetNowPlayingText = function () { setNowPlayingText("재생 대기 중"); };
     window.stopPlayerVideo = function () {
+      clearPendingQueueInterruptTimer();
       isPlayingAutoMix = false;
+      lastAutoMixVideoId = "";
       isPlayerPlayingState = false;
       syncPlayPauseButtonUi();
       if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
@@ -3732,11 +3759,13 @@
 
     function playRequest(videoId, title, reqId = null) {
       if (window.canManageChannelNow && !window.canManageChannelNow()) return;
+      clearPendingQueueInterruptTimer();
       if (errorSkipTimer) {
         clearTimeout(errorSkipTimer);
         errorSkipTimer = null;
       }
       isPlayingAutoMix = false;
+      lastAutoMixVideoId = "";
       if (reqId) window.__currentPlayingReqId = reqId;
       if (ytPlayer && videoId) {
         lastSeedVideoId = videoId;
@@ -3776,6 +3805,7 @@
     }
 
     function markFinishedAndAdvance(markCompleted, shouldPlayNext, allowAutoMixFallback = false) {
+      clearPendingQueueInterruptTimer();
       const queue = window.getYoutubeQueue ? window.getYoutubeQueue() : [];
       const canManage = window.canManageChannelNow ? window.canManageChannelNow() : false;
       const activeReqId = window.__currentPlayingReqId;
@@ -3796,6 +3826,7 @@
 
       if (!shouldPlayNext) {
         isPlayingAutoMix = false;
+        lastAutoMixVideoId = "";
         window.__currentPlayingReqId = null;
         if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
         isPlayerPlayingState = false;
@@ -3809,6 +3840,7 @@
           playRequest(nextItem.videoId, `[유튜브] ${nextItem.memo}`, nextItem.id);
         } else {
           isPlayingAutoMix = false;
+          lastAutoMixVideoId = "";
           window.__currentPlayingReqId = nextItem.id;
           setNowPlayingText(`[유튜브] ${nextItem.memo}`);
           if (window.searchYoutubeVideoIdPublic) {
@@ -3823,6 +3855,7 @@
         playAutoMixByVideoId(lastSeedVideoId, "유튜브 추천 믹스", 0);
       } else {
         isPlayingAutoMix = false;
+        lastAutoMixVideoId = "";
         window.__currentPlayingReqId = null;
         if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
         isPlayerPlayingState = false;
@@ -3830,6 +3863,26 @@
         setNowPlayingText("재생 대기 중");
       }
     }
+
+    window.onYoutubeQueueUpdated = function (queue) {
+      if (!isPlayingAutoMix || !isAutoAdvanceEnabled) return;
+      const hasPending = Array.isArray(queue) && queue.some((item) => !item.completed && item.id !== window.__currentPlayingReqId);
+      if (!hasPending || pendingQueueInterruptTimer) return;
+
+      pendingQueueInterruptTimer = setInterval(() => {
+        if (!isPlayingAutoMix) {
+          clearPendingQueueInterruptTimer();
+          return;
+        }
+        const state = ytPlayer && typeof ytPlayer.getPlayerState === "function"
+          ? ytPlayer.getPlayerState()
+          : null;
+        if (state === YT.PlayerState.ENDED) {
+          clearPendingQueueInterruptTimer();
+          markFinishedAndAdvance(false, true, false);
+        }
+      }, 500);
+    };
 
     function nextSong() {
       if (window.canManageChannelNow && !window.canManageChannelNow()) return;
