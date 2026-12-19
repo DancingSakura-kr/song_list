@@ -3975,6 +3975,7 @@
     }
 
     async function startAutoMixFromInput() {
+      async function startAutoMixFromInput() {
       if (window.canManageChannelNow && !window.canManageChannelNow()) return;
       const seedEl = document.getElementById("auto-mix-seed-input");
       const raw = (seedEl?.value || "").trim();
@@ -3983,6 +3984,9 @@
         localStorage.setItem("yt_auto_mix_seed", lastSeedVideoId);
       }
       const ok = await loadZeroQuotaMix(raw);
+      if (ok && seedEl) {
+        seedEl.value = "";
+      }
       if (window.showToast) {
         window.showToast(ok ? `[${activeMixGenreKey}] 추천 믹스 재생 시작` : "플레이어 준비 후 다시 시도해 주세요.");
       }
