@@ -3417,7 +3417,7 @@
       }
     }
 
-    function playAutoMixByVideoId(seedVideoId, title = "", startIndex = 1) {
+    function playAutoMixByVideoId(seedVideoId, title = "", startIndex = 0) {
       if (!ytPlayer || !isYtPlayerReady || !seedVideoId) return;
       isPlayingAutoMix = true;
       window.__currentPlayingReqId = null;
@@ -3473,7 +3473,12 @@
     function setNowPlayingText(title) {
       const el = document.getElementById("now-playing-title");
       const display = title || "재생 대기 중";
-      if (el) el.innerHTML = `<strong>${display}</strong>`;
+      if (el) {
+        const strong = document.createElement("strong");
+        strong.textContent = display;
+        el.innerHTML = "";
+        el.appendChild(strong);
+      }
       if (window.updateNowPlayingOverlay) {
         window.updateNowPlayingOverlay(title || "");
       }
@@ -3544,7 +3549,7 @@
           setNowPlayingText(`[유튜브] ${nextItem.memo}`);
         }
       } else if (isAutoMixEnabled && lastSeedVideoId) {
-        playAutoMixByVideoId(lastSeedVideoId, "유튜브 추천 믹스", 1);
+        playAutoMixByVideoId(lastSeedVideoId, "유튜브 추천 믹스", 0);
       } else {
         isPlayingAutoMix = false;
         window.__currentPlayingReqId = null;
