@@ -3543,7 +3543,7 @@
 
             if (e.data === YT.PlayerState.ENDED) {
               clearPendingQueueInterruptTimer();
-              markFinishedAndAdvance(true, isAutoAdvanceEnabled, false);
+              markFinishedAndAdvance(true, isAutoAdvanceEnabled, true);
             } else if (e.data === YT.PlayerState.PLAYING && isPlayingAutoMix) {
               const info = typeof ytPlayer.getVideoData === "function" ? ytPlayer.getVideoData() : null;
               if (info && info.video_id) {
@@ -3554,7 +3554,7 @@
                   const hasPending = queue.some((item) => !item.completed && item.id !== window.__currentPlayingReqId);
                   if (hasPending && isAutoAdvanceEnabled) {
                     clearPendingQueueInterruptTimer();
-                    markFinishedAndAdvance(false, true, false);
+                    markFinishedAndAdvance(false, true, true);
                     return;
                   }
                 }
@@ -3572,7 +3572,7 @@
             if (window.showToast) window.showToast(msg);
             if (errorSkipTimer) clearTimeout(errorSkipTimer);
             errorSkipTimer = setTimeout(() => {
-              markFinishedAndAdvance(true, isAutoAdvanceEnabled, false);
+              markFinishedAndAdvance(true, isAutoAdvanceEnabled, true);
             }, 1500);
           }
         }
@@ -3804,7 +3804,7 @@
       }
     }
 
-    function markFinishedAndAdvance(markCompleted, shouldPlayNext, allowAutoMixFallback = false) {
+    function markFinishedAndAdvance(markCompleted, shouldPlayNext, allowAutoMixFallback = true) {
       clearPendingQueueInterruptTimer();
       const queue = window.getYoutubeQueue ? window.getYoutubeQueue() : [];
       const canManage = window.canManageChannelNow ? window.canManageChannelNow() : false;
@@ -3879,7 +3879,7 @@
           : null;
         if (state === YT.PlayerState.ENDED) {
           clearPendingQueueInterruptTimer();
-          markFinishedAndAdvance(false, true, false);
+          markFinishedAndAdvance(false, true, true);
         }
       }, 500);
     };
@@ -3900,7 +3900,7 @@
         return;
       }
 
-      markFinishedAndAdvance(true, true, false);
+      markFinishedAndAdvance(true, true, true);
     }
 
     document.addEventListener("keydown", (e) => {
