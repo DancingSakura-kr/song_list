@@ -3596,7 +3596,7 @@
       const muteBtn = document.getElementById("btn-mute-toggle");
       if (slider) slider.value = muted ? 0 : vol;
       if (label) label.textContent = muted ? "음소거" : `${vol}%`;
-      if (muteBtn) muteBtn.textContent = muted || vol === 0 ? "해제" : "음소거";
+      if (muteBtn) muteBtn.textContent = muted ? "해제" : "음소거";
     }
 
     window.applyAccountAudioSettings = function (settings) {
