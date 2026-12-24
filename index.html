@@ -1754,7 +1754,7 @@
         }
       });
 
-      const duration = 2600;
+      const duration = 4200;
       const startTime = performance.now();
 
       function easeOutCubic(x) {
@@ -1847,12 +1847,12 @@
         ctx.shadowBlur = 20;
         ctx.shadowColor = "rgba(56, 189, 248, 0.45)";
         petals.forEach((pt) => {
-          const localP = easeOutCubic((p - pt.born) / 0.42);
+          const localP = easeOutCubic((p - pt.born) / 0.28);
           drawIcePetal(pt.angle + spin, pt.len, pt.wid, localP, 0.35 + 0.65 * localP);
         });
         ctx.restore();
 
-        const heartGlow = easeOutCubic((p - 0.16) / 0.5);
+        const heartGlow = easeOutCubic((p - 0.16) / 0.42);
         if (heartGlow > 0) {
           const hg = ctx.createRadialGradient(cx, cy, 0, cx, cy, baseScale * 0.38 * heartGlow);
           hg.addColorStop(0, `rgba(255, 224, 150, ${0.95 * heartGlow})`);
@@ -1877,19 +1877,21 @@
         ctx.globalAlpha = 1;
 
         if (label) {
-          if (p > 0.65) label.textContent = "READY · WELCOME";
+          if (p > 0.78) label.textContent = "READY · WELCOME";
           else if (p > 0.25) label.textContent = "BLOOMING · SONG BOOK";
         }
 
         if (p < 1) {
           iceLoaderRafId = requestAnimationFrame(frame);
         } else {
-          overlay.classList.add("is-fading");
           setTimeout(() => {
-            isPlayingIceLoader = false;
-            overlay.classList.remove("is-active", "is-fading");
-            if (onComplete) onComplete();
-          }, 580);
+            overlay.classList.add("is-fading");
+            setTimeout(() => {
+              isPlayingIceLoader = false;
+              overlay.classList.remove("is-active", "is-fading");
+              if (onComplete) onComplete();
+            }, 600);
+          }, 350);
         }
       }
 
