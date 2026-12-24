@@ -18,18 +18,12 @@
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
       color: #fffaf0;
       overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .overlay-wrap {
       position: relative;
-      width: 390px;
-      height: 210px;
-      flex-shrink: 0;
-      transform-origin: center center;
-      will-change: transform;
+      width: 100%;
+      height: 100%;
       padding: 10px 15px 10px;
       border-radius: 20px;
       background:
@@ -116,8 +110,8 @@
 
     @keyframes snowFall {
       0% { transform: translateY(-6px) translateX(0px); }
-      50% { transform: translateY(115px) translateX(6px); }
-      100% { transform: translateY(226px) translateX(-4px); }
+      50% { transform: translateY(50vh) translateX(6px); }
+      100% { transform: translateY(105vh) translateX(-4px); }
     }
 
     .overlay-wrap.is-track-flash {
@@ -344,7 +338,6 @@
       to { transform: rotate(360deg); }
     }
 
-    /* 오른쪽: 제목 카드 + 재생바 가로 길이 일치 */
     .now-info {
       flex: 1;
       min-width: 0;
@@ -830,9 +823,6 @@
     const params = new URLSearchParams(window.location.search);
     const bjId = (params.get("bj") || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
 
-    const BASE_W = 390;
-    const BASE_H = 210;
-
     const eqBarEls = Array.from(document.querySelectorAll("#eq-bars .eq-bar"));
 
     let ytItems = [];
@@ -933,10 +923,7 @@
     function fitOverlayAspectRatio() {
       const wrap = document.getElementById("overlay-wrap");
       if (!wrap) return;
-      const vw = window.innerWidth || BASE_W;
-      const vh = window.innerHeight || BASE_H;
-      const scale = Math.min(vw / BASE_W, vh / BASE_H);
-      wrap.style.transform = `scale(${scale.toFixed(4)})`;
+      wrap.style.transform = "none";
       updateMarqueeState();
     }
 
@@ -968,4 +955,516 @@
         const w1 = Math.sin(t + idx * 0.85) * 0.5 + 0.5;
         const w2 = Math.cos(t * 1.55 - idx * 0.65) * 0.5 + 0.5;
         const norm = Math.min(1, Math.max(0.15, w1 * 0.62 + w2 * 0.38));
-        const px =
+        const px = Math.round(3 + norm * 8);
+        bar.style.height = `${px}px`;
+        bar.style.opacity = (0.65 + norm * 0.35).toFixed(2);
+      });
+    }
+
+    function tickProgressAndEq(nowMs = Date.now()) {
+      const fillEl = document.getElementById("progress-fill");
+      const elapsedEl = document.getElementById("time-elapsed");
+      const totalEl = document.getElementById("time-total");
+      if (!fillEl || !elapsedEl || !totalEl) return;
+
+      if (!playbackState.active) {
+        fillEl.style.width = "0%";
+        elapsedEl.textContent = "00:00";
+        totalEl.textContent = "--:--";
+        renderEqualizer(0, nowMs);
+        return;
+      }
+
+      const currentSec = getCurrentPositionSec(nowMs);
+      elapsedEl.textContent = formatTime(currentSec);
+
+      if (playbackState.durationSec > 0) {
+        const pct = Math.min(100, Math.max(0, (currentSec / playbackState.durationSec) * 100));
+        fillEl.style.width = `${pct.toFixed(2)}%`;
+        totalEl.textContent = formatTime(playbackState.durationSec);
+      } else {
+        fillEl.style.width = "0%";
+        totalEl.textContent = playbackState.playing ? "재생 중" : "일시정지";
+      }
+
+      renderEqualizer(currentSec, nowMs);
+    }
+
+    function stopSyncLoop() {
+      if (syncRafId) {
+        cancelAnimationFrame(syncRafId);
+        syncRafId = null;
+      }
+    }
+
+    function startSyncLoop() {
+      stopSyncLoop();
+      const step = () => {
+        const nowMs = Date.now();
+        tickProgressAndEq(nowMs);
+        if (playbackState.active && playbackState.playing) {
+          syncRafId = requestAnimationFrame(step);
+        } else {
+          syncRafId = null;
+        }
+      };
+      syncRafId = requestAnimationFrame(step);
+    }
+
+    function syncPlaybackProgress(val, isIdle) {
+      const playing = isTrackPlaying(val, isIdle);
+      const durationSec = normalizeDurationSec(val?.duration ?? val?.durationSec ?? val?.length);
+      const rawPos = val?.currentTime ?? val?.position ?? val?.elapsed;
+      let basePositionSec = 0;
+
+      if (typeof rawPos === "number" && Number.isFinite(rawPos) && rawPos >= 0) {
+        basePositionSec = rawPos > 10000 ? rawPos / 1000 : rawPos;
+      } else if (val?.startedAt) {
+        const startedMs = Number(val.startedAt);
+        if (Number.isFinite(startedMs) && startedMs > 0) {
+          const refMs = playing ? Date.now() : Number(val?.pausedAt ?? val?.updatedAt ?? Date.now());
+          basePositionSec = Math.max(0, (refMs - startedMs) / 1000);
+        }
+      } else if (!isIdle && playbackState.active) {
+        basePositionSec = getCurrentPositionSec();
+      }
+
+      if (durationSec > 0) {
+        basePositionSec = Math.min(durationSec, basePositionSec);
+      }
+
+      playbackState = {
+        active: !isIdle,
+        playing,
+        durationSec,
+        basePositionSec,
+        baseTimestampMs: Date.now()
+      };
+
+      tickProgressAndEq(Date.now());
+      if (!isIdle && playing) {
+        startSyncLoop();
+      } else {
+        stopSyncLoop();
+      }
+    }
+
+    function renderNowPlaying(rawTitle, val = {}) {
+      const nextText = (rawTitle || "").trim() || "재생 대기 중";
+      const titleEl = document.getElementById("now-title");
+      const wrapEl = document.getElementById("overlay-wrap");
+      if (!titleEl || !wrapEl) return;
+
+      const isIdle = nextText === "재생 대기 중" || nextText.startsWith("오버레이 주소에");
+      const playing = isTrackPlaying(val, isIdle);
+      wrapEl.classList.toggle("is-idle", isIdle);
+      wrapEl.classList.toggle("is-paused", !isIdle && !playing);
+
+      const titleChanged = lastNowPlayingTitle !== nextText;
+      const hadPreviousTitle = lastNowPlayingTitle !== null;
+
+      if (titleChanged) {
+        lastNowPlayingTitle = nextText;
+        titleEl.textContent = nextText;
+        updateMarqueeState();
+
+        if (hadPreviousTitle && !isIdle) {
+          titleEl.classList.remove("is-changed");
+          wrapEl.classList.remove("is-track-flash");
+          void titleEl.offsetWidth;
+          titleEl.classList.add("is-changed");
+          wrapEl.classList.add("is-track-flash");
+
+          if (flashTimer) clearTimeout(flashTimer);
+          flashTimer = setTimeout(() => {
+            wrapEl.classList.remove("is-track-flash");
+            titleEl.classList.remove("is-changed");
+          }, 1100);
+        }
+      }
+
+      syncPlaybackProgress(val, isIdle);
+    }
+
+    function renderQueue() {
+      const ul = document.getElementById("queue-list");
+      const countLabel = document.getElementById("queue-count-label");
+      const allPending = [...ytItems, ...liveItems]
+        .filter((i) => !i.completed)
+        .sort((a, b) => (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0));
+
+      if (countLabel) countLabel.textContent = `${allPending.length}곡`;
+
+      const combined = allPending.slice(0, 3);
+      const signature = combined.map((i) => `${i._type}:${i.memo || ""}`).join("|");
+      if (signature === lastQueueSignature) return;
+      lastQueueSignature = signature;
+
+      if (!combined.length) {
+        ul.innerHTML = `<li class="empty">대기 중인 곡이 없습니다.</li>`;
+        return;
+      }
+
+      ul.innerHTML = "";
+      combined.forEach((item) => {
+        const li = document.createElement("li");
+        const isLive = item._type === "live";
+        li.innerHTML = `
+          <span class="badge ${isLive ? "badge-live" : "badge-bgm"}">${isLive ? "라이브" : "BGM"}</span>
+          <span class="queue-text-viewport"><span class="queue-text-inner">${escapeHtml(item.memo || "")}</span></span>
+        `;
+        ul.appendChild(li);
+      });
+
+      updateMarqueeState();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function stopWinCelebrationCanvas() {
+      if (winFxRafId) {
+        cancelAnimationFrame(winFxRafId);
+        winFxRafId = null;
+      }
+      const canvas = document.getElementById("roulette-fx-canvas");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function startWinCelebrationCanvas() {
+      stopWinCelebrationCanvas();
+      const canvas = document.getElementById("roulette-fx-canvas");
+      const box = document.getElementById("roulette-box");
+      if (!canvas || !box) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = box.getBoundingClientRect();
+      const width = Math.max(120, rect.width || 356);
+      const height = Math.max(60, rect.height || 104);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const colors = ["#ef4444", "#22c55e", "#fef08a", "#fbbf24", "#ffffff", "#fca5a5"];
+
+      const particles = Array.from({ length: 42 }, (_, idx) => {
+        const angle = (Math.PI * 2 * idx) / 42 + (Math.random() - 0.5) * 0.25;
+        const speed = 1.4 + Math.random() * 3.4;
+        return {
+          x: cx + (Math.random() - 0.5) * 28,
+          y: cy + (Math.random() - 0.5) * 14,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.5,
+          size: 2.2 + Math.random() * 3.2,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.18,
+          life: 0,
+          maxLife: 45 + Math.random() * 45,
+          color: colors[idx % colors.length],
+          shape: idx % 3 === 0 ? "star" : idx % 3 === 1 ? "petal" : "spark"
+        };
+      });
+
+      const rings = [
+        { r: 8, maxR: Math.max(width, height) * 0.72, alpha: 0.9, delay: 0 },
+        { r: 4, maxR: Math.max(width, height) * 0.85, alpha: 0.75, delay: 140 }
+      ];
+
+      const bornAt = performance.now();
+
+      function drawStar4(x, y, radius, rot) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? radius * 1.45 : radius * 0.42;
+          const a = (Math.PI / 4) * i;
+          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawPetal(x, y, radius, rot) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radius * 1.2, radius * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function frame(now) {
+        ctx.clearRect(0, 0, width, height);
+        const elapsed = now - bornAt;
+
+        for (const ring of rings) {
+          if (elapsed < ring.delay) continue;
+          const p = Math.min(1, (elapsed - ring.delay) / 680);
+          const eased = 1 - Math.pow(1 - p, 3);
+          const curR = ring.r + (ring.maxR - ring.r) * eased;
+          const curAlpha = ring.alpha * (1 - eased);
+          if (curAlpha > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = curAlpha;
+            ctx.strokeStyle = "#fde68a";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, curR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        let anyAlive = false;
+        for (const pt of particles) {
+          pt.life += 1;
+          if (pt.life > pt.maxLife) continue;
+          anyAlive = true;
+
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vx *= 0.965;
+          pt.vy = pt.vy * 0.965 + 0.035;
+          pt.rot += pt.vRot;
+
+          const fade = 1 - pt.life / pt.maxLife;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, fade);
+          ctx.fillStyle = pt.color;
+          ctx.shadowColor = pt.color;
+          ctx.shadowBlur = 8;
+
+          if (pt.shape === "star") {
+            drawStar4(pt.x, pt.y, pt.size, pt.rot);
+          } else if (pt.shape === "petal") {
+            drawPetal(pt.x, pt.y, pt.size, pt.rot);
+          } else {
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.size * 0.72, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        if (anyAlive || elapsed < 850) {
+          winFxRafId = requestAnimationFrame(frame);
+        } else {
+          winFxRafId = null;
+          ctx.clearRect(0, 0, width, height);
+        }
+      }
+
+      winFxRafId = requestAnimationFrame(frame);
+    }
+
+    function clearRouletteTimers() {
+      if (spinRafId) {
+        cancelAnimationFrame(spinRafId);
+        spinRafId = null;
+      }
+      if (returnToQueueTimer) {
+        clearTimeout(returnToQueueTimer);
+        returnToQueueTimer = null;
+      }
+      stopWinCelebrationCanvas();
+    }
+
+    function showQueueView() {
+      clearRouletteTimers();
+      const mainEl = document.getElementById("roulette-main");
+      const trailEl = document.getElementById("roulette-trail");
+      const badgeEl = document.getElementById("roulette-badge");
+      const footerEl = document.getElementById("roulette-footer");
+      if (mainEl) {
+        mainEl.style.transform = "";
+        mainEl.style.opacity = "";
+        mainEl.style.filter = "";
+        mainEl.classList.remove("is-scrolling");
+      }
+      if (trailEl) {
+        trailEl.style.transform = "";
+        trailEl.style.opacity = "0";
+        trailEl.style.filter = "";
+      }
+      if (badgeEl) badgeEl.classList.remove("is-won-badge");
+      if (footerEl) footerEl.classList.remove("is-won-footer");
+      const wrap = document.getElementById("overlay-wrap");
+      wrap.classList.remove("is-roulette-mode", "is-roulette-won");
+      document.getElementById("roulette-panel").classList.add("is-hidden");
+      document.getElementById("queue-panel").classList.remove("is-hidden");
+      updateMarqueeState();
+    }
+
+    function playOverlayRoulette(payload) {
+      if (!payload || !payload.spinId || payload.spinId === lastHandledSpinId) return;
+      const createdAt = Number(payload.createdAt || 0);
+      if (createdAt && Date.now() - createdAt > 10000) return;
+
+      lastHandledSpinId = payload.spinId;
+      clearRouletteTimers();
+
+      const wrap = document.getElementById("overlay-wrap");
+      const queuePanel = document.getElementById("queue-panel");
+      const roulettePanel = document.getElementById("roulette-panel");
+      const badge = document.getElementById("roulette-badge");
+      const sub = document.getElementById("roulette-sub");
+      const box = document.getElementById("roulette-box");
+      const mainEl = document.getElementById("roulette-main");
+      const trailEl = document.getElementById("roulette-trail");
+      const footer = document.getElementById("roulette-footer");
+      const footerViewport = document.getElementById("roulette-footer-viewport");
+
+      wrap.classList.add("is-roulette-mode");
+      wrap.classList.remove("is-roulette-won");
+      queuePanel.classList.add("is-hidden");
+      roulettePanel.classList.remove("is-hidden");
+
+      box.classList.remove("is-won");
+      badge.classList.remove("is-won-badge");
+      footer.classList.remove("is-won-footer");
+      mainEl.classList.remove("is-scrolling");
+      footer.classList.remove("is-scrolling");
+      badge.textContent = "🎁 CHRISTMAS ROULETTE";
+      sub.textContent = "추첨 중...";
+      footer.textContent = "랜덤 선곡을 고르는 중입니다";
+
+      const winner = String(payload.winnerTitle || "제목 없음");
+      const candidates = Array.isArray(payload.candidates) && payload.candidates.length
+        ? payload.candidates.map((c) => String(c))
+        : [winner];
+
+      const steps = Math.min(34, Math.max(20, candidates.length * 2));
+      const seq = [];
+      for (let i = 0; i < steps - 1; i++) {
+        let pick = candidates[Math.floor(Math.random() * candidates.length)];
+        if (candidates.length > 1 && pick === seq[seq.length - 1]) {
+          pick = candidates[(candidates.indexOf(pick) + 1) % candidates.length];
+        }
+        seq.push(pick);
+      }
+      seq.push(winner);
+
+      const duration = 3100;
+      const start = performance.now();
+      let prevTime = start;
+      let prevPos = 0;
+      const maxIdx = seq.length - 1;
+
+      function easeOutQuint(t) {
+        return 1 - Math.pow(1 - t, 5);
+      }
+
+      function tick(now) {
+        const dt = Math.max(0.001, (now - prevTime) / 1000);
+        prevTime = now;
+
+        const elapsed = now - start;
+        const p = Math.min(1, elapsed / duration);
+        const eased = easeOutQuint(p);
+        const exactPos = eased * maxIdx;
+
+        const speed = Math.abs(exactPos - prevPos) / dt;
+        prevPos = exactPos;
+
+        const idx = Math.min(maxIdx, Math.floor(exactPos));
+        const prevIdx = Math.max(0, idx - 1);
+        const frac = exactPos - idx;
+
+        const blurPx = Math.min(7.5, speed * 0.24);
+        const slideY = (0.5 - frac) * 24 * Math.min(1, speed * 0.08 + 0.25);
+
+        mainEl.textContent = seq[idx];
+        mainEl.style.transform = `translateY(${slideY.toFixed(2)}px)`;
+        mainEl.style.filter = `blur(0px ${blurPx.toFixed(2)}px)`;
+
+        if (blurPx > 0.6 && idx > 0) {
+          trailEl.textContent = seq[prevIdx];
+          trailEl.style.opacity = Math.min(0.55, blurPx * 0.08).toFixed(3);
+          trailEl.style.transform = `translateY(${(slideY - 18).toFixed(2)}px)`;
+          trailEl.style.filter = `blur(0px ${(blurPx * 1.35).toFixed(2)}px)`;
+        } else {
+          trailEl.style.opacity = "0";
+        }
+
+        if (p < 1) {
+          spinRafId = requestAnimationFrame(tick);
+          return;
+        }
+
+        spinRafId = null;
+        mainEl.textContent = winner;
+        mainEl.style.transform = "";
+        mainEl.style.opacity = "";
+        mainEl.style.filter = "";
+        trailEl.style.opacity = "0";
+        trailEl.style.transform = "";
+        trailEl.style.filter = "";
+
+        wrap.classList.add("is-roulette-won");
+        box.classList.add("is-won");
+        badge.classList.add("is-won-badge");
+        footer.classList.add("is-won-footer");
+        badge.textContent = "🎄 당첨 확정 🎄";
+        sub.textContent = "선곡 완료!";
+        footer.textContent = `🎁 ${winner}`;
+
+        startWinCelebrationCanvas();
+
+        applyHorizontalMarquee(footerViewport, footer, {
+          threshold: 1,
+          speedPxPerSec: 26,
+          minSec: 5.5,
+          maxSec: 15
+        });
+
+        returnToQueueTimer = setTimeout(() => {
+          showQueueView();
+        }, 3200);
+      }
+
+      mainEl.textContent = seq[0];
+      spinRafId = requestAnimationFrame(tick);
+    }
+
+    fitOverlayAspectRatio();
+    window.addEventListener("resize", fitOverlayAspectRatio);
+
+    if (bjId) {
+      onValue(ref(db, `streamers/${bjId}/now_playing`), (snap) => {
+        const val = snap.val() || {};
+        renderNowPlaying(val.title || "", val);
+      });
+      onValue(ref(db, `streamers/${bjId}/requests_youtube`), (snap) => {
+        const val = snap.val();
+        ytItems = val ? Object.entries(val).map(([id, item]) => ({ id, _type: "yt", ...item })) : [];
+        renderQueue();
+      });
+      onValue(ref(db, `streamers/${bjId}/requests_live`), (snap) => {
+        const val = snap.val();
+        liveItems = val ? Object.entries(val).map(([id, item]) => ({ id, _type: "live", ...item })) : [];
+        renderQueue();
+      });
+      onValue(ref(db, `streamers/${bjId}/roulette_overlay`), (snap) => {
+        const val = snap.val();
+        if (val) playOverlayRoulette(val);
+      });
+    } else {
+      renderNowPlaying("오버레이 주소에 ?bj=아이디 를 확인해주세요");
+    }
+  </script>
+</body>
+</html>
