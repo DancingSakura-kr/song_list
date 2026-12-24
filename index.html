@@ -1,3944 +1,7929 @@
 <!DOCTYPE html>
+
 <html lang="ko">
+
 <head>
+
   <meta charset="UTF-8" />
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>스트리머 노래책 & 신청곡 플레이어 v2.6</title>
+
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+
   <style>
+
     :root {
+
       --bg: #06040b;
+
       --bg-glow-1: rgba(244, 114, 182, 0.24);
+
       --bg-glow-2: rgba(139, 92, 246, 0.20);
+
       --bg-glow-3: rgba(56, 189, 248, 0.10);
+
       --sakura: #f472b6;
+
       --sakura-bright: #fbcfe8;
+
       --sakura-deep: #db2777;
+
       --sakura-soft: rgba(244, 114, 182, 0.18);
+
       --card: rgba(18, 12, 26, 0.80);
+
       --card-2: rgba(31, 20, 42, 0.88);
+
       --card-hover: rgba(45, 29, 60, 0.94);
+
       --accent: #ec4899;
+
       --danger: #ef4444;
+
       --ok: #10b981;
+
       --warn: #f59e0b;
+
       --yt: #ff0033;
+
       --purple: #a855f7;
+
       --text: #fff5f9;
+
       --sub: #cbb3c7;
+
       --border: rgba(244, 114, 182, 0.22);
+
       --border-strong: rgba(249, 168, 212, 0.50);
+
     }
+
+
 
     *, *::before, *::after { box-sizing: border-box; }
 
+
+
     body {
+
       margin: 0;
+
       padding: 20px 18px 40px;
+
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+
       background-color: var(--bg);
+
       background-image:
+
         radial-gradient(ellipse 72% 55% at 50% 48%, var(--bg-glow-1), transparent 62%),
+
         radial-gradient(ellipse 65% 50% at 18% 20%, var(--bg-glow-2), transparent 60%),
+
         radial-gradient(ellipse 60% 55% at 84% 78%, rgba(219, 39, 119, 0.18), transparent 62%),
+
         radial-gradient(circle at 76% 24%, var(--bg-glow-3), transparent 45%);
+
       color: var(--text);
+
       display: flex;
+
       justify-content: center;
+
       min-height: 100vh;
+
       overflow-x: hidden;
+
     }
+
+
 
     .space-canvas {
+
       position: fixed;
+
       inset: 0;
+
       width: 100%;
+
       height: 100%;
+
       z-index: 0;
+
       pointer-events: none;
+
     }
+
+
 
     .space-vignette {
+
       position: fixed;
+
       inset: 0;
+
       z-index: 1;
+
       pointer-events: none;
+
       background:
+
         radial-gradient(circle at 50% 50%, transparent 45%, rgba(3, 2, 7, 0.72) 100%);
+
     }
+
+
 
     .made-by-badge {
+
       position: fixed;
+
       right: 16px;
+
       bottom: 12px;
+
       z-index: 9500;
+
       pointer-events: none;
+
       font-size: 0.75rem;
+
       font-weight: 600;
+
       letter-spacing: 0.03em;
+
       color: rgba(251, 207, 232, 0.56);
+
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75), 0 0 14px rgba(244, 114, 182, 0.18);
+
       user-select: none;
+
     }
+
+
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
+
     ::-webkit-scrollbar-track { background: transparent; }
+
     ::-webkit-scrollbar-thumb {
+
       background: rgba(244, 114, 182, 0.30);
+
       border-radius: 999px;
+
     }
+
     ::-webkit-scrollbar-thumb:hover { background: rgba(249, 168, 212, 0.55); }
 
+
+
     .login-gate {
+
       position: fixed;
+
       inset: 0;
+
       z-index: 5000;
+
       display: flex;
+
       flex-direction: column;
+
       align-items: center;
+
       justify-content: center;
+
       padding: 24px;
+
       background:
+
         radial-gradient(circle at 50% 48%, rgba(244, 114, 182, 0.20), transparent 36%),
+
         radial-gradient(circle at 24% 28%, rgba(139, 92, 246, 0.14), transparent 52%),
+
         radial-gradient(circle at 78% 72%, rgba(56, 189, 248, 0.08), transparent 50%),
+
         rgba(5, 3, 10, 0.55);
+
       opacity: 1;
+
       transform: scale(1);
+
       transition:
+
         opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+
         transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+
         visibility 0.45s;
+
     }
+
     .login-gate.is-hidden {
+
       display: none;
+
       opacity: 0;
+
       transform: scale(1.25);
+
       visibility: hidden;
+
       pointer-events: none;
+
     }
+
+
 
     .sakura-ring-btn {
+
       position: relative;
+
       width: 280px;
+
       height: 280px;
+
       border-radius: 50%;
+
       border: none;
+
       background: transparent;
+
       padding: 0;
+
       cursor: pointer;
+
       display: flex;
+
       align-items: center;
+
       justify-content: center;
+
       transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+
     }
+
     .sakura-ring-btn:hover:not(:disabled) { transform: scale(1.04); }
+
     .sakura-ring-btn:active:not(:disabled) { transform: scale(0.97); }
 
+
+
     .ring-cosmic-tilt {
+
       position: absolute;
+
       width: 310px;
+
       height: 124px;
+
       border-radius: 50%;
+
       border: 1px solid rgba(251, 207, 232, 0.24);
+
       box-shadow: 0 0 24px rgba(168, 85, 247, 0.18), inset 0 0 18px rgba(244, 114, 182, 0.12);
+
       transform: rotate(-22deg);
+
       pointer-events: none;
+
     }
+
     .ring-cosmic-tilt::after {
+
       content: "";
+
       position: absolute;
+
       top: -3.5px;
+
       left: 26%;
+
       width: 7px;
+
       height: 7px;
+
       border-radius: 50%;
+
       background: #e0f2fe;
+
       box-shadow: 0 0 12px #bae6fd, 0 0 24px var(--sakura);
+
       animation: orbitTiltDot 9s linear infinite;
+
     }
+
+
 
     .ring-outer-nodes {
+
       position: absolute;
+
       inset: 6px;
+
       border-radius: 50%;
+
       border: 1px solid rgba(249, 168, 212, 0.28);
+
       box-shadow: 0 0 44px rgba(244, 114, 182, 0.24);
+
       pointer-events: none;
+
       animation: ringSpinCW 22s linear infinite;
+
     }
+
     .ring-outer-nodes span {
+
       position: absolute;
+
       width: 9px;
+
       height: 9px;
+
       border-radius: 50%;
+
       background: var(--sakura-bright);
+
       box-shadow: 0 0 12px var(--sakura-bright), 0 0 24px var(--sakura);
+
     }
+
     .ring-outer-nodes span:nth-child(1) { top: -4.5px; left: 50%; margin-left: -4.5px; }
+
     .ring-outer-nodes span:nth-child(2) { bottom: -4.5px; left: 50%; margin-left: -4.5px; background: var(--sakura); }
+
     .ring-outer-nodes span:nth-child(3) { left: -4.5px; top: 50%; margin-top: -4.5px; background: #c084fc; }
+
     .ring-outer-nodes span:nth-child(4) { right: -4.5px; top: 50%; margin-top: -4.5px; }
 
+
+
     .ring-arc-cw {
+
       position: absolute;
+
       inset: 22px;
+
       border-radius: 50%;
+
       border: 2.5px solid transparent;
+
       border-top-color: var(--sakura-bright);
+
       border-right-color: var(--sakura);
+
       border-bottom-color: rgba(192, 132, 252, 0.42);
+
       box-shadow: 0 0 28px rgba(244, 114, 182, 0.24), inset 0 0 20px rgba(244, 114, 182, 0.10);
+
       pointer-events: none;
+
       animation: ringSpinCW 7.5s linear infinite;
+
     }
+
+
 
     .ring-arc-ccw {
+
       position: absolute;
+
       inset: 40px;
+
       border-radius: 50%;
+
       border: 2px dashed rgba(251, 207, 232, 0.68);
+
       box-shadow: 0 0 24px rgba(219, 39, 119, 0.24);
+
       pointer-events: none;
+
       animation: ringSpinCCW 11s linear infinite;
+
     }
+
+
 
     .ring-ticks {
+
       position: absolute;
+
       inset: 58px;
+
       border-radius: 50%;
+
       background: repeating-conic-gradient(
+
         from 0deg,
+
         rgba(251, 207, 232, 0.72) 0deg 1.8deg,
+
         transparent 1.8deg 10deg
+
       );
+
       -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+
       mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+
       opacity: 0.78;
+
       pointer-events: none;
+
       animation: ringSpinCW 28s linear infinite;
+
     }
+
+
 
     .sakura-core {
+
       position: relative;
+
       z-index: 2;
+
       width: 112px;
+
       height: 112px;
+
       border-radius: 50%;
+
       border: 1.5px solid rgba(251, 207, 232, 0.75);
+
       background:
+
         radial-gradient(circle at 36% 30%, rgba(251, 207, 232, 0.28), rgba(22, 10, 32, 0.95) 74%);
+
       box-shadow:
+
         0 0 46px rgba(244, 114, 182, 0.48),
+
         0 0 92px rgba(168, 85, 247, 0.26),
+
         inset 0 0 22px rgba(249, 168, 212, 0.25);
+
       display: flex;
+
       align-items: center;
+
       justify-content: center;
+
       transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+
     }
+
     .sakura-ring-btn:hover:not(:disabled) .sakura-core {
+
       transform: scale(1.06);
+
       box-shadow:
+
         0 0 60px rgba(249, 168, 212, 0.70),
+
         0 0 110px rgba(244, 114, 182, 0.44),
+
         inset 0 0 30px rgba(251, 207, 232, 0.38);
+
     }
+
+
 
     .sakura-svg {
+
       transform: scale(1);
+
       transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+
     }
+
     .sakura-ring-btn:hover:not(:disabled) .sakura-svg { transform: scale(1.06); }
 
+
+
     .hud-pulse-wave {
+
       position: absolute;
+
       width: 112px;
+
       height: 112px;
+
       border-radius: 50%;
+
       border: 1.5px solid var(--sakura-bright);
+
       opacity: 0;
+
       pointer-events: none;
+
     }
+
+
 
     .login-gate.is-loading .ring-outer-nodes {
+
       animation-duration: 4.5s;
+
       border-color: rgba(251, 207, 232, 0.65);
+
     }
+
     .login-gate.is-loading .ring-arc-cw {
+
       animation-duration: 1.8s;
+
       border-top-color: #ffffff;
+
       border-right-color: var(--sakura-bright);
+
     }
+
     .login-gate.is-loading .ring-arc-ccw {
+
       animation-duration: 2.4s;
+
       border-color: rgba(251, 207, 232, 0.9);
+
     }
+
     .login-gate.is-loading .sakura-core {
+
       transform: scale(1.12);
+
       box-shadow:
+
         0 0 70px rgba(249, 168, 212, 0.8),
+
         0 0 115px rgba(244, 114, 182, 0.48),
+
         inset 0 0 34px rgba(251, 207, 232, 0.45);
+
     }
+
     .login-gate.is-loading .sakura-svg { transform: scale(1.08); }
+
     .login-gate.is-loading .hud-pulse-wave {
+
       animation: sakuraWave 1.1s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+
     }
+
+
 
     .login-gate.is-success-zoom {
+
       opacity: 0;
+
       transform: scale(1.75);
+
       visibility: hidden;
+
       pointer-events: none;
+
     }
+
+
 
     @keyframes ringSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
     @keyframes ringSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
     @keyframes orbitTiltDot { from { transform: rotate(0deg) translateX(0); } to { transform: rotate(360deg) translateX(0); } }
+
     @keyframes sakuraWave { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(2.35); opacity: 0; } }
 
+
+
     .gate-hint {
+
       margin-top: 20px;
+
       font-size: 0.86rem;
+
       color: var(--sub);
+
       letter-spacing: -0.01em;
+
       text-shadow: 0 0 20px rgba(244, 114, 182, 0.45);
+
     }
+
+
 
     .wrap {
+
       position: relative;
+
       z-index: 2;
+
       width: 100%;
+
       max-width: 1400px;
+
       display: none;
+
       flex-direction: column;
+
       gap: 16px;
+
       opacity: 0;
+
       transform: scale(0.92);
+
       transform-origin: center top;
+
     }
+
     .wrap.is-visible { display: flex; opacity: 1; transform: scale(1); }
+
     .wrap.is-entering {
+
       display: flex;
+
       animation: sakuraAppExpand 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
     }
+
     @keyframes sakuraAppExpand {
+
       0% { opacity: 0; transform: scale(0.92); }
+
       100% { opacity: 1; transform: scale(1); }
+
     }
+
+
 
     .notice {
+
       display: none;
+
       background: rgba(245, 158, 11, 0.14);
+
       border: 1px solid rgba(245, 158, 11, 0.5);
+
       color: #fde68a;
+
       border-radius: 12px;
+
       padding: 11px 15px;
+
       font-size: 0.86rem;
+
       line-height: 1.45;
+
     }
+
     .notice.show { display: block; }
 
+
+
     .topbar {
+
       background: var(--card);
+
       backdrop-filter: blur(18px);
+
       border: 1px solid var(--border);
+
       border-radius: 16px;
+
       padding: 13px 18px;
+
       display: flex;
+
       flex-wrap: wrap;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 12px;
+
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 32px rgba(244, 114, 182, 0.14);
+
     }
+
+
 
     .brand {
+
       display: flex;
+
       align-items: center;
+
       gap: 10px;
+
       font-weight: 800;
+
       font-size: 1.02rem;
+
       letter-spacing: -0.02em;
+
     }
+
     .brand-dot {
+
       width: 10px;
+
       height: 10px;
+
       border-radius: 50%;
+
       background: var(--sakura-bright);
+
       box-shadow: 0 0 14px var(--sakura-bright), 0 0 24px var(--sakura);
+
     }
+
     .brand-dot.closed { background: var(--danger); box-shadow: 0 0 12px var(--danger); }
 
+
+
     .bar-group {
+
       display: flex;
+
       align-items: center;
+
       gap: 8px;
+
       flex-wrap: wrap;
+
     }
+
+
 
     .pill {
+
       background: var(--card-2);
+
       border: 1px solid var(--border);
+
       padding: 6px 12px;
+
       border-radius: 999px;
+
       font-size: 0.82rem;
+
       color: var(--sub);
+
     }
+
     .pill strong { color: var(--sakura-bright); font-weight: 700; }
 
+
+
     .grid {
+
       display: grid;
+
       grid-template-columns: 1.12fr 0.88fr;
+
       gap: 18px;
+
       align-items: start;
+
     }
+
     @media (max-width: 1120px) { .grid { grid-template-columns: 1fr; } }
 
+
+
     .split-queues {
+
       display: grid;
+
       grid-template-columns: 1fr 1fr;
+
       gap: 12px;
+
       align-items: start;
+
     }
+
     @media (max-width: 820px) { .split-queues { grid-template-columns: 1fr; } }
 
+
+
     .sub-queue-box {
+
       background: rgba(14, 9, 22, 0.72);
+
       border: 1px solid var(--border);
+
       border-radius: 13px;
+
       padding: 12px;
+
       display: flex;
+
       flex-direction: column;
+
       gap: 8px;
+
       min-width: 0;
+
     }
+
+
 
     .sub-queue-header {
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 6px;
+
       flex-wrap: wrap;
+
       padding-bottom: 8px;
+
       border-bottom: 1px solid rgba(244, 114, 182, 0.15);
+
     }
+
+
 
     .sub-queue-title {
+
       font-size: 0.9rem;
+
       font-weight: 700;
+
       display: flex;
+
       align-items: center;
+
       gap: 6px;
+
       flex-wrap: wrap;
+
     }
+
+
 
     .card {
+
       background: var(--card);
+
       backdrop-filter: blur(18px);
+
       border: 1px solid var(--border);
+
       border-radius: 16px;
+
       padding: 18px;
+
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 28px rgba(244, 114, 182, 0.10);
+
       min-width: 0;
+
     }
+
+
 
     .songbook-card {
+
       display: flex;
+
       flex-direction: column;
+
       height: auto !important;
+
     }
+
+
 
     .card-header {
+
       margin: 0 0 14px 0;
+
       padding-bottom: 12px;
+
       border-bottom: 1px solid var(--border);
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 10px;
+
       flex-wrap: wrap;
+
     }
+
     .card-title {
+
       font-size: 1.08rem;
+
       font-weight: 700;
+
       display: flex;
+
       align-items: center;
+
       gap: 8px;
+
       flex-wrap: wrap;
+
     }
+
     .header-tools {
+
       display: flex;
+
       align-items: center;
+
       gap: 6px;
+
       flex-wrap: wrap;
+
     }
+
+
 
     .player-box {
+
       position: relative;
+
       width: 100%;
+
       padding-bottom: 56.25%;
+
       background: #06040b;
+
       border-radius: 12px;
+
       overflow: hidden;
+
       border: 1px solid var(--border-strong);
+
       box-shadow: 0 0 36px rgba(244, 114, 182, 0.16);
+
     }
+
     .player-box iframe {
+
       position: absolute;
+
       inset: 0;
+
       width: 100%;
+
       height: 100%;
+
     }
+
+
 
     .now-playing {
+
       margin-top: 12px;
+
       padding: 12px 14px;
+
       border-radius: 12px;
+
       background: linear-gradient(135deg, rgba(244, 114, 182, 0.22), rgba(33, 18, 44, 0.92));
+
       border: 1px solid rgba(249, 168, 212, 0.36);
+
       box-shadow: 0 0 22px rgba(244, 114, 182, 0.12);
+
       font-size: 0.9rem;
+
       display: flex;
+
       flex-direction: column;
+
       gap: 10px;
+
     }
+
     .now-playing-top {
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 10px;
+
       flex-wrap: wrap;
+
     }
+
     .now-playing-bottom {
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 12px;
+
       flex-wrap: wrap;
+
       padding-top: 8px;
+
       border-top: 1px solid rgba(249, 168, 212, 0.18);
+
     }
+
     .automix-bar {
+
       display: flex;
+
       align-items: center;
+
       gap: 8px;
+
       flex-wrap: wrap;
+
       padding-top: 8px;
+
       border-top: 1px solid rgba(249, 168, 212, 0.14);
+
     }
+
     .volume-control {
+
       display: flex;
+
       align-items: center;
+
       gap: 8px;
+
       font-size: 0.78rem;
+
       color: var(--sub);
+
     }
+
     .volume-slider {
+
       width: 96px;
+
       accent-color: var(--sakura);
+
       cursor: pointer;
+
     }
+
     .volume-slider,
+
     .volume-slider:focus,
+
     .volume-slider:focus-visible,
+
     .volume-slider:active {
+
       border: none !important;
+
       background: transparent !important;
+
       box-shadow: none !important;
+
       outline: none !important;
+
       padding: 0 !important;
+
       border-radius: 0 !important;
+
     }
+
     .toggle-chip {
+
       display: inline-flex;
+
       align-items: center;
+
       gap: 6px;
+
       font-size: 0.78rem;
+
       color: var(--sakura-bright);
+
       cursor: pointer;
+
       user-select: none;
+
     }
+
     .toggle-chip input { accent-color: var(--accent); cursor: pointer; }
 
+
+
     .now-playing-label {
+
       color: var(--sakura-bright);
+
       font-size: 0.74rem;
+
       font-weight: 700;
+
       letter-spacing: 0.08em;
+
       margin-bottom: 2px;
+
     }
+
     #now-playing-title { font-size: 0.95rem; word-break: keep-all; }
+
+
 
     .controls { display: flex; gap: 6px; flex-wrap: wrap; }
 
+
+
     .row {
+
       display: flex;
+
       gap: 8px;
+
       margin-bottom: 10px;
+
       flex-wrap: wrap;
+
     }
+
+
 
     input, select, textarea {
+
       flex: 1;
+
       min-width: 0;
+
       padding: 9px 12px;
+
       border-radius: 10px;
+
       border: 1px solid var(--border);
+
       background: var(--card-2);
+
       color: var(--text);
+
       font-size: 0.88rem;
+
       font-family: inherit;
+
       transition: border-color 0.15s, box-shadow 0.15s;
+
     }
+
     textarea {
+
       width: 100%;
+
       resize: vertical;
+
       min-height: 150px;
+
       line-height: 1.5;
+
     }
+
     select { flex: 0 0 auto; cursor: pointer; }
+
     input:focus, select:focus, textarea:focus {
+
       outline: none;
+
       border-color: var(--sakura-bright);
+
       box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.22);
+
     }
+
     input:disabled, select:disabled, textarea:disabled { opacity: 0.5; cursor: not-allowed; }
 
+
+
     button {
+
       padding: 8px 12px;
+
       border: none;
+
       border-radius: 9px;
+
       background: var(--accent);
+
       color: #fff;
+
       font-family: inherit;
+
       font-weight: 600;
+
       font-size: 0.82rem;
+
       cursor: pointer;
+
       white-space: nowrap;
+
       transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease;
+
     }
+
     button:hover:not(:disabled) { filter: brightness(1.14); }
+
     button:active:not(:disabled) { transform: scale(0.97); }
+
     button:disabled { opacity: 0.42; cursor: not-allowed; }
+
     button.ghost {
+
       background: var(--card-2);
+
       border: 1px solid var(--border);
+
       color: var(--text);
+
     }
+
     button.ghost:hover:not(:disabled) {
+
       background: var(--card-hover);
+
       border-color: var(--border-strong);
+
     }
+
     button.danger { background: var(--danger); }
+
     button.ok { background: var(--ok); }
+
     button.warn { background: var(--warn); color: #111; }
+
     button.yt { background: var(--yt); color: #fff; }
+
     button.purple { background: var(--purple); color: #fff; }
+
     button.mini { padding: 5px 8px; font-size: 0.74rem; border-radius: 7px; }
 
+
+
     .star-btn {
+
       background: transparent;
+
       border: 1px solid rgba(251, 207, 232, 0.25);
+
       color: var(--sub);
+
       padding: 3px 6px;
+
       font-size: 0.78rem;
+
       border-radius: 6px;
+
       flex-shrink: 0;
+
     }
+
     .star-btn.is-fav {
+
       color: #fde047;
+
       border-color: rgba(253, 224, 71, 0.55);
+
       background: rgba(253, 224, 71, 0.12);
+
     }
+
+
 
     .tag-select-mini {
+
       padding: 3px 6px;
+
       font-size: 0.72rem;
+
       border-radius: 6px;
+
       background: rgba(31, 20, 42, 0.9);
+
       border: 1px solid var(--border);
+
       color: var(--sakura-bright);
+
     }
+
+
 
     .closed-banner {
+
       display: none;
+
       padding: 10px 12px;
+
       border-radius: 10px;
+
       background: rgba(239, 68, 68, 0.14);
+
       border: 1px solid rgba(239, 68, 68, 0.38);
+
       color: #fca5a5;
+
       font-size: 0.83rem;
+
       margin-bottom: 10px;
+
       text-align: center;
+
       font-weight: 600;
+
     }
+
     .closed-banner.show { display: block; }
 
+
+
     .filter-tabs {
+
       display: flex;
+
       gap: 4px;
+
       flex-wrap: wrap;
+
     }
+
     .tab-btn {
+
       padding: 4px 9px;
+
       border-radius: 999px;
+
       font-size: 0.74rem;
+
       background: var(--card-2);
+
       border: 1px solid var(--border);
+
       color: var(--sub);
+
     }
+
     .tab-btn.active {
+
       background: var(--sakura-soft);
+
       border-color: rgba(249, 168, 212, 0.58);
+
       color: var(--sakura-bright);
+
     }
+
+
 
     ul {
+
       list-style: none;
+
       margin: 0;
+
       padding: 0;
+
       max-height: 440px;
+
       overflow-y: auto;
+
       display: flex;
+
       flex-direction: column;
+
       gap: 8px;
+
     }
+
+
 
     #song-list.fixed-song-list {
+
       max-height: 440px;
+
       height: 440px !important;
+
       overflow-y: auto;
+
     }
+
+
 
     li {
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 10px;
+
       padding: 10px 12px;
+
       border-radius: 11px;
+
       background: rgba(26, 15, 34, 0.82);
+
       border: 1px solid var(--border);
+
       transition: background 0.15s, border-color 0.15s;
+
     }
+
     .sub-queue-box li {
+
       flex-direction: column;
+
       align-items: stretch;
+
       gap: 8px;
+
     }
+
     li:hover {
+
       background: rgba(41, 24, 52, 0.94);
+
       border-color: var(--border-strong);
+
     }
+
     li.is-playing {
+
       border-color: rgba(249, 168, 212, 0.82);
+
       background: rgba(244, 114, 182, 0.16);
+
       box-shadow: 0 0 18px rgba(244, 114, 182, 0.16);
+
     }
+
     li.is-done { opacity: 0.58; }
+
     li.is-done .song-title-text { text-decoration: line-through; color: var(--sub); }
 
+
+
     .meta {
+
       display: flex;
+
       flex-direction: column;
+
       gap: 4px;
+
       min-width: 0;
+
       flex: 1;
+
     }
+
     .title-line {
+
       display: flex;
+
       align-items: center;
+
       gap: 6px;
+
       flex-wrap: wrap;
+
       line-height: 1.4;
+
     }
+
+
 
     .song-title-text,
+
     .editable-title-wrap strong {
+
       font-size: 0.9rem;
+
       font-weight: 700;
+
       line-height: 1.4;
+
       word-break: keep-all;
+
       overflow-wrap: anywhere;
+
     }
+
+
 
     .editable-title-wrap {
+
       display: inline-flex;
+
       align-items: center;
+
       gap: 6px;
+
       cursor: pointer;
+
       padding: 2px 5px;
+
       margin: -2px -5px;
+
       border-radius: 6px;
+
       transition: background 0.15s ease, color 0.15s ease;
+
     }
+
     .editable-title-wrap:hover {
+
       background: rgba(244, 114, 182, 0.16);
+
       color: var(--sakura-bright);
+
     }
+
     .edit-hover-tag {
+
       opacity: 0;
+
       font-size: 0.68rem;
+
       font-weight: 600;
+
       padding: 1px 5px;
+
       border-radius: 5px;
+
       background: rgba(244, 114, 182, 0.22);
+
       color: var(--sakura-bright);
+
       border: 1px solid rgba(249, 168, 212, 0.45);
+
       transition: opacity 0.15s ease;
+
       pointer-events: none;
+
       flex-shrink: 0;
+
     }
+
     .editable-title-wrap:hover .edit-hover-tag { opacity: 1; }
+
     .inline-title-input {
+
       padding: 4px 8px;
+
       font-size: 0.86rem;
+
       border-radius: 7px;
+
       border: 1px solid var(--sakura-bright);
+
       background: rgba(12, 7, 20, 0.96);
+
       color: var(--text);
+
       min-width: 160px;
+
       max-width: 260px;
+
     }
+
+
 
     .cat-badge {
+
       display: inline-flex;
+
       align-items: center;
+
       padding: 2px 6px;
+
       border-radius: 6px;
+
       font-size: 0.7rem;
+
       font-weight: 700;
+
       flex-shrink: 0;
+
     }
+
     .cat-live {
+
       background: rgba(16, 185, 129, 0.16);
+
       color: #34d399;
+
       border: 1px solid rgba(16, 185, 129, 0.4);
+
     }
+
     .tag-pill-badge {
+
       display: inline-flex;
+
       align-items: center;
+
       padding: 1px 6px;
+
       border-radius: 999px;
+
       font-size: 0.68rem;
+
       font-weight: 600;
+
       background: rgba(168, 85, 247, 0.18);
+
       color: #e9d5ff;
+
       border: 1px solid rgba(192, 132, 252, 0.35);
+
       flex-shrink: 0;
+
     }
+
     .playing-badge {
+
       display: inline-flex;
+
       align-items: center;
+
       padding: 2px 6px;
+
       border-radius: 6px;
+
       font-size: 0.7rem;
+
       font-weight: 700;
+
       background: rgba(244, 114, 182, 0.28);
+
       color: #fdf2f8;
+
       border: 1px solid rgba(249, 168, 212, 0.68);
+
       flex-shrink: 0;
+
     }
+
     .done-badge {
+
       display: inline-flex;
+
       align-items: center;
+
       padding: 2px 6px;
+
       border-radius: 6px;
+
       font-size: 0.7rem;
+
       font-weight: 700;
+
       background: rgba(16, 185, 129, 0.22);
+
       color: #6ee7b7;
+
       border: 1px solid rgba(16, 185, 129, 0.5);
+
       flex-shrink: 0;
+
     }
+
+
 
     .sub {
+
       font-size: 0.74rem;
+
       color: var(--sub);
+
       word-break: keep-all;
+
       overflow-wrap: anywhere;
+
     }
+
     .actions {
+
       display: flex;
+
       gap: 4px;
+
       flex-shrink: 0;
+
       flex-wrap: wrap;
+
       justify-content: flex-end;
+
       align-items: center;
+
     }
+
     .sub-queue-box .actions { justify-content: flex-start; }
 
+
+
     .hint {
+
       font-size: 0.78rem;
+
       color: var(--sub);
+
       margin-bottom: 10px;
+
       line-height: 1.4;
+
     }
+
+
 
     .backup-bar {
+
       margin-top: 12px;
+
       padding-top: 10px;
+
       border-top: 1px solid var(--border);
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 8px;
+
       flex-wrap: wrap;
+
     }
+
+
 
     .modal-backdrop {
+
       display: none;
+
       position: fixed;
+
       inset: 0;
+
       z-index: 6000;
+
       background: rgba(4, 2, 8, 0.78);
+
       backdrop-filter: blur(8px);
+
       align-items: center;
+
       justify-content: center;
+
       padding: 18px;
+
     }
+
     .modal-backdrop.is-open { display: flex; }
+
     .modal-card {
+
       width: 100%;
+
       max-width: 640px;
+
       background: rgba(20, 12, 28, 0.96);
+
       border: 1px solid var(--border-strong);
+
       border-radius: 16px;
+
       padding: 20px;
+
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(244, 114, 182, 0.20);
+
       display: flex;
+
       flex-direction: column;
+
       gap: 12px;
+
     }
+
     .modal-header {
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 10px;
+
       padding-bottom: 10px;
+
       border-bottom: 1px solid var(--border);
+
     }
+
     .modal-title { font-size: 1.02rem; font-weight: 700; }
+
     .candidate-list {
+
       display: flex;
+
       flex-direction: column;
+
       gap: 8px;
+
       max-height: 360px;
+
       overflow-y: auto;
+
     }
+
     .candidate-item {
+
       display: flex;
+
       align-items: center;
+
       gap: 10px;
+
       padding: 9px 11px;
+
       border-radius: 11px;
+
       background: var(--card-2);
+
       border: 1px solid var(--border);
+
       cursor: pointer;
+
       text-align: left;
+
       transition: border-color 0.15s, background 0.15s;
+
     }
+
     .candidate-item:hover {
+
       background: var(--card-hover);
+
       border-color: var(--border-strong);
+
     }
+
     .candidate-thumb {
+
       width: 84px;
+
       height: 48px;
+
       object-fit: cover;
+
       border-radius: 7px;
+
       flex-shrink: 0;
+
       background: #08050d;
+
     }
+
     .candidate-meta {
+
       display: flex;
+
       flex-direction: column;
+
       gap: 2px;
+
       min-width: 0;
+
       flex: 1;
+
     }
+
     .candidate-title {
+
       font-size: 0.84rem;
+
       font-weight: 700;
+
       color: var(--text);
+
       line-height: 1.3;
+
     }
+
     .candidate-sub { font-size: 0.73rem; color: var(--sub); }
+
     .mode-selector {
+
       display: grid;
+
       grid-template-columns: 1fr 1fr;
+
       gap: 8px;
+
     }
+
     @media (max-width: 520px) { .mode-selector { grid-template-columns: 1fr; } }
+
     .mode-option {
+
       display: flex;
+
       align-items: flex-start;
+
       gap: 8px;
+
       padding: 10px 12px;
+
       border-radius: 10px;
+
       background: var(--card-2);
+
       border: 1px solid var(--border);
+
       cursor: pointer;
+
       font-size: 0.82rem;
+
       line-height: 1.35;
+
     }
+
     .mode-option input[type="radio"] {
+
       flex: 0 0 auto;
+
       margin-top: 2px;
+
       accent-color: var(--accent);
+
     }
+
+
 
     .memo-progress-box {
+
       display: flex;
+
       flex-direction: column;
+
       gap: 6px;
+
       padding: 10px 12px;
+
       border-radius: 10px;
+
       background: rgba(14, 9, 22, 0.85);
+
       border: 1px solid var(--border);
+
     }
+
     .memo-progress-meta {
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 8px;
+
       font-size: 0.76rem;
+
       color: var(--sub);
+
     }
+
     .memo-progress-percent {
+
       font-weight: 700;
+
       color: var(--sakura-bright);
+
       font-variant-numeric: tabular-nums;
+
     }
+
     .memo-progress-track {
+
       width: 100%;
+
       height: 8px;
+
       border-radius: 999px;
+
       background: rgba(255, 255, 255, 0.08);
+
       overflow: hidden;
+
     }
+
     .memo-progress-fill {
+
       width: 0%;
+
       height: 100%;
+
       border-radius: 999px;
+
       background: linear-gradient(90deg, var(--sakura), var(--purple), #38bdf8);
+
       box-shadow: 0 0 12px rgba(244, 114, 182, 0.45);
+
       transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+
     }
+
     .memo-progress-box.is-applying .memo-progress-fill {
+
       background: linear-gradient(90deg, var(--ok), #34d399, var(--sakura-bright));
+
       box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+
     }
+
+
 
     .json-preview-box {
+
       background: rgba(8, 5, 13, 0.9);
+
       border: 1px solid var(--border);
+
       border-radius: 10px;
+
       padding: 10px 12px;
+
       max-height: 140px;
+
       overflow-y: auto;
+
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
       font-size: 0.76rem;
+
       color: var(--sakura-bright);
+
       white-space: pre-wrap;
+
       word-break: break-all;
+
     }
+
     .modal-footer {
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 8px;
+
       flex-wrap: wrap;
+
       padding-top: 6px;
+
     }
+
+
 
     .roulette-card { max-width: 480px; text-align: center; }
+
     .roulette-stage {
+
       position: relative;
+
       padding: 26px 18px;
+
       border-radius: 14px;
+
       background:
+
         radial-gradient(circle at 50% 35%, rgba(244, 114, 182, 0.24), rgba(14, 8, 24, 0.96) 75%);
+
       border: 1.5px solid var(--border-strong);
+
       box-shadow: 0 0 34px rgba(244, 114, 182, 0.20), inset 0 0 24px rgba(168, 85, 247, 0.14);
+
       overflow: hidden;
+
     }
+
     .roulette-pointer {
+
       font-size: 0.78rem;
+
       font-weight: 700;
+
       letter-spacing: 0.08em;
+
       color: var(--sakura-bright);
+
       margin-bottom: 10px;
+
     }
+
     .roulette-reel {
+
       min-height: 68px;
+
       display: flex;
+
       align-items: center;
+
       justify-content: center;
+
       padding: 10px 14px;
+
       border-radius: 11px;
+
       background: rgba(28, 16, 40, 0.88);
+
       border: 1px solid rgba(249, 168, 212, 0.35);
+
       font-size: 1.18rem;
+
       font-weight: 800;
+
       color: var(--text);
+
       word-break: keep-all;
+
       will-change: transform, opacity;
+
       transition: color 0.18s ease, box-shadow 0.28s ease, border-color 0.28s ease, background 0.28s ease;
+
     }
+
     .roulette-stage.is-spinning .roulette-reel { color: var(--sakura-bright); }
+
     .roulette-stage.is-won .roulette-reel {
+
       transform: scale(1.04);
+
       opacity: 1;
+
       color: #ffffff;
+
       border-color: var(--sakura-bright);
+
       background: linear-gradient(135deg, rgba(236, 72, 153, 0.36), rgba(168, 85, 247, 0.30));
+
       box-shadow: 0 0 28px rgba(244, 114, 182, 0.45);
+
       animation: roulettePop 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
     }
+
     @keyframes roulettePop {
+
       0% { transform: scale(0.93); }
+
       65% { transform: scale(1.06); }
+
       100% { transform: scale(1.04); }
+
     }
+
     .roulette-status {
+
       margin-top: 12px;
+
       font-size: 0.82rem;
+
       color: var(--sub);
+
       min-height: 20px;
+
     }
+
     .roulette-controls {
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 8px;
+
       flex-wrap: wrap;
+
       padding-top: 4px;
+
     }
+
     .roulette-add-group {
+
       display: inline-flex;
+
       align-items: center;
+
       gap: 6px;
+
     }
+
     .roulette-countdown-badge {
+
       display: inline-flex;
+
       align-items: center;
+
       justify-content: center;
+
       min-width: 40px;
+
       padding: 4px 8px;
+
       border-radius: 999px;
+
       font-size: 0.74rem;
+
       font-weight: 700;
+
       color: var(--sakura-bright);
+
       background: rgba(244, 114, 182, 0.18);
+
       border: 1px solid rgba(249, 168, 212, 0.45);
+
       font-variant-numeric: tabular-nums;
+
       opacity: 0;
+
       visibility: hidden;
+
       transition: opacity 0.18s ease, visibility 0.18s ease;
+
     }
+
     .roulette-countdown-badge.is-visible {
+
       opacity: 1;
+
       visibility: visible;
+
     }
+
+
 
     .toast-box {
+
       position: fixed;
+
       right: 20px;
+
       bottom: 36px;
+
       display: flex;
+
       flex-direction: column;
+
       gap: 8px;
+
       z-index: 9999;
+
       pointer-events: none;
+
     }
+
     .toast {
+
       background: rgba(20, 10, 26, 0.96);
+
       border: 1px solid rgba(249, 168, 212, 0.52);
+
       color: #fff5f9;
+
       padding: 10px 14px;
+
       border-radius: 10px;
+
       font-size: 0.84rem;
+
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), 0 0 20px rgba(244, 114, 182, 0.22);
+
       animation: fadeSlide 0.2s ease;
+
     }
+
     @keyframes fadeSlide {
+
       from { opacity: 0; transform: translateY(8px); }
+
       to { opacity: 1; transform: translateY(0); }
+
     }
+
   </style>
+
 </head>
+
 <body>
+
   <canvas class="space-canvas" id="space-canvas"></canvas>
+
   <div class="space-vignette"></div>
+
   <div class="made-by-badge">Made By 꾸림</div>
 
+
+
   <div class="login-gate" id="login-gate">
+
     <button class="sakura-ring-btn" id="logo-login-btn" onclick="startGoogleLogin()" aria-label="벚꽃 로고 클릭하여 Google 로그인">
+
       <div class="ring-cosmic-tilt"></div>
+
       <div class="ring-outer-nodes">
+
         <span></span><span></span><span></span><span></span>
+
       </div>
+
       <div class="ring-arc-cw"></div>
+
       <div class="ring-arc-ccw"></div>
+
       <div class="ring-ticks"></div>
+
       <span class="hud-pulse-wave"></span>
+
       <span class="sakura-core">
+
         <svg class="sakura-svg" width="64" height="64" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+
           <defs>
+
             <linearGradient id="sakuraPetalGrad" x1="12" y1="10" x2="68" y2="70" gradientUnits="userSpaceOnUse">
+
               <stop offset="0%" stop-color="#FDF2F8" />
+
               <stop offset="48%" stop-color="#F9A8D4" />
+
               <stop offset="100%" stop-color="#EC4899" />
+
             </linearGradient>
+
           </defs>
+
           <path d="M40 10C45.5 16.5 51 22 48 34C44.5 36.5 35.5 36.5 32 34C29 22 34.5 16.5 40 10Z" fill="url(#sakuraPetalGrad)" />
+
           <path d="M68.5 30.7C65.8 38.8 64.5 46.2 52.5 48.5C49.2 45.8 46.5 37.2 48 33C57.5 29 63 30.2 68.5 30.7Z" fill="url(#sakuraPetalGrad)" />
+
           <path d="M57.6 64.2C49.5 62.2 42.5 61.5 36 51.5C37.2 47.4 44.2 42.2 48.5 43.2C56.8 50.5 57.2 56.5 57.6 64.2Z" fill="url(#sakuraPetalGrad)" />
+
           <path d="M22.4 64.2C22.8 56.5 23.2 50.5 31.5 43.2C35.8 42.2 42.8 47.4 44 51.5C37.5 61.5 30.5 62.2 22.4 64.2Z" fill="url(#sakuraPetalGrad)" />
+
           <path d="M11.5 30.7C17 30.2 22.5 29 32 33C33.5 37.2 30.8 45.8 27.5 48.5C15.5 46.2 14.2 38.8 11.5 30.7Z" fill="url(#sakuraPetalGrad)" />
+
           <circle cx="40" cy="41.5" r="5" fill="#BE185D" />
+
           <circle cx="40" cy="41.5" r="2.4" fill="#FDE68A" />
+
         </svg>
+
       </span>
+
     </button>
+
     <div class="gate-hint" id="gate-hint">벚꽃을 클릭하여 Google 로그인</div>
+
   </div>
 
+
+
   <div class="wrap" id="app-main">
+
     <div class="notice" id="yt-notice">
+
       <strong>유튜브 자동 검색 안내:</strong> 현재 <code>YOUTUBE_API_KEYS</code>가 비어 있어 자동 영상 매칭 대신 유튜브 검색 창 열기 모드로 동작합니다.
+
     </div>
+
+
 
     <div class="topbar">
+
       <div class="bar-group">
+
         <div class="brand">
+
           <span class="brand-dot" id="req-status-dot"></span>
+
           <span>노래책 & 신청곡</span>
+
         </div>
+
       </div>
+
       <div class="bar-group" id="auth-controls">
+
         <span class="pill" id="api-key-status-badge" style="font-size: 0.74rem; padding: 4px 10px;" title="현재 활성화된 YouTube API 키 번호 (한도 초과 시 다음 키로 자동 전환)">
+
           KEY <strong>1/3</strong>
+
         </span>
+
         <button class="purple" onclick="copyQueueOverlayUrl()">송출 오버레이 복사</button>
+
         <button class="ghost" onclick="copyViewerSongbookUrl()">시청자 노래책 링크 복사</button>
+
         <button class="ghost" onclick="logoutGoogle()">Google 로그아웃</button>
+
       </div>
+
     </div>
 
+
+
     <div class="grid">
+
       <div class="card">
+
         <div class="card-header">
+
           <div class="card-title">
+
             <span id="left-card-heading">유튜브 플레이어</span>
+
             <span class="pill" id="yt-queue-count">유튜브 0곡</span>
+
             <span class="pill" id="live-queue-count">라이브 0곡</span>
+
           </div>
+
         </div>
+
+
 
         <div id="player-area" style="margin-bottom: 12px;">
+
           <div class="player-box">
+
             <div id="player"></div>
+
           </div>
+
+
 
           <div class="now-playing">
+
             <div class="now-playing-top">
+
               <div style="min-width:0; flex:1;">
+
                 <div class="now-playing-label">NOW PLAYING</div>
+
                 <div id="now-playing-title"><strong>재생 대기 중</strong></div>
+
               </div>
+
               <div class="controls">
+
                 <button class="ghost" id="btn-play-pause-toggle" onclick="togglePlayPause()">재생</button>
+
                 <button class="warn" onclick="nextSong()">다음 곡</button>
+
               </div>
+
             </div>
+
             <div class="now-playing-bottom">
+
               <div class="volume-control">
+
                 <button class="ghost mini" id="btn-mute-toggle" onclick="toggleMute()">음소거</button>
+
                 <input
+
                   type="range"
+
                   id="volume-slider"
+
                   class="volume-slider"
+
                   min="0"
+
                   max="100"
+
                   value="80"
+
                   oninput="setPlayerVolume(this.value)"
+
                   aria-label="플레이어 볼륨"
+
                 />
+
                 <span id="volume-label">80%</span>
+
               </div>
+
               <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+
                 <label class="toggle-chip">
+
                   <input type="checkbox" id="auto-advance-toggle" checked onchange="saveAutoAdvancePreference(this.checked)" />
+
                   <span>곡 종료 시 다음 곡 자동 재생</span>
+
                 </label>
+
                 <label class="toggle-chip">
+
                   <input type="checkbox" id="auto-mix-toggle" checked onchange="saveAutoMixPreference(this.checked)" />
+
                   <span>대기열 없을 때 추천 믹스 자동 재생</span>
+
                 </label>
+
               </div>
+
             </div>
+
             <div class="automix-bar">
+
               <input
+
                 type="text"
+
                 id="auto-mix-seed-input"
+
                 placeholder="자동 브금 시드곡: 가수 - 제목 또는 유튜브 링크 (비워두면 마지막 곡)"
+
                 onkeydown="if(event.key==='Enter') startAutoMixFromInput()"
+
               />
+
               <button class="purple mini" onclick="startAutoMixFromInput()">추천 믹스 시작</button>
+
             </div>
+
           </div>
+
         </div>
+
+
 
         <div class="closed-banner" id="closed-banner">
+
           현재 스트리머가 신청곡 접수를 마감했습니다.
+
+        </div>
+
+
+
+        <div class="row">
+
+          <input type="text" id="req-nick" style="flex: 0.45;" placeholder="닉네임 (선택)" onkeydown="if(event.key==='Enter') addRequest()" />
+
+          <input type="text" id="req-memo" placeholder="유튜브 신청곡: 가수 - 제목 (원곡 검색)" onkeydown="if(event.key==='Enter') addRequest()" />
+
         </div>
 
         <div class="row">
-          <input type="text" id="req-nick" style="flex: 0.45;" placeholder="닉네임 (선택)" onkeydown="if(event.key==='Enter') addRequest()" />
-          <input type="text" id="req-memo" placeholder="유튜브 신청곡: 가수 - 제목 (원곡 검색)" onkeydown="if(event.key==='Enter') addRequest()" />
-        </div>
-        <div class="row">
+
           <input type="text" id="req-url" placeholder="유튜브 링크 (비워두면 원곡 그대로 검색)" onkeydown="if(event.key==='Enter') addRequest()" />
+
           <button class="yt" id="btn-add-req" onclick="addRequest()">+ 유튜브 대기열 추가</button>
+
         </div>
+
+
 
         <div class="split-queues">
+
           <div class="sub-queue-box" id="yt-queue-box">
+
             <div class="sub-queue-header">
+
               <div class="sub-queue-title">
+
                 <span>유튜브 대기 리스트</span>
+
                 <span class="pill" id="yt-list-badge" style="padding:3px 8px; font-size:0.72rem;">0곡</span>
+
               </div>
+
               <div class="actions">
+
                 <button class="ghost mini" id="btn-clear-done-youtube" onclick="clearCompletedQueue('youtube')">완료정리</button>
+
                 <button class="danger mini" id="btn-clear-all-youtube" onclick="clearAllQueue('youtube')">전체삭제</button>
+
               </div>
+
             </div>
 
+
+
             <div class="filter-tabs">
+
               <button class="tab-btn active" id="youtube-tab-all" onclick="setQueueFilter('youtube', 'all')">전체</button>
+
               <button class="tab-btn" id="youtube-tab-pending" onclick="setQueueFilter('youtube', 'pending')">대기</button>
+
               <button class="tab-btn" id="youtube-tab-done" onclick="setQueueFilter('youtube', 'done')">완료</button>
+
             </div>
+
+
 
             <ul id="youtube-request-list"></ul>
+
           </div>
+
+
 
           <div class="sub-queue-box">
+
             <div class="sub-queue-header">
+
               <div class="sub-queue-title">
+
                 <span>라이브 대기 리스트</span>
+
                 <span class="pill" id="live-list-badge" style="padding:3px 8px; font-size:0.72rem;">0곡</span>
+
               </div>
+
               <div class="actions">
+
                 <button class="ghost mini" id="btn-clear-done-live" onclick="clearCompletedQueue('live')">완료정리</button>
+
                 <button class="danger mini" id="btn-clear-all-live" onclick="clearAllQueue('live')">전체삭제</button>
+
               </div>
+
             </div>
+
+
 
             <div class="filter-tabs">
+
               <button class="tab-btn active" id="live-tab-all" onclick="setQueueFilter('live', 'all')">전체</button>
+
               <button class="tab-btn" id="live-tab-pending" onclick="setQueueFilter('live', 'pending')">대기</button>
+
               <button class="tab-btn" id="live-tab-done" onclick="setQueueFilter('live', 'done')">완료</button>
+
             </div>
+
+
 
             <ul id="live-request-list"></ul>
+
           </div>
+
         </div>
+
       </div>
 
+
+
       <div class="card songbook-card" id="songbook-card">
+
         <div id="songbook-top-section">
+
           <div class="card-header">
+
             <div class="card-title">
+
               <span>스트리머 노래 리스트</span>
+
               <span class="pill" id="song-count">0곡</span>
+
             </div>
+
             <div class="header-tools">
+
               <button class="purple mini" id="btn-random-song" onclick="pickRandomSong()">랜덤 선곡</button>
+
               <button class="danger mini" id="btn-clear-all-songs" onclick="clearAllSongs()">노래 전체삭제</button>
+
             </div>
+
           </div>
 
+
+
           <div class="row">
+
             <input type="text" id="search-box" placeholder="가수 또는 제목 빠른 검색..." oninput="renderSongs()" />
+
             <select id="song-sort" onchange="renderSongs()" title="정렬 기준">
+
               <option value="recent">최신 등록순</option>
+
               <option value="alpha">가나다순</option>
+
               <option value="fav">즐겨찾기 우선</option>
+
             </select>
+
           </div>
+
+
 
           <div class="filter-tabs" id="song-tag-filter-tabs" style="margin-bottom: 10px;">
+
             <button class="tab-btn active" data-tag="all" onclick="setSongTagFilter('all')">전체</button>
+
             <button class="tab-btn" data-tag="fav" onclick="setSongTagFilter('fav')">즐겨찾기</button>
+
             <button class="tab-btn" data-tag="발라드" onclick="setSongTagFilter('발라드')">발라드</button>
+
             <button class="tab-btn" data-tag="댄스" onclick="setSongTagFilter('댄스')">댄스</button>
+
             <button class="tab-btn" data-tag="팝송" onclick="setSongTagFilter('팝송')">팝송</button>
+
             <button class="tab-btn" data-tag="애니" onclick="setSongTagFilter('애니')">애니</button>
+
             <button class="tab-btn" data-tag="기타" onclick="setSongTagFilter('기타')">기타</button>
+
           </div>
 
+
+
           <div class="row">
+
             <input type="text" id="new-song" placeholder="새 노래: 가수 - 제목" onkeydown="if(event.key==='Enter') addSong()" />
+
             <select id="new-song-tag" title="노래 태그">
+
               <option value="">태그 없음</option>
+
               <option value="발라드">발라드</option>
+
               <option value="댄스">댄스</option>
+
               <option value="팝송">팝송</option>
+
               <option value="애니">애니</option>
+
               <option value="기타">기타</option>
+
             </select>
+
             <button id="btn-add-song" onclick="addSong()">+ 추가</button>
+
           </div>
+
           <div class="hint" id="manage-hint">단축키: <strong>Space</strong> 재생/일시정지, <strong>N</strong> 다음 곡, <strong>↑/↓</strong> 볼륨 ±5%</div>
+
         </div>
+
+
 
         <ul id="song-list" class="fixed-song-list"></ul>
 
+
+
         <div class="backup-bar" id="backup-bar">
+
           <span class="sub">노래책 백업 및 복원</span>
+
           <div class="actions">
+
             <button class="ok mini" onclick="openMemoImportModal()">메모장 → JSON 적용</button>
+
             <button class="ghost mini" onclick="exportSongsTxt()">TXT 내보내기</button>
+
             <button class="ghost mini" onclick="importSongsTxt()">TXT 불러오기</button>
+
           </div>
+
         </div>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 랜덤 선곡 룰렛 애니메이션 모달 -->
+
   <div class="modal-backdrop" id="roulette-modal" onclick="if(event.target===this) closeRouletteModal()">
+
     <div class="modal-card roulette-card">
+
       <div class="modal-header">
+
         <div class="modal-title">랜덤 선곡 룰렛</div>
+
         <button class="ghost mini" id="btn-roulette-close" onclick="closeRouletteModal()">닫기</button>
+
       </div>
+
       <div class="roulette-stage is-spinning" id="roulette-stage">
+
         <div class="roulette-pointer">PICKING SONG</div>
+
         <div class="roulette-reel" id="roulette-reel">두근두근...</div>
+
         <div class="roulette-status" id="roulette-status">노래 리스트에서 곡을 고르는 중입니다</div>
+
       </div>
+
       <div class="roulette-controls">
+
         <label class="toggle-chip">
+
           <input type="checkbox" id="roulette-auto-add-toggle" checked />
+
           <span>당첨 후 자동 추가</span>
+
         </label>
+
         <div class="actions">
+
           <button class="purple mini" onclick="spinRouletteAnimation()">다시 돌리기</button>
+
           <div class="roulette-add-group">
+
             <button class="ok mini" id="btn-roulette-add-now" onclick="addRouletteWinnerNow()" disabled>지금 대기열 추가</button>
+
             <span class="roulette-countdown-badge" id="roulette-countdown-badge" aria-live="polite">3s</span>
+
           </div>
+
         </div>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 유튜브 검색 후보 & 링크 연결 모달 -->
+
   <div class="modal-backdrop" id="candidate-modal" onclick="if(event.target===this) closeCandidateModal()">
+
     <div class="modal-card">
+
       <div class="modal-header">
+
         <div class="modal-title" id="candidate-modal-title">유튜브 후보 & 링크 설정</div>
+
         <button class="ghost mini" onclick="closeCandidateModal()">닫기</button>
+
       </div>
+
       <div class="hint" id="candidate-modal-desc" style="margin-bottom:0;">
+
         후보를 클릭해 연결하거나, 검색어/유튜브 링크를 입력해 바로 적용하세요.
+
       </div>
+
       <div class="row" style="margin-bottom:0;">
+
         <input type="text" id="candidate-custom-query" placeholder="검색어 또는 유튜브 링크 입력" onkeydown="if(event.key==='Enter') runCustomCandidateSearch()" />
+
         <button class="ghost mini" onclick="runCustomCandidateSearch()">다시 검색</button>
+
         <button class="ok mini" onclick="applyManualUrlFromModal()">링크 저장</button>
+
       </div>
+
       <div class="candidate-list" id="candidate-list"></div>
+
       <div class="modal-footer">
+
         <div class="actions">
+
           <button class="ghost mini" id="btn-open-external-yt">새 탭에서 유튜브 검색</button>
+
           <button class="danger mini" id="btn-clear-linked-video" onclick="clearLinkedVideoFromModal()">연결 해제</button>
+
         </div>
+
         <button class="ghost" onclick="closeCandidateModal()">닫기</button>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- 메모장 텍스트 → JSON 자동 변환 & 적용 모달 -->
+
   <div class="modal-backdrop" id="memo-import-modal" onclick="if(event.target===this) closeMemoImportModal()">
+
     <div class="modal-card">
+
       <div class="modal-header">
+
         <div class="modal-title">메모장 텍스트 → JSON 자동 변환 & 적용</div>
+
         <button class="ghost mini" onclick="closeMemoImportModal()">닫기</button>
+
       </div>
+
+
 
       <div class="hint" style="margin-bottom:0;">
+
         메모장에 적어둔 노래 목록이나 제미나이에서 정리해 온 목록을 붙여넣거나 <code>.txt</code> 파일을 선택하세요. <code>★가수★</code>와 <code>♩</code>/<code>♬</code> 이모티콘은 자동 제거되고 <code>가수 - 제목</code> 형태로 정리됩니다.
+
       </div>
+
+
 
       <div class="row" style="margin-bottom:0;">
+
         <button class="purple mini" onclick="openGeminiWithPrompt()">제미나이로 정리하러 가기</button>
+
         <button class="ghost mini" onclick="triggerTxtFileUpload()">.txt 파일 불러오기</button>
+
         <button class="ghost mini" onclick="fillSampleMemoText()">예시 채우기</button>
+
         <span class="sub" id="parsed-song-summary" style="margin-left:auto;">인식된 곡: 0곡</span>
+
       </div>
+
+
 
       <div class="memo-progress-box" id="memo-progress-box" aria-live="polite">
+
         <div class="memo-progress-meta">
+
           <span id="memo-progress-label">메모장 텍스트 입력 대기 중</span>
+
           <span class="memo-progress-percent" id="memo-progress-percent">0%</span>
+
         </div>
+
         <div class="memo-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="memo-progress-track">
+
           <div class="memo-progress-fill" id="memo-progress-fill"></div>
+
         </div>
+
       </div>
+
+
 
       <textarea
+
         id="memo-raw-input"
+
         oninput="updateJsonPreview()"
+
         placeholder="예시:
+
 ★샤프★
+
 ♩연극이 끝난 후
 
+
+
 또는 제미나이에서 받아온 목록:
+
 윤하 - 사건의 지평선
+
 아이브 - LOVE DIVE"
+
       ></textarea>
 
+
+
       <div class="mode-selector">
+
         <label class="mode-option">
+
           <input type="radio" name="import-mode" value="keep" checked onchange="updateJsonPreview()" />
+
           <div>
+
             <strong>기존 노래 유지(추가)</strong><br />
+
             <span class="sub">현재 노래책 곡을 남기고 새 곡만 추가합니다.</span>
+
           </div>
+
         </label>
+
         <label class="mode-option">
+
           <input type="radio" name="import-mode" value="replace" onchange="updateJsonPreview()" />
+
           <div>
+
             <strong>기존 노래 삭제 후 적용</strong><br />
+
             <span class="sub">현재 노래를 모두 지우고 변환된 곡으로 교체합니다.</span>
+
           </div>
+
         </label>
+
       </div>
+
+
 
       <div class="row" style="margin-bottom:0; gap:14px;">
+
         <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--sub); cursor:pointer;">
+
           <input type="checkbox" id="include-artist-prefix" checked onchange="updateJsonPreview()" style="flex:0 0 auto;" />
+
           <span><code>★가수★</code>를 <code>가수 - 제목</code> 형태로 앞에 붙이기</span>
+
         </label>
+
         <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--sub); cursor:pointer;">
+
           <input type="checkbox" id="skip-duplicate-songs" checked onchange="updateJsonPreview()" style="flex:0 0 auto;" />
+
           <span>이미 등록된 동일 제목의 곡은 건너뛰기</span>
+
         </label>
+
       </div>
+
+
 
       <div>
+
         <div class="sub" style="margin-bottom:4px;">자동 변환된 JSON 미리보기</div>
+
         <div class="json-preview-box" id="memo-json-preview">[]</div>
+
       </div>
 
+
+
       <div class="modal-footer">
+
         <button class="ghost mini" onclick="downloadConvertedJson()">JSON 파일 저장</button>
+
         <div class="actions">
+
           <button class="ghost" onclick="closeMemoImportModal()">취소</button>
+
           <button class="ok" id="btn-apply-memo-json" onclick="applyConvertedMemoSongs()">노래책에 적용</button>
+
         </div>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <div class="toast-box" id="toast-box"></div>
 
+
+
   <script>
+
     (function initSpaceCanvas() {
+
       const canvas = document.getElementById("space-canvas");
+
       if (!canvas) return;
+
       const ctx = canvas.getContext("2d");
 
+
+
       let width = 0;
+
       let height = 0;
+
       let stars = [];
+
       let dust = [];
 
+
+
       function resize() {
+
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
         width = window.innerWidth;
+
         height = window.innerHeight;
+
         canvas.width = Math.floor(width * dpr);
+
         canvas.height = Math.floor(height * dpr);
+
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+
+
         const starCount = Math.min(220, Math.max(90, Math.floor((width * height) / 8500)));
+
         const palette = ["#ffffff", "#fbcfe8", "#f9a8d4", "#ddd6fe", "#bae6fd"];
+
         stars = Array.from({ length: starCount }, () => ({
+
           x: Math.random() * width,
+
           y: Math.random() * height,
+
           r: Math.random() * 1.6 + 0.35,
+
           alpha: Math.random() * 0.75 + 0.2,
+
           twinkleSpeed: Math.random() * 0.025 + 0.006,
+
           phase: Math.random() * Math.PI * 2,
+
           color: palette[Math.floor(Math.random() * palette.length)],
+
           cross: Math.random() > 0.88
+
         }));
+
+
 
         const dustCount = 26;
+
         dust = Array.from({ length: dustCount }, () => ({
+
           x: Math.random() * width,
+
           y: Math.random() * height,
+
           vx: (Math.random() - 0.5) * 0.22,
+
           vy: (Math.random() - 0.5) * 0.16 - 0.06,
+
           size: Math.random() * 2.4 + 1.1,
+
           alpha: Math.random() * 0.35 + 0.12,
+
           tint: Math.random() > 0.45 ? "244, 114, 182" : "168, 85, 247"
+
         }));
+
       }
+
+
 
       function draw(now) {
+
         ctx.clearRect(0, 0, width, height);
 
+
+
         const bandGrad = ctx.createLinearGradient(0, height * 0.85, width, height * 0.12);
+
         bandGrad.addColorStop(0, "rgba(139, 92, 246, 0)");
+
         bandGrad.addColorStop(0.35, "rgba(244, 114, 182, 0.045)");
+
         bandGrad.addColorStop(0.65, "rgba(168, 85, 247, 0.045)");
+
         bandGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+
         ctx.fillStyle = bandGrad;
+
         ctx.fillRect(0, 0, width, height);
 
+
+
         for (const s of stars) {
+
           const pulse = 0.55 + 0.45 * Math.sin(now * s.twinkleSpeed + s.phase);
+
           ctx.save();
+
           ctx.globalAlpha = Math.min(1, s.alpha * pulse);
+
           ctx.fillStyle = s.color;
+
           ctx.beginPath();
+
           ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+
           ctx.fill();
+
+
 
           if (s.cross && s.r > 1.2) {
+
             ctx.strokeStyle = s.color;
+
             ctx.lineWidth = 0.7;
+
             const arm = s.r * 3.4;
+
             ctx.beginPath();
+
             ctx.moveTo(s.x - arm, s.y);
+
             ctx.lineTo(s.x + arm, s.y);
+
             ctx.moveTo(s.x, s.y - arm);
+
             ctx.lineTo(s.x, s.y + arm);
+
             ctx.stroke();
+
           }
+
           ctx.restore();
+
         }
+
+
 
         for (const p of dust) {
+
           p.x += p.vx;
+
           p.y += p.vy;
+
           if (p.x < -20) p.x = width + 20;
+
           if (p.x > width + 20) p.x = -20;
+
           if (p.y < -20) p.y = height + 20;
+
           if (p.y > height + 20) p.y = -20;
 
+
+
           const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 4);
+
           grad.addColorStop(0, `rgba(${p.tint}, ${p.alpha})`);
+
           grad.addColorStop(1, `rgba(${p.tint}, 0)`);
+
           ctx.fillStyle = grad;
+
           ctx.beginPath();
+
           ctx.arc(p.x, p.y, p.size * 4, 0, Math.PI * 2);
+
           ctx.fill();
+
         }
 
+
+
         requestAnimationFrame(draw);
+
       }
+
+
 
       resize();
+
       window.addEventListener("resize", resize);
+
       requestAnimationFrame(draw);
+
     })();
+
   </script>
 
+
+
   <script type="module">
+
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+
     import {
+
       getDatabase, ref, push, onValue, remove, set, update, off
+
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
     import {
+
       getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
+
+
     const firebaseConfig = {
+
       apiKey: "AIzaSyDwLf3n5TvLE7-Da9vozLTY70uaH22sB_w",
+
       authDomain: "soop-song-list.firebaseapp.com",
+
       databaseURL: "https://soop-song-list-default-rtdb.firebaseio.com",
+
       projectId: "soop-song-list",
+
       storageBucket: "soop-song-list.firebasestorage.app",
+
       messagingSenderId: "273925067388",
+
       appId: "1:273925067388:web:9d6bc5f716b1c8f2146ff9",
+
       measurementId: "G-Y4B6DFZF3X"
+
     };
+
+
 
     const YOUTUBE_API_KEYS = [
+
       "AIzaSyB27VUnra2YpBUO2FxJJJR-PbH8qVDYPgo",
+
       "AIzaSyAsEUDhVi5dbfUbgtCgGGsXpa9K15n0Tdg",
+
       "AIzaSyCXjATeMCPJmhymuJmBLEqL-xugQgq5z4I"
+
     ].filter((k) => k && !k.startsWith("YOUR_"));
 
+
+
     let currentYtKeyIndex = 0;
+
     const exhaustedYtKeys = new Set();
 
+
+
     function updateApiKeyStatusBadge(allExhausted = false) {
+
       const badge = document.getElementById("api-key-status-badge");
+
       if (!badge) return;
+
       const total = YOUTUBE_API_KEYS.length;
+
       if (total === 0) {
+
         badge.innerHTML = `KEY <strong>없음</strong>`;
+
         badge.style.color = "#fde68a";
+
         badge.style.borderColor = "rgba(245, 158, 11, 0.5)";
+
         return;
+
       }
+
       if (allExhausted || exhaustedYtKeys.size >= total) {
+
         badge.innerHTML = `KEY <strong>소진</strong>`;
+
         badge.style.color = "#fca5a5";
+
         badge.style.borderColor = "rgba(239, 68, 68, 0.55)";
+
         badge.title = "등록된 모든 YouTube API 키가 소진되었습니다. (매일 태평양 시간 자정 초기화)";
+
         return;
+
       }
+
       const remaining = total - exhaustedYtKeys.size;
+
       const activeNum = currentYtKeyIndex + 1;
+
       badge.innerHTML = `KEY <strong>${activeNum}/${total}</strong>`;
+
       badge.style.color = remaining === 1 ? "#fde68a" : "";
+
       badge.style.borderColor = remaining === 1 ? "rgba(245, 158, 11, 0.55)" : "";
+
       badge.title = `현재 ${activeNum}번 키 사용 중 (남은 키 ${remaining}/${total}개)`;
+
     }
+
+
 
     const ADMIN_EMAILS = [];
+
     const SONG_TAGS = ["", "발라드", "댄스", "팝송", "애니", "기타"];
 
+
+
     const hasYoutubeApiKey = YOUTUBE_API_KEYS.length > 0;
+
     if (!hasYoutubeApiKey) {
+
       document.getElementById("yt-notice").classList.add("show");
+
     }
+
     updateApiKeyStatusBadge();
 
+
+
     window.showToast = function (msg) {
+
       const box = document.getElementById("toast-box");
+
       if (!box) return;
+
       const el = document.createElement("div");
+
       el.className = "toast";
+
       el.textContent = msg;
+
       box.appendChild(el);
+
       setTimeout(() => {
+
         el.style.opacity = "0";
+
         el.style.transition = "opacity 0.25s";
+
         setTimeout(() => el.remove(), 260);
+
       }, 2400);
+
     };
 
+
+
     const app = initializeApp(firebaseConfig);
+
     const db = getDatabase(app);
+
     const auth = getAuth(app);
+
     const googleProvider = new GoogleAuthProvider();
+
     googleProvider.setCustomParameters({ prompt: "select_account" });
 
+
+
     function sanitizeId(raw) {
+
       return (raw || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+
     }
+
+
 
     function getUserChannelId(user) {
+
       if (!user || !user.uid) return "";
+
       return sanitizeId(user.uid);
+
     }
+
+
 
     let activeBjId = "";
+
     let currentGoogleUser = null;
+
     let songsRef = null;
+
     let ytRequestsRef = null;
+
     let liveRequestsRef = null;
+
     let settingsRef = null;
+
     let subscribedBjId = null;
 
+
+
     let allSongs = [];
+
     let youtubeQueue = [];
+
     let liveQueue = [];
+
     let isRequestsOpen = true;
+
     let queueFilters = { youtube: "all", live: "all" };
+
     let songTagFilter = "all";
+
     let wasLoggedIn = false;
+
     let isTransitioningToDashboard = false;
+
     let currentCandidateContext = null;
+
     let editingSongId = null;
+
     let isApplyingMemoSongs = false;
 
+
+
     let rouletteRafId = null;
+
     let rouletteCountdownInterval = null;
+
     let rouletteWinnerSong = null;
+
     let isRouletteSpinning = false;
+
     let recentRouletteArtists = [];
+
     let recentRouletteSongs = [];
 
+
+
     function normalizeSongKey(title) {
+
       return String(title || "")
+
         .toLowerCase()
+
         .replace(/[\[\]()【】《》「」★☆♩♪♬]/g, " ")
+
         .replace(/\s+/g, " ")
+
         .trim();
+
     }
+
+
 
     function extractArtistKey(title) {
+
       const raw = String(title || "").trim();
+
       if (!raw) return "";
+
       const sepMatch = raw.match(/^(.+?)\s*[-–—|]\s*.+$/);
+
       const artist = sepMatch ? sepMatch[1] : raw;
+
       return artist
+
         .replace(/[\[\]()【】《》「」★☆♩♪♬]/g, " ")
+
         .replace(/\s+/g, " ")
+
         .trim()
+
         .toLowerCase();
+
     }
 
+
+
     function pickNonRepeatingRouletteSong(pool) {
+
       if (!Array.isArray(pool) || pool.length === 0) return null;
+
       if (pool.length === 1) return pool[0];
 
+
+
       const recentSongSet = new Set(recentRouletteSongs.slice(-6));
+
       const lastSongKey = recentRouletteSongs[recentRouletteSongs.length - 1] || "";
+
       const recentArtistSet = new Set(recentRouletteArtists.slice(-2));
+
       const lastArtist = recentRouletteArtists[recentRouletteArtists.length - 1] || "";
 
+
+
       const notRecentSongOrArtist = pool.filter((s) => {
+
         const sk = normalizeSongKey(s?.title);
+
         const ak = extractArtistKey(s?.title);
+
         return (!sk || !recentSongSet.has(sk)) && (!ak || !recentArtistSet.has(ak));
+
       });
+
+
 
       const notRecentSong = pool.filter((s) => {
+
         const sk = normalizeSongKey(s?.title);
+
         return !sk || !recentSongSet.has(sk);
+
       });
 
+
+
       const notRecentArtist = pool.filter((s) => {
+
         const sk = normalizeSongKey(s?.title);
+
         const ak = extractArtistKey(s?.title);
+
         return sk !== lastSongKey && (!ak || ak !== lastArtist);
+
       });
+
+
 
       const notSameSong = pool.filter((s) => normalizeSongKey(s?.title) !== lastSongKey);
 
+
+
       const chosenPool =
+
         notRecentSongOrArtist.length > 0 ? notRecentSongOrArtist :
+
         notRecentSong.length > 0 ? notRecentSong :
+
         notRecentArtist.length > 0 ? notRecentArtist :
+
         notSameSong.length > 0 ? notSameSong : pool;
 
+
+
       const pick = chosenPool[Math.floor(Math.random() * chosenPool.length)];
+
       const pickedSongKey = normalizeSongKey(pick?.title);
+
       const pickedArtist = extractArtistKey(pick?.title);
 
+
+
       if (pickedSongKey) {
+
         recentRouletteSongs.push(pickedSongKey);
+
         const maxSongHistory = Math.max(1, Math.min(12, pool.length - 1));
+
         if (recentRouletteSongs.length > maxSongHistory) {
+
           recentRouletteSongs = recentRouletteSongs.slice(-maxSongHistory);
+
         }
+
       }
+
       if (pickedArtist) {
+
         recentRouletteArtists.push(pickedArtist);
+
         if (recentRouletteArtists.length > 4) {
+
           recentRouletteArtists = recentRouletteArtists.slice(-4);
+
         }
+
       }
+
       return pick;
+
     }
+
+
 
     function buildDiverseCandidateTitles(songs, winnerTitle) {
+
       const seenSongs = new Set();
+
       const seenArtists = new Set();
+
       const result = [];
+
       const winnerKey = normalizeSongKey(winnerTitle);
+
       const winnerArtist = extractArtistKey(winnerTitle);
 
+
+
       if (winnerKey) seenSongs.add(winnerKey);
+
       if (winnerArtist) seenArtists.add(winnerArtist);
 
+
+
       const shuffled = [...songs].sort(() => Math.random() - 0.5);
+
       for (const s of shuffled) {
+
         const title = String(s?.title || "").trim();
+
         const key = normalizeSongKey(title);
+
         if (!title || !key || seenSongs.has(key)) continue;
+
         const artist = extractArtistKey(title);
+
         if (artist && seenArtists.has(artist)) continue;
+
         seenSongs.add(key);
+
         if (artist) seenArtists.add(artist);
+
         result.push(title);
+
         if (result.length >= 39) break;
+
       }
+
+
 
       if (result.length < 8) {
+
         for (const s of shuffled) {
+
           const title = String(s?.title || "").trim();
+
           const key = normalizeSongKey(title);
+
           if (!title || !key || seenSongs.has(key)) continue;
+
           seenSongs.add(key);
+
           result.push(title);
+
           if (result.length >= 20) break;
+
         }
+
       }
+
+
 
       result.push(winnerTitle);
+
       return result;
+
     }
+
+
 
     function getQueueRef(type) {
+
       return type === "live" ? liveRequestsRef : ytRequestsRef;
+
     }
+
+
 
     function getQueueList(type) {
+
       return type === "live" ? liveQueue : youtubeQueue;
+
     }
+
+
 
     function getQueuePath(type) {
+
       return type === "live" ? "requests_live" : "requests_youtube";
+
     }
+
+
 
     function isAuthorizedAdmin(user) {
+
       if (!user || !user.uid) return false;
+
       const normalizedList = ADMIN_EMAILS.map((e) => e.trim().toLowerCase()).filter(Boolean);
+
       if (!normalizedList.length) return true;
+
       const email = (user.email || "").toLowerCase();
+
       return Boolean(email && normalizedList.includes(email));
+
     }
+
+
 
     function canManageChannel() {
+
       return isAuthorizedAdmin(currentGoogleUser) && Boolean(activeBjId);
+
     }
+
+
 
     window.saveAccountAudioSettings = function (partialSettings) {
+
       if (!canManageChannel() || !settingsRef) return;
+
       update(settingsRef, {
+
         ...partialSettings,
+
         updatedAt: Date.now()
+
       }).catch(() => {});
+
     };
 
-    window.updateNowPlayingOverlay = function (title) {
+
+
+    window.updateNowPlayingOverlay = function (title, isPlaying = false) {
+
       if (!canManageChannel() || !activeBjId) return;
+
+      const currentTime = (typeof ytPlayer !== "undefined" && ytPlayer && typeof ytPlayer.getCurrentTime === "function")
+
+        ? Math.floor(ytPlayer.getCurrentTime() || 0)
+
+        : 0;
+
+      const duration = (typeof ytPlayer !== "undefined" && ytPlayer && typeof ytPlayer.getDuration === "function")
+
+        ? Math.floor(ytPlayer.getDuration() || 0)
+
+        : 0;
+
+
+
       set(ref(db, `streamers/${activeBjId}/now_playing`), {
+
         title: title || "",
+
+        isPlaying: Boolean(isPlaying),
+
+        currentTime,
+
+        duration,
+
         updatedAt: Date.now()
+
       }).catch(() => {});
+
     };
+
+
 
     function buildRelativeUrl(filename) {
+
       const url = new URL(window.location.href);
+
       const basePath = url.pathname.endsWith("/")
+
         ? url.pathname
+
         : url.pathname.replace(/[^/]*$/, "");
+
       url.pathname = `${basePath}${filename}`;
+
       url.search = "";
+
       url.hash = "";
+
       if (activeBjId) {
+
         url.searchParams.set("bj", activeBjId);
+
       }
+
       return url.toString();
+
     }
+
+
 
     window.copyQueueOverlayUrl = function () {
+
       if (!activeBjId) return showToast("로그인 후 사용할 수 있습니다.");
+
       const overlayUrl = buildRelativeUrl("queue_overlay.html");
+
       navigator.clipboard.writeText(overlayUrl)
+
         .then(() => showToast("송출 오버레이 주소가 복사되었습니다."))
+
         .catch(() => prompt("송출 오버레이 주소를 복사하세요:", overlayUrl));
+
     };
+
+
 
     window.copyViewerSongbookUrl = function () {
+
       if (!activeBjId) return showToast("로그인 후 사용할 수 있습니다.");
+
       const viewerUrl = buildRelativeUrl("viewer.html");
+
       navigator.clipboard.writeText(viewerUrl)
+
         .then(() => showToast("시청자 노래책 주소가 복사되었습니다."))
+
         .catch(() => prompt("시청자 노래책 주소를 복사하세요:", viewerUrl));
+
     };
 
+
+
     function setGateLoading(loading, hintText) {
+
       const gate = document.getElementById("login-gate");
+
       const btn = document.getElementById("logo-login-btn");
+
       const hintEl = document.getElementById("gate-hint");
+
       if (!gate) return;
+
       gate.classList.toggle("is-loading", Boolean(loading));
+
       if (btn) btn.disabled = Boolean(loading);
+
       if (hintEl && hintText) hintEl.textContent = hintText;
+
     }
+
+
 
     function showLoggedInDashboard(withZoomAnimation) {
+
       const gate = document.getElementById("login-gate");
+
       const main = document.getElementById("app-main");
+
       if (!gate || !main || isTransitioningToDashboard) return;
 
+
+
       if (withZoomAnimation) {
+
         isTransitioningToDashboard = true;
+
         gate.classList.remove("is-loading");
+
         gate.classList.add("is-success-zoom");
 
+
+
         main.style.display = "flex";
+
         main.classList.remove("is-visible");
+
         main.classList.add("is-entering");
 
+
+
         setTimeout(() => {
+
           gate.classList.remove("is-loading", "is-success-zoom");
+
           gate.classList.add("is-hidden");
+
           gate.style.display = "none";
 
+
+
           main.classList.remove("is-entering");
+
           main.classList.add("is-visible");
+
           main.style.display = "flex";
+
           main.style.opacity = "1";
+
           main.style.transform = "scale(1)";
 
+
+
           const btn = document.getElementById("logo-login-btn");
+
           if (btn) btn.disabled = false;
+
           isTransitioningToDashboard = false;
+
         }, 420);
+
       } else {
+
         gate.classList.remove("is-loading", "is-success-zoom");
+
         gate.classList.add("is-hidden");
+
         gate.style.display = "none";
 
+
+
         main.classList.remove("is-entering");
+
         main.classList.add("is-visible");
+
         main.style.display = "flex";
+
         main.style.opacity = "1";
+
         main.style.transform = "scale(1)";
+
       }
+
     }
+
+
 
     function showLoggedOutGate() {
+
       const gate = document.getElementById("login-gate");
+
       const main = document.getElementById("app-main");
+
       if (!gate || !main) return;
 
+
+
       isTransitioningToDashboard = false;
+
       main.classList.remove("is-visible", "is-entering");
+
       main.style.display = "none";
+
       main.style.opacity = "0";
+
       main.style.transform = "scale(0.92)";
 
+
+
       setGateLoading(false, "벚꽃을 클릭하여 Google 로그인");
+
       gate.style.display = "flex";
+
       gate.classList.remove("is-hidden", "is-success-zoom");
+
     }
+
+
 
     function detachChannelSubscriptions() {
+
       if (songsRef) { off(songsRef); songsRef = null; }
+
       if (ytRequestsRef) { off(ytRequestsRef); ytRequestsRef = null; }
+
       if (liveRequestsRef) { off(liveRequestsRef); liveRequestsRef = null; }
+
       if (settingsRef) { off(settingsRef); settingsRef = null; }
+
       subscribedBjId = null;
+
       activeBjId = "";
+
       allSongs = [];
+
       youtubeQueue = [];
+
       liveQueue = [];
+
       isRequestsOpen = true;
+
       editingSongId = null;
+
     }
 
+
+
     function syncChannelSubscriptions(user) {
+
       const allowed = isAuthorizedAdmin(user);
+
       const nextBjId = allowed ? getUserChannelId(user) : "";
 
+
+
       if (!allowed || !nextBjId) {
+
         detachChannelSubscriptions();
+
         return;
+
       }
+
+
 
       if (subscribedBjId === nextBjId && songsRef && ytRequestsRef && liveRequestsRef && settingsRef) {
+
         activeBjId = nextBjId;
+
         return;
+
       }
 
+
+
       detachChannelSubscriptions();
+
       activeBjId = nextBjId;
+
       subscribedBjId = nextBjId;
 
+
+
       songsRef = ref(db, `streamers/${activeBjId}/songs`);
+
       ytRequestsRef = ref(db, `streamers/${activeBjId}/requests_youtube`);
+
       liveRequestsRef = ref(db, `streamers/${activeBjId}/requests_live`);
+
       settingsRef = ref(db, `streamers/${activeBjId}/settings`);
+
+
 
       const boundBjId = activeBjId;
 
+
+
       onValue(settingsRef, (snap) => {
+
         if (!canManageChannel() || activeBjId !== boundBjId) return;
+
         const val = snap.val() || {};
+
         isRequestsOpen = val.requestsOpen !== false;
 
+
+
         if (window.applyAccountAudioSettings) {
+
           window.applyAccountAudioSettings({
+
             volume: typeof val.volume === "number" ? val.volume : undefined,
+
             muted: typeof val.muted === "boolean" ? val.muted : undefined,
+
             autoAdvance: typeof val.autoAdvance === "boolean" ? val.autoAdvance : undefined
+
           });
+
         }
+
         refreshUi();
+
       });
+
+
 
       onValue(songsRef, (snap) => {
+
         if (!canManageChannel() || activeBjId !== boundBjId) return;
+
         const val = snap.val();
+
         allSongs = val ? Object.entries(val).map(([id, item]) => ({ id, ...item })) : [];
+
         refreshUi();
+
       });
+
+
 
       onValue(ytRequestsRef, (snap) => {
+
         if (!canManageChannel() || activeBjId !== boundBjId) return;
+
         const val = snap.val();
+
         const items = val ? Object.entries(val).map(([id, item]) => ({ id, queueType: "youtube", ...item })) : [];
+
         items.sort((a, b) => (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0));
+
         youtubeQueue = items;
+
         if (window.onYoutubeQueueUpdated) {
+
           window.onYoutubeQueueUpdated(youtubeQueue);
+
         }
+
         refreshUi();
+
       });
+
+
 
       onValue(liveRequestsRef, (snap) => {
+
         if (!canManageChannel() || activeBjId !== boundBjId) return;
+
         const val = snap.val();
+
         const items = val ? Object.entries(val).map(([id, item]) => ({ id, queueType: "live", ...item })) : [];
+
         items.sort((a, b) => (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0));
+
         liveQueue = items;
+
         refreshUi();
+
       });
+
     }
+
+
 
     window.setQueueFilter = function (type, mode) {
+
       queueFilters[type] = mode;
+
       ["all", "pending", "done"].forEach((k) => {
+
         const el = document.getElementById(`${type}-tab-${k}`);
+
         if (el) el.classList.toggle("active", k === mode);
+
       });
+
       renderQueue(type);
+
     };
+
+
 
     window.setSongTagFilter = function (tag) {
+
       songTagFilter = tag;
+
       const buttons = document.querySelectorAll("#song-tag-filter-tabs .tab-btn");
+
       buttons.forEach((btn) => {
+
         btn.classList.toggle("active", btn.getAttribute("data-tag") === tag);
+
       });
+
       renderSongs();
+
     };
+
+
 
     function refreshUi() {
+
       const allowed = canManageChannel();
+
       const visibleSongCount = allowed ? allSongs.length : 0;
+
       const ytPending = allowed ? youtubeQueue.filter((r) => !r.completed).length : 0;
+
       const livePending = allowed ? liveQueue.filter((r) => !r.completed).length : 0;
+
       const ytTotal = allowed ? youtubeQueue.length : 0;
+
       const liveTotal = allowed ? liveQueue.length : 0;
 
+
+
       document.getElementById("song-count").textContent = `${visibleSongCount}곡`;
+
       document.getElementById("yt-queue-count").textContent = `유튜브 ${ytPending}곡 대기`;
+
       document.getElementById("live-queue-count").textContent = `라이브 ${livePending}곡 대기`;
+
       document.getElementById("yt-list-badge").textContent = `${ytPending}/${ytTotal}곡`;
+
       document.getElementById("live-list-badge").textContent = `${livePending}/${liveTotal}곡`;
 
+
+
       if (!allowed) {
+
         window.__currentPlayingReqId = null;
+
         if (window.stopPlayerVideo) window.stopPlayerVideo();
+
         if (window.resetNowPlayingText) window.resetNowPlayingText();
+
       }
+
+
 
       const dot = document.getElementById("req-status-dot");
+
       dot.classList.toggle("closed", !isRequestsOpen);
 
+
+
       const canAddReq = allowed && isRequestsOpen;
+
       document.getElementById("closed-banner").classList.toggle("show", allowed && !isRequestsOpen);
+
       document.getElementById("req-nick").disabled = !canAddReq;
+
       document.getElementById("req-memo").disabled = !canAddReq;
+
       document.getElementById("req-url").disabled = !canAddReq;
+
       document.getElementById("btn-add-req").disabled = !canAddReq;
 
+
+
       const btnClearDoneYt = document.getElementById("btn-clear-done-youtube");
+
       const btnClearAllYt = document.getElementById("btn-clear-all-youtube");
+
       const btnClearDoneLive = document.getElementById("btn-clear-done-live");
+
       const btnClearAllLive = document.getElementById("btn-clear-all-live");
+
       const btnClearAllSongs = document.getElementById("btn-clear-all-songs");
+
       const backupBar = document.getElementById("backup-bar");
+
       const btnRandom = document.getElementById("btn-random-song");
 
+
+
       btnClearDoneYt.style.display = allowed ? "inline-block" : "none";
+
       btnClearAllYt.style.display = allowed ? "inline-block" : "none";
+
       btnClearDoneLive.style.display = allowed ? "inline-block" : "none";
+
       btnClearAllLive.style.display = allowed ? "inline-block" : "none";
+
       btnClearAllSongs.style.display = allowed ? "inline-block" : "none";
 
+
+
       btnClearAllYt.disabled = !allowed || youtubeQueue.length === 0;
+
       btnClearAllLive.disabled = !allowed || liveQueue.length === 0;
+
       btnClearAllSongs.disabled = !allowed || allSongs.length === 0;
+
       backupBar.style.display = allowed ? "flex" : "none";
+
       btnRandom.disabled = !allowed;
 
+
+
       document.getElementById("btn-add-song").disabled = !allowed;
+
       document.getElementById("new-song").disabled = !allowed;
+
       document.getElementById("new-song-tag").disabled = !allowed;
+
       document.getElementById("search-box").disabled = !allowed;
+
       document.getElementById("song-sort").disabled = !allowed;
 
+
+
       renderSongs();
+
       renderQueue("youtube");
+
       renderQueue("live");
+
     }
+
+
 
     function normalizeMatchText(str) {
+
       return String(str || "")
+
         .toLowerCase()
+
         .replace(/[\[\]()【】《》「」]/g, " ")
+
         .replace(/[^a-z0-9가-힣\s-]/g, " ")
+
         .replace(/\s+/g, " ")
+
         .trim();
+
     }
+
+
 
     function hasDuplicateInQueue(type, title) {
+
       const target = normalizeMatchText(title);
+
       if (!target) return false;
+
       const list = getQueueList(type);
+
       return list.some((item) => !item.completed && normalizeMatchText(item.memo) === target);
+
     }
+
+
 
     function buildSearchQuery(title) {
+
       return String(title || "").trim();
+
     }
+
+
 
     function scoreCandidate(item, rawQueryTitle) {
+
       const titleText = normalizeMatchText(item?.snippet?.title || "");
+
       const channelText = normalizeMatchText(item?.snippet?.channelTitle || "");
+
       const combined = `${titleText} ${channelText}`;
 
+
+
       const parts = String(rawQueryTitle || "").split(/\s*-\s*/);
+
       const artistPart = parts.length >= 2 ? normalizeMatchText(parts[0]) : "";
+
       const songPart = parts.length >= 2 ? normalizeMatchText(parts.slice(1).join(" - ")) : normalizeMatchText(rawQueryTitle);
 
+
+
       let score = 0;
+
       if (artistPart && combined.includes(artistPart)) score += 45;
+
       if (songPart && titleText.includes(songPart)) score += 55;
+
       else if (songPart && combined.includes(songPart)) score += 25;
 
+
+
       const tokens = normalizeMatchText(rawQueryTitle).split(/\s+/).filter((t) => t.length >= 2);
+
       for (const tok of tokens) {
+
         if (titleText.includes(tok)) score += 15;
+
         else if (channelText.includes(tok)) score += 8;
+
       }
+
+
 
       if (/\b(shorts|쇼츠|teaser|티저|preview|미리보기)\b/i.test(titleText)) {
+
         score -= 25;
+
       }
+
+
 
       return score;
+
     }
+
+
 
     async function searchYoutubeCandidates(title, customQueryOverride = "") {
+
       if (!hasYoutubeApiKey || !title) return [];
+
       const query = customQueryOverride.trim() || buildSearchQuery(title);
 
+
+
       for (let attempt = 0; attempt < YOUTUBE_API_KEYS.length; attempt++) {
+
         const keyIndex = (currentYtKeyIndex + attempt) % YOUTUBE_API_KEYS.length;
+
         const apiKey = YOUTUBE_API_KEYS[keyIndex];
+
         const endpoint =
+
           `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=8&q=${encodeURIComponent(query)}&key=${encodeURIComponent(apiKey)}`;
 
+
+
         try {
+
           const res = await fetch(endpoint);
 
+
+
           if (!res.ok) {
+
             const errData = await res.json().catch(() => ({}));
+
             const reason = errData?.error?.errors?.[0]?.reason || "";
+
             const isQuotaOrKeyError =
+
               res.status === 403 ||
+
               res.status === 429 ||
+
               reason === "quotaExceeded" ||
+
               reason === "dailyLimitExceeded" ||
+
               reason === "keyInvalid";
 
+
+
             if (isQuotaOrKeyError) {
+
               exhaustedYtKeys.add(keyIndex);
+
               updateApiKeyStatusBadge();
+
               console.warn(`[YouTube API] ${keyIndex + 1}번 키 한도 초과/오류 (${reason || res.status}). 다음 키로 전환합니다.`);
+
               continue;
+
             }
+
             return [];
+
           }
+
+
 
           if (currentYtKeyIndex !== keyIndex) {
+
             currentYtKeyIndex = keyIndex;
+
             if (window.showToast) {
+
               window.showToast(`API 한도 초과로 ${keyIndex + 1}번 키로 자동 전환되었습니다.`);
+
             }
+
           }
+
           updateApiKeyStatusBadge(false);
 
+
+
           const data = await res.json();
+
           const rawItems = Array.isArray(data.items) ? data.items : [];
 
+
+
           return rawItems
+
             .map((item) => {
+
               const videoId = item?.id?.videoId || "";
+
               const videoTitle = item?.snippet?.title || "제목 없음";
+
               const channelTitle = item?.snippet?.channelTitle || "";
+
               const thumb =
+
                 item?.snippet?.thumbnails?.medium?.url ||
+
                 item?.snippet?.thumbnails?.default?.url ||
+
                 "";
+
               return {
+
                 videoId,
+
                 videoTitle,
+
                 channelTitle,
+
                 thumb,
+
                 score: scoreCandidate(item, customQueryOverride.trim() || title)
+
               };
+
             })
+
             .filter((c) => Boolean(c.videoId))
+
             .sort((a, b) => b.score - a.score);
+
         } catch {
+
           continue;
+
         }
+
       }
+
+
 
       updateApiKeyStatusBadge(true);
+
       if (window.showToast) {
+
         window.showToast("등록된 모든 YouTube API 키의 할당량이 소진되었습니다.");
+
       }
+
       return [];
+
     }
+
+
 
     async function searchYoutubeVideoId(title) {
+
       const candidates = await searchYoutubeCandidates(title);
+
       return candidates[0]?.videoId || "";
+
     }
+
+
 
     window.openYoutubeSearchTab = function (title) {
+
       const query = buildSearchQuery(title);
+
       window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`, "_blank", "noopener");
+
     };
+
+
 
     window.closeCandidateModal = function () {
+
       currentCandidateContext = null;
+
       document.getElementById("candidate-modal").classList.remove("is-open");
+
     };
+
+
 
     async function renderCandidateListIntoModal(queryText) {
+
       const listEl = document.getElementById("candidate-list");
+
       listEl.innerHTML = `<div class="sub">'${escapeHtml(queryText)}' 검색 중...</div>`;
 
+
+
       const candidates = await searchYoutubeCandidates(
+
         currentCandidateContext?.title || queryText,
+
         queryText
+
       );
 
+
+
       if (!currentCandidateContext) return;
+
+
 
       if (!candidates.length) {
+
         listEl.innerHTML = `<div class="sub">검색 결과를 찾지 못했습니다. 검색어를 바꿔 다시 검색하거나 유튜브 링크를 입력해 보세요.</div>`;
+
         return;
+
       }
+
+
 
       listEl.innerHTML = "";
+
       candidates.forEach((cand, idx) => {
+
         const btn = document.createElement("button");
+
         btn.type = "button";
+
         btn.className = "candidate-item";
+
         btn.innerHTML = `
+
           ${cand.thumb ? `<img class="candidate-thumb" src="${escapeHtml(cand.thumb)}" alt="" />` : `<div class="candidate-thumb"></div>`}
+
           <div class="candidate-meta">
+
             <div class="candidate-title">${idx + 1}. ${escapeHtml(cand.videoTitle)}</div>
+
             <div class="candidate-sub">${escapeHtml(cand.channelTitle)} · ID: ${escapeHtml(cand.videoId)}</div>
+
           </div>
+
         `;
+
         btn.onclick = () => {
+
           applySelectedCandidate(cand.videoId, cand.videoTitle);
+
         };
+
         listEl.appendChild(btn);
+
       });
+
     }
+
+
 
     window.openCandidatePicker = async function (options) {
+
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+
       const { title, queueType = "youtube", reqId = null, autoPlay = true } = options;
 
+
+
       if (!hasYoutubeApiKey) {
+
         window.openYoutubeSearchTab(title);
+
         return;
+
       }
+
+
 
       const modal = document.getElementById("candidate-modal");
+
       const titleEl = document.getElementById("candidate-modal-title");
+
       const descEl = document.getElementById("candidate-modal-desc");
+
       const customInput = document.getElementById("candidate-custom-query");
+
       const extBtn = document.getElementById("btn-open-external-yt");
 
+
+
       currentCandidateContext = { title, queueType, reqId, autoPlay };
+
       titleEl.textContent = `'${title}' 후보 & 링크 설정`;
+
       descEl.textContent = "후보를 클릭해 연결하거나, 검색어/유튜브 링크를 입력해 바로 적용하세요.";
+
       customInput.value = title;
+
       extBtn.onclick = () => window.openYoutubeSearchTab(customInput.value.trim() || title);
+
       modal.classList.add("is-open");
 
+
+
       await renderCandidateListIntoModal(title);
+
     };
+
+
 
     window.runCustomCandidateSearch = async function () {
+
       if (!currentCandidateContext) return;
+
       const customInput = document.getElementById("candidate-custom-query");
+
       const raw = customInput.value.trim();
+
       const extracted = extractVideoId(raw);
+
       if (extracted) {
+
         applySelectedCandidate(extracted, "직접 입력한 링크");
+
         return;
+
       }
+
       const q = raw || currentCandidateContext.title;
+
       await renderCandidateListIntoModal(q);
+
     };
+
+
 
     window.applyManualUrlFromModal = function () {
+
       if (!currentCandidateContext) return;
+
       const customInput = document.getElementById("candidate-custom-query");
+
       const raw = customInput.value.trim();
+
       const videoId = extractVideoId(raw) || (/^[a-zA-Z0-9_-]{8,}$/.test(raw) ? raw : "");
+
       if (!videoId) {
+
         return showToast("유튜브 링크 또는 영상 ID를 입력칸에 넣어주세요.");
+
       }
+
       applySelectedCandidate(videoId, "직접 연결된 영상");
+
     };
+
+
 
     window.clearLinkedVideoFromModal = function () {
+
       if (!currentCandidateContext || !canManageChannel()) return;
+
       const { title, queueType, reqId } = currentCandidateContext;
+
       if (queueType && reqId) {
+
         update(ref(db, `streamers/${activeBjId}/${getQueuePath(queueType)}/${reqId}`), { videoId: "" });
+
       }
+
       closeCandidateModal();
+
       showToast(`'${title}' 유튜브 연결이 해제되었습니다.`);
+
     };
+
+
 
     function applySelectedCandidate(videoId, videoTitle) {
+
       if (!currentCandidateContext || !videoId || !canManageChannel()) return;
+
       const { title, queueType, reqId, autoPlay } = currentCandidateContext;
 
+
+
       if (queueType && reqId) {
+
         update(ref(db, `streamers/${activeBjId}/${getQueuePath(queueType)}/${reqId}`), { videoId });
+
       }
+
+
 
       closeCandidateModal();
+
       showToast(`'${title}' → '${videoTitle}' 연결 완료`);
 
+
+
       if (autoPlay && window.playRequest) {
+
         window.playRequest(videoId, `[유튜브] ${title}`, reqId || null);
+
       }
+
     }
+
+
 
     function updateRouletteCountdownBadge(secondsLeft) {
+
       const badge = document.getElementById("roulette-countdown-badge");
+
       if (!badge) return;
+
       if (typeof secondsLeft === "number" && secondsLeft > 0) {
+
         badge.textContent = `${secondsLeft}s`;
+
         badge.classList.add("is-visible");
+
       } else {
+
         badge.textContent = "";
+
         badge.classList.remove("is-visible");
+
       }
+
     }
+
+
 
     function clearRouletteTimers() {
+
       if (rouletteRafId) {
+
         cancelAnimationFrame(rouletteRafId);
+
         rouletteRafId = null;
+
       }
+
       if (rouletteCountdownInterval) {
+
         clearInterval(rouletteCountdownInterval);
+
         rouletteCountdownInterval = null;
+
       }
+
       updateRouletteCountdownBadge(0);
+
     }
+
+
 
     function startThreeSecondWinnerHold(winnerSong) {
+
       const status = document.getElementById("roulette-status");
+
       const autoAddToggle = document.getElementById("roulette-auto-add-toggle");
+
       const shouldAutoAdd = Boolean(autoAddToggle && autoAddToggle.checked);
+
       const holdSeconds = 3;
+
       const endAt = Date.now() + holdSeconds * 1000;
 
+
+
       function syncCountdownTick() {
+
         const remainingMs = Math.max(0, endAt - Date.now());
+
         const remainingSec = Math.ceil(remainingMs / 1000);
 
+
+
         if (remainingSec > 0) {
+
           updateRouletteCountdownBadge(remainingSec);
+
           if (status) {
+
             status.textContent = shouldAutoAdd
+
               ? `당첨 곡을 ${remainingSec}초간 표시 후 라이브 대기열에 자동 추가합니다.`
+
               : `당첨 곡을 ${remainingSec}초간 표시합니다.`;
+
           }
+
           return;
+
         }
+
+
 
         clearRouletteTimers();
+
         if (shouldAutoAdd) {
+
           if (winnerSong && document.getElementById("roulette-modal").classList.contains("is-open")) {
+
             window.addRouletteWinnerNow();
+
           }
+
         } else if (status) {
+
           status.textContent = "자동 추가가 꺼져 있습니다. '지금 대기열 추가'를 누르거나 다시 돌리세요.";
+
         }
+
       }
+
+
 
       syncCountdownTick();
+
       rouletteCountdownInterval = setInterval(syncCountdownTick, 150);
+
     }
 
+
+
     window.closeRouletteModal = function () {
+
       clearRouletteTimers();
+
       isRouletteSpinning = false;
+
       rouletteWinnerSong = null;
+
       const reel = document.getElementById("roulette-reel");
+
       if (reel) {
+
         reel.style.transform = "";
+
         reel.style.opacity = "";
+
       }
+
       document.getElementById("roulette-modal").classList.remove("is-open");
+
     };
+
+
 
     window.addRouletteWinnerNow = function () {
+
       if (!rouletteWinnerSong) return;
+
       const title = rouletteWinnerSong.title;
+
       clearRouletteTimers();
+
       isRouletteSpinning = false;
+
       rouletteWinnerSong = null;
+
       window.closeRouletteModal();
+
       window.addSongToQueue("live", title);
+
     };
 
+
+
     window.spinRouletteAnimation = function () {
+
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+
       if (!allSongs.length) return showToast("노래 리스트에 등록된 곡이 없습니다.");
 
+
+
       clearRouletteTimers();
+
       isRouletteSpinning = true;
+
       rouletteWinnerSong = null;
 
+
+
       const stage = document.getElementById("roulette-stage");
+
       const pointer = document.querySelector(".roulette-pointer");
+
       const reel = document.getElementById("roulette-reel");
+
       const status = document.getElementById("roulette-status");
+
       const addNowBtn = document.getElementById("btn-roulette-add-now");
+
+
 
       if (addNowBtn) addNowBtn.disabled = true;
 
+
+
       stage.classList.remove("is-won");
+
       stage.classList.add("is-spinning");
+
       pointer.textContent = "PICKING SONG";
+
       status.textContent = "노래 리스트에서 곡을 고르는 중입니다";
 
+
+
       const targetSong = pickNonRepeatingRouletteSong(allSongs) || allSongs[Math.floor(Math.random() * allSongs.length)];
+
       const winnerTitle = targetSong.title || "제목 없음";
+
       const winnerKey = normalizeSongKey(winnerTitle);
 
+
+
       const spinId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
       const sampledCandidates = buildDiverseCandidateTitles(allSongs, winnerTitle);
 
+
+
       set(ref(db, `streamers/${activeBjId}/roulette_overlay`), {
+
         spinId,
+
         winnerTitle,
+
         candidates: sampledCandidates.length ? sampledCandidates : [winnerTitle],
+
         createdAt: Date.now()
+
       }).catch(() => {});
 
+
+
       const uniquePool = [];
+
       const seenPoolKeys = new Set();
+
       for (const title of sampledCandidates) {
+
         const key = normalizeSongKey(title);
+
         if (!key || seenPoolKeys.has(key)) continue;
+
         seenPoolKeys.add(key);
+
         uniquePool.push(title);
+
       }
+
       if (!uniquePool.length) uniquePool.push(winnerTitle);
 
+
+
       const spinSequence = [];
+
       const totalSteps = Math.min(28, Math.max(12, uniquePool.length * 2));
+
       const usedInSeq = new Set();
+
       let lastSeqArtist = "";
+
       let lastSeqKey = "";
 
+
+
       for (let i = 0; i < totalSteps - 1; i++) {
+
         const freshPool = uniquePool.filter((t) => {
+
           const k = normalizeSongKey(t);
+
           const a = extractArtistKey(t);
+
           return k !== winnerKey && k !== lastSeqKey && !usedInSeq.has(k) && (!a || a !== lastSeqArtist);
+
         });
 
+
+
         const fallbackPool = uniquePool.filter((t) => {
+
           const k = normalizeSongKey(t);
+
           const a = extractArtistKey(t);
+
           return k !== winnerKey && k !== lastSeqKey && (!a || a !== lastSeqArtist);
+
         });
+
+
 
         const lastResortPool = uniquePool.filter((t) => normalizeSongKey(t) !== lastSeqKey);
 
+
+
         const pool =
+
           freshPool.length > 0 ? freshPool :
+
           fallbackPool.length > 0 ? fallbackPool :
+
           lastResortPool.length > 0 ? lastResortPool : uniquePool;
 
+
+
         const pick = pool[Math.floor(Math.random() * pool.length)];
+
         const pickKey = normalizeSongKey(pick);
+
         spinSequence.push(pick);
+
         usedInSeq.add(pickKey);
+
         if (usedInSeq.size >= Math.max(1, uniquePool.length - 1)) {
+
           usedInSeq.clear();
+
         }
+
         lastSeqKey = pickKey;
+
         lastSeqArtist = extractArtistKey(pick);
+
       }
+
       spinSequence.push(winnerTitle);
 
+
+
       const duration = 2600;
+
       const startTime = performance.now();
+
       let lastRenderedIndex = -1;
 
+
+
       function easeOutQuart(t) {
+
         return 1 - Math.pow(1 - t, 4);
+
       }
+
+
 
       function frame(now) {
+
         if (!isRouletteSpinning) return;
+
         const elapsed = now - startTime;
+
         const rawProgress = Math.min(1, elapsed / duration);
+
         const eased = easeOutQuart(rawProgress);
 
+
+
         const idx = Math.min(spinSequence.length - 1, Math.floor(eased * spinSequence.length));
+
         const stepProgress = (eased * spinSequence.length) - idx;
+
         const slideOffset = (1 - stepProgress) * 14 * (1 - rawProgress * 0.65);
+
         const opacityWave = 0.72 + 0.28 * Math.sin(stepProgress * Math.PI);
 
+
+
         reel.style.transform = `translateY(${slideOffset.toFixed(2)}px)`;
+
         reel.style.opacity = opacityWave.toFixed(3);
 
+
+
         if (idx !== lastRenderedIndex) {
+
           lastRenderedIndex = idx;
+
           reel.textContent = spinSequence[idx];
+
         }
+
+
 
         if (rawProgress < 1) {
+
           rouletteRafId = requestAnimationFrame(frame);
+
           return;
+
         }
+
+
 
         rouletteRafId = null;
+
         isRouletteSpinning = false;
+
         rouletteWinnerSong = targetSong;
+
         reel.textContent = winnerTitle;
+
         reel.style.transform = "";
+
         reel.style.opacity = "";
 
+
+
         stage.classList.remove("is-spinning");
+
         stage.classList.add("is-won");
+
         pointer.textContent = "당첨 곡";
+
         if (addNowBtn) addNowBtn.disabled = false;
 
+
+
         startThreeSecondWinnerHold(targetSong);
+
       }
+
+
 
       reel.textContent = spinSequence[0];
+
       rouletteRafId = requestAnimationFrame(frame);
+
     };
+
+
 
     window.pickRandomSong = function () {
+
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+
       if (!allSongs.length) return showToast("노래 리스트에 등록된 곡이 없습니다.");
+
       document.getElementById("roulette-modal").classList.add("is-open");
+
       window.spinRouletteAnimation();
+
     };
+
+
 
     window.startGoogleLogin = async function () {
+
       setGateLoading(true, "Google 로그인 팝업 여는 중...");
+
       try {
+
         const result = await signInWithPopup(auth, googleProvider);
+
         const user = result.user;
+
         const channelId = getUserChannelId(user);
+
         if (channelId) {
+
           await update(ref(db, `streamers/${channelId}/profile`), {
+
             adminUid: user.uid,
+
             adminEmail: user.email || "",
+
             adminName: user.displayName || "",
+
             updatedAt: Date.now()
+
           });
+
         }
+
         showToast(`${user.displayName || user.email} 님으로 로그인되었습니다.`);
+
       } catch (err) {
+
         setGateLoading(false, "벚꽃을 클릭하여 Google 로그인");
+
         if (err?.code === "auth/popup-closed-by-user") {
+
           showToast("로그인이 취소되었습니다.");
+
         } else {
+
           showToast("Google 로그인에 실패했습니다. Firebase Google 로그인 설정을 확인해주세요.");
+
         }
+
       }
+
     };
+
+
 
     window.logoutGoogle = async function () {
+
       try {
+
         await signOut(auth);
+
         currentGoogleUser = null;
+
         wasLoggedIn = false;
+
         detachChannelSubscriptions();
+
         refreshUi();
+
         showLoggedOutGate();
+
         showToast("로그아웃되었습니다.");
+
       } catch {
+
         showToast("로그아웃 중 오류가 발생했습니다.");
+
       }
+
     };
+
+
 
     onAuthStateChanged(auth, (user) => {
+
       currentGoogleUser = user || null;
+
       const allowed = isAuthorizedAdmin(user);
+
       syncChannelSubscriptions(user);
+
       refreshUi();
+
+
 
       if (allowed && activeBjId) {
+
         const shouldAnimate = !wasLoggedIn;
+
         wasLoggedIn = true;
+
         showLoggedInDashboard(shouldAnimate);
+
       } else {
+
         wasLoggedIn = false;
+
         showLoggedOutGate();
+
         if (user) {
+
           setGateLoading(false, `${user.email} 계정은 권한이 없습니다`);
+
         }
+
       }
+
     });
 
+
+
     window.toggleFavoriteSong = async function (songId, currentFav) {
+
       if (!canManageChannel()) return;
+
       try {
+
         await update(ref(db, `streamers/${activeBjId}/songs/${songId}`), {
+
           isFavorite: !currentFav
+
         });
+
       } catch {
+
         showToast("즐겨찾기 변경에 실패했습니다.");
+
       }
+
     };
+
+
 
     window.updateSongTag = async function (songId, newTag) {
+
       if (!canManageChannel()) return;
+
       try {
+
         await update(ref(db, `streamers/${activeBjId}/songs/${songId}`), {
+
           tag: newTag || ""
+
         });
+
         showToast(newTag ? `태그 '${newTag}' 설정됨` : "태그가 해제되었습니다.");
+
       } catch {
+
         showToast("태그 변경에 실패했습니다.");
+
       }
+
     };
+
+
 
     window.startInlineSongTitleEdit = function (songId) {
+
       if (!canManageChannel()) return;
+
       editingSongId = songId;
+
       renderSongs();
+
       setTimeout(() => {
+
         const input = document.getElementById(`inline-edit-${songId}`);
+
         if (input) {
+
           input.focus();
+
           input.select();
+
         }
+
       }, 0);
+
     };
+
+
 
     window.commitInlineSongTitleEdit = async function (songId, originalTitle) {
+
       if (!canManageChannel()) return;
+
       const input = document.getElementById(`inline-edit-${songId}`);
+
       if (!input) return;
+
       const nextTitle = input.value.trim();
+
       editingSongId = null;
 
+
+
       if (!nextTitle || nextTitle === originalTitle) {
+
         renderSongs();
+
         return;
+
       }
 
+
+
       try {
+
         await update(ref(db, `streamers/${activeBjId}/songs/${songId}`), { title: nextTitle });
+
         showToast(`제목 수정 완료: ${nextTitle}`);
+
       } catch {
+
         showToast("제목 수정에 실패했습니다.");
+
         renderSongs();
+
       }
+
     };
+
+
 
     window.renderSongs = function () {
+
       const ul = document.getElementById("song-list");
+
       const allowed = canManageChannel();
+
       ul.innerHTML = "";
 
+
+
       if (!allowed) return;
+
+
 
       const q = (document.getElementById("search-box").value || "").trim().toLowerCase();
+
       const sortMode = document.getElementById("song-sort").value;
 
+
+
       let list = allSongs.filter((s) => {
+
         const matchesQuery = (s.title || "").toLowerCase().includes(q);
+
         if (!matchesQuery) return false;
+
         if (songTagFilter === "fav") return Boolean(s.isFavorite);
+
         if (songTagFilter !== "all") return (s.tag || "") === songTagFilter;
+
         return true;
+
       });
+
+
 
       if (sortMode === "alpha") {
+
         list.sort((a, b) => (a.title || "").localeCompare(b.title || "", "ko"));
+
       } else if (sortMode === "fav") {
+
         list.sort((a, b) => {
+
           const favDiff = (b.isFavorite ? 1 : 0) - (a.isFavorite ? 1 : 0);
+
           if (favDiff !== 0) return favDiff;
+
           return (a.title || "").localeCompare(b.title || "", "ko");
+
         });
+
       } else {
+
         list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
       }
+
+
 
       if (!list.length) {
+
         ul.innerHTML = `<li><span class="sub">표시할 노래가 없습니다.</span></li>`;
+
         return;
+
       }
+
+
 
       list.forEach((song) => {
+
         const title = song.title || "";
+
         const safeTitle = title.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
         const isFav = Boolean(song.isFavorite);
+
         const tag = song.tag || "";
+
         const isEditingThis = editingSongId === song.id;
+
         const li = document.createElement("li");
 
+
+
         const titleHtml = isEditingThis
+
           ? `<input
+
                type="text"
+
                id="inline-edit-${song.id}"
+
                class="inline-title-input"
+
                value="${escapeHtml(title)}"
+
                onkeydown="if(event.key==='Enter'){ event.preventDefault(); commitInlineSongTitleEdit('${song.id}', '${safeTitle}'); } else if(event.key==='Escape'){ editingSongId=null; renderSongs(); }"
+
                onblur="commitInlineSongTitleEdit('${song.id}', '${safeTitle}')"
+
              />`
+
           : `<span
+
                class="editable-title-wrap"
+
                title="클릭하여 제목 수정"
+
                onclick="startInlineSongTitleEdit('${song.id}')"
+
              >
+
                <strong>${escapeHtml(title)}</strong>
+
                <span class="edit-hover-tag">수정</span>
+
              </span>`;
 
+
+
         const tagOptionsHtml = SONG_TAGS.map(
+
           (t) => `<option value="${t}" ${t === tag ? "selected" : ""}>${t || "태그"}</option>`
+
         ).join("");
 
+
+
         li.innerHTML = `
+
           <div class="meta">
+
             <div class="title-line">
+
               <button class="star-btn ${isFav ? "is-fav" : ""}" title="즐겨찾기" onclick="toggleFavoriteSong('${song.id}', ${isFav})">${isFav ? "★" : "☆"}</button>
+
               ${tag ? `<span class="tag-pill-badge">${escapeHtml(tag)}</span>` : ""}
+
               ${titleHtml}
+
             </div>
+
           </div>
+
           <div class="actions">
+
             <select class="tag-select-mini" aria-label="곡 태그 변경" onchange="updateSongTag('${song.id}', this.value)">
+
               ${tagOptionsHtml}
+
             </select>
+
             <button class="ok mini" onclick="addSongToQueue('live', '${safeTitle}')">추가</button>
+
             <button class="danger mini" onclick="deleteSong('${song.id}')">삭제</button>
+
           </div>
+
         `;
+
         ul.appendChild(li);
+
       });
+
     };
+
+
 
     window.addSong = async function () {
+
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+
       const input = document.getElementById("new-song");
+
       const tagSelect = document.getElementById("new-song-tag");
+
       const btn = document.getElementById("btn-add-song");
+
       const title = input.value.trim();
+
       const tag = tagSelect.value || "";
+
       if (!title) return showToast("가수 - 제목을 입력해주세요.");
 
+
+
       btn.disabled = true;
+
       try {
+
         await push(songsRef, { title, videoId: "", tag, isFavorite: false, createdAt: Date.now() });
+
         input.value = "";
+
         showToast(`노래책에 '${title}' 추가 완료`);
+
       } catch (err) {
+
         showToast(`노래 추가 실패: ${err?.message || "권한 또는 네트워크 확인"}`);
+
       } finally {
+
         btn.disabled = false;
+
       }
+
     };
+
+
 
     window.deleteSong = function (songId) {
+
       if (!canManageChannel()) return;
+
       remove(ref(db, `streamers/${activeBjId}/songs/${songId}`));
+
       showToast("노래책에서 삭제되었습니다.");
+
     };
+
+
 
     window.clearAllSongs = function () {
+
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+
       if (!allSongs.length) return showToast("삭제할 노래가 없습니다.");
+
       if (!confirm(`노래 리스트의 ${allSongs.length}곡을 모두 삭제할까요?`)) return;
+
       remove(songsRef);
+
       allSongs = [];
+
       refreshUi();
+
       showToast("노래 리스트를 전체 삭제했습니다.");
+
     };
+
+
 
     window.addSongToQueue = async function (targetType, title, requester = "") {
+
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+
       if (!isRequestsOpen) return showToast("현재 신청곡 접수가 마감되었습니다.");
+
+
 
       if (hasDuplicateInQueue(targetType, title)) {
+
         const label = targetType === "live" ? "라이브" : "유튜브";
+
         const ok = confirm(`'${title}' 곡이 이미 ${label} 대기열에 있습니다.\n그래도 중복으로 추가할까요?`);
+
         if (!ok) {
+
           showToast("중복 신청이 취소되었습니다.");
+
           return;
+
         }
+
       }
+
+
 
       const targetRef = getQueueRef(targetType);
+
       if (!targetRef) return showToast("대기열 연결이 아직 준비되지 않았습니다.");
 
+
+
       const now = Date.now();
+
       const payload = {
+
         memo: title,
+
         requester: requester || "",
+
         videoId: "",
+
         category: targetType === "live" ? "라이브" : "유튜브",
+
         completed: false,
+
         order: now,
+
         createdAt: now
+
       };
 
+
+
       try {
+
         await push(targetRef, payload);
+
         showToast(
+
           targetType === "live"
+
             ? `[라이브 대기열] '${title}' 추가됨`
+
             : `[유튜브 대기열] '${title}' 추가됨`
+
         );
+
       } catch (err) {
+
         showToast(`대기열 추가 실패: ${err?.message || "Firebase 쓰기 권한을 확인하세요"}`);
+
       }
+
     };
+
+
 
     window.addRequest = async function () {
+
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+
       if (!isRequestsOpen) return showToast("현재 신청곡 접수가 마감되었습니다.");
+
       const nickEl = document.getElementById("req-nick");
+
       const memoEl = document.getElementById("req-memo");
+
       const urlEl = document.getElementById("req-url");
+
       const btn = document.getElementById("btn-add-req");
+
       const requester = nickEl.value.trim();
+
       const memo = memoEl.value.trim();
+
       const url = urlEl.value.trim();
+
       if (!memo) return showToast("신청곡(가수 - 제목)을 입력해주세요.");
 
+
+
       if (hasDuplicateInQueue("youtube", memo)) {
+
         const ok = confirm(`'${memo}' 곡이 이미 유튜브 대기열에 있습니다.\n그래도 중복으로 추가할까요?`);
+
         if (!ok) {
+
           showToast("중복 신청이 취소되었습니다.");
+
           return;
+
         }
+
       }
+
+
 
       let videoId = extractVideoId(url);
+
       if (url && !videoId) return showToast("유효한 유튜브 링크가 아닙니다.");
 
+
+
       btn.disabled = true;
+
       btn.textContent = "원곡 검색 중...";
+
       if (!videoId && hasYoutubeApiKey) {
+
         videoId = await searchYoutubeVideoId(memo);
+
       }
+
       btn.disabled = false;
+
       btn.textContent = "+ 유튜브 대기열 추가";
 
+
+
       const now = Date.now();
+
       try {
+
         await push(ytRequestsRef, {
+
           memo,
+
           requester,
+
           videoId,
+
           category: "유튜브",
+
           completed: false,
+
           order: now,
+
           createdAt: now
+
         });
+
         memoEl.value = "";
+
         urlEl.value = "";
+
         showToast(`[유튜브 대기열] '${memo}' 원곡 등록 완료`);
+
       } catch (err) {
+
         showToast(`신청곡 등록 실패: ${err?.message || "Firebase 쓰기 권한을 확인하세요"}`);
+
       }
+
     };
+
+
 
     window.moveQueueItem = function (type, index, direction) {
+
       if (!canManageChannel()) return;
+
       const list = getQueueList(type);
+
       const targetIndex = index + direction;
+
       if (targetIndex < 0 || targetIndex >= list.length) return;
 
+
+
       const current = list[index];
+
       const target = list[targetIndex];
+
       const currentOrder = current.order ?? current.createdAt ?? index;
+
       const targetOrder = target.order ?? target.createdAt ?? targetIndex;
+
       const basePath = `streamers/${activeBjId}/${getQueuePath(type)}`;
 
+
+
       update(ref(db, `${basePath}/${current.id}`), { order: targetOrder });
+
       update(ref(db, `${basePath}/${target.id}`), { order: currentOrder });
+
     };
 
+
+
     function renderQueue(type) {
+
       const ulId = type === "live" ? "live-request-list" : "youtube-request-list";
+
       const ul = document.getElementById(ulId);
+
       const allowed = canManageChannel();
+
       ul.innerHTML = "";
+
+
 
       if (!allowed) return;
 
+
+
       const playingId = window.__currentPlayingReqId;
+
       const sourceList = getQueueList(type);
+
       const filterMode = queueFilters[type] || "all";
 
+
+
       const filtered = sourceList
+
         .map((item, originalIdx) => ({ ...item, originalIdx }))
+
         .filter((item) => {
+
           if (filterMode === "pending") return !item.completed;
+
           if (filterMode === "done") return Boolean(item.completed);
+
           return true;
+
         });
+
+
 
       if (!filtered.length) {
+
         ul.innerHTML = `<li><span class="sub">${type === "live" ? "라이브" : "유튜브"} 대기열이 비어 있습니다.</span></li>`;
+
         return;
+
       }
+
+
 
       filtered.forEach((req) => {
+
         const memo = req.memo || "";
+
         const isLive = type === "live";
+
         const isDone = Boolean(req.completed);
+
         const isPlaying = !isLive && playingId === req.id;
+
         const badgeHtml = isLive ? `<span class="cat-badge cat-live">라이브</span>` : "";
+
         const reqBy = req.requester ? `${escapeHtml(req.requester)} · ` : "";
+
         const statusText = isDone ? "완료" : (isLive ? "라이브 대기" : "유튜브 대기");
+
         const rawSafeMemo = memo.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
         const displaySafeMemo = `[유튜브] ${memo}`.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
+
+
         const li = document.createElement("li");
+
         if (isDone) li.classList.add("is-done");
+
         if (isPlaying) li.classList.add("is-playing");
 
+
+
         const ytActionsHtml = !isLive && allowed
+
           ? `
+
             ${req.videoId
+
               ? `<button class="ok mini" onclick="playRequest('${req.videoId}', '${displaySafeMemo}', '${req.id}')">재생</button>`
+
               : ""
+
             }
+
             <button class="ghost mini" onclick="openCandidatePicker({ title: '${rawSafeMemo}', queueType: 'youtube', reqId: '${req.id}', autoPlay: true })">후보/링크</button>
+
           `
+
           : "";
 
+
+
         li.innerHTML = `
+
           <div class="meta">
+
             <div class="title-line">
+
               <strong>${req.originalIdx + 1}.</strong>
+
               ${badgeHtml}
+
               ${isPlaying ? `<span class="playing-badge">재생 중</span>` : ""}
+
               ${isDone ? `<span class="done-badge">완료</span>` : ""}
+
               <strong class="song-title-text">${escapeHtml(memo)}</strong>
+
             </div>
+
             <span class="sub">${reqBy}${statusText}</span>
+
           </div>
+
           <div class="actions">
+
             ${allowed ? `<button class="ghost mini" title="위로" ${req.originalIdx === 0 ? "disabled" : ""} onclick="moveQueueItem('${type}', ${req.originalIdx}, -1)">▲</button>` : ""}
+
             ${allowed ? `<button class="ghost mini" title="아래로" ${req.originalIdx === sourceList.length - 1 ? "disabled" : ""} onclick="moveQueueItem('${type}', ${req.originalIdx}, 1)">▼</button>` : ""}
+
             ${ytActionsHtml}
+
             <button class="${isDone ? "ghost" : "ok"} mini" ${allowed ? "" : "disabled"} onclick="toggleCompleteQueueItem('${type}', '${req.id}', ${!isDone})">${isDone ? "해제" : "완료"}</button>
+
             <button class="danger mini" ${allowed ? "" : "disabled"} onclick="deleteQueueItem('${type}', '${req.id}')">삭제</button>
+
           </div>
+
         `;
+
         ul.appendChild(li);
+
       });
+
     }
+
+
 
     window.toggleCompleteQueueItem = function (type, reqId, nextCompleted) {
+
       if (!canManageChannel()) return;
+
       if (nextCompleted && window.__currentPlayingReqId === reqId) {
+
         window.__currentPlayingReqId = null;
+
       }
+
       update(ref(db, `streamers/${activeBjId}/${getQueuePath(type)}/${reqId}`), {
+
         completed: Boolean(nextCompleted)
+
       });
+
     };
+
+
 
     window.deleteQueueItem = function (type, reqId) {
+
       if (!canManageChannel()) return;
+
       if (window.__currentPlayingReqId === reqId) {
+
         window.__currentPlayingReqId = null;
+
         if (window.resetNowPlayingText) window.resetNowPlayingText();
+
       }
+
       remove(ref(db, `streamers/${activeBjId}/${getQueuePath(type)}/${reqId}`));
+
       showToast("대기열에서 삭제되었습니다.");
+
     };
+
+
 
     window.clearCompletedQueue = function (type) {
+
       if (!canManageChannel()) return;
+
       const list = getQueueList(type);
+
       const doneItems = list.filter((r) => r.completed);
+
       if (!doneItems.length) return showToast("정리할 완료 곡이 없습니다.");
+
       const label = type === "live" ? "라이브" : "유튜브";
+
       if (!confirm(`${label} 대기열의 완료된 ${doneItems.length}곡을 모두 삭제할까요?`)) return;
+
       doneItems.forEach((item) => {
+
         remove(ref(db, `streamers/${activeBjId}/${getQueuePath(type)}/${item.id}`));
+
       });
+
       showToast(`${label} 완료 ${doneItems.length}곡 정리 완료`);
+
     };
+
+
 
     window.clearAllQueue = function (type) {
+
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+
       const list = getQueueList(type);
+
       if (!list.length) return showToast("삭제할 곡이 없습니다.");
+
       const label = type === "live" ? "라이브" : "유튜브";
+
       if (!confirm(`${label} 대기열의 ${list.length}곡을 모두 삭제할까요?`)) return;
+
       remove(getQueueRef(type));
+
       if (type === "live") liveQueue = [];
+
       else youtubeQueue = [];
+
       refreshUi();
+
       showToast(`${label} 대기열을 전체 삭제했습니다.`);
+
     };
+
+
 
     async function copyTextToClipboard(text) {
+
       if (navigator.clipboard && window.isSecureContext) {
+
         await navigator.clipboard.writeText(text);
+
         return;
+
       }
+
+
 
       const helper = document.createElement("textarea");
+
       helper.value = text;
+
       helper.setAttribute("readonly", "");
+
       helper.style.position = "fixed";
+
       helper.style.opacity = "0";
+
       helper.style.left = "-9999px";
+
       document.body.appendChild(helper);
+
       helper.select();
+
       const ok = document.execCommand("copy");
+
       document.body.removeChild(helper);
+
       if (!ok) {
+
         throw new Error("클립보드 복사 실패");
+
       }
+
     }
+
+
 
     window.openGeminiWithPrompt = async function () {
+
       const basePrompt =
+
         '아래 노래 목록을 "가수 - 제목" 형식으로 한 줄에 하나씩만 정리해줘. 번호나 특수기호, 설명 없이 깔끔하게 txt로 복붙할 수 있게 줘.';
+
       const rawInput = (document.getElementById("memo-raw-input")?.value || "").trim();
+
       const fullPrompt = rawInput ? `${basePrompt}\n\n${rawInput}` : `${basePrompt}\n\n`;
 
+
+
       try {
+
         await copyTextToClipboard(fullPrompt);
+
         showToast("정리 프롬프트가 복사되었습니다! 제미나이 창에서 Ctrl+V 해주세요.");
+
       } catch {
+
         showToast("자동 복사에 실패했습니다. 문구를 직접 복사해주세요.");
+
       }
+
+
 
       window.open("https://gemini.google.com/app", "_blank", "noopener");
+
     };
+
+
 
     function stripDecorations(text) {
+
       return String(text || "")
+
         .replace(/[★☆♩♪♬♫♭♮♯◆◇■□●○▶▷▼▽✦✧✨🌸🎤]/g, "")
+
         .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+
         .replace(/\s+/g, " ")
+
         .trim();
+
     }
+
+
 
     function parseMemoTextToSongArrayWithStats(rawText) {
+
       const text = (rawText || "").trim();
+
       if (!text) return { songs: [], totalLines: 0, parsedCount: 0 };
 
+
+
       if (text.startsWith("[")) {
+
         try {
+
           const arr = JSON.parse(text);
+
           if (Array.isArray(arr)) {
+
             const songs = arr
+
               .map((item) => {
+
                 if (typeof item === "string") {
+
                   const cleaned = stripDecorations(item);
+
                   return cleaned ? { title: cleaned, videoId: "", tag: "", isFavorite: false } : null;
+
                 }
+
                 if (item && item.title) {
+
                   const cleaned = stripDecorations(String(item.title));
+
                   const vid = item.videoId ? (extractVideoId(String(item.videoId)) || String(item.videoId).trim()) : "";
+
                   return cleaned ? { title: cleaned, videoId: vid, tag: item.tag || "", isFavorite: Boolean(item.isFavorite) } : null;
+
                 }
+
                 return null;
+
               })
+
               .filter(Boolean);
+
             return { songs, totalLines: arr.length, parsedCount: songs.length };
+
           }
+
         } catch {}
+
       }
+
+
 
       const prefixEl = document.getElementById("include-artist-prefix");
+
       const includeArtist = prefixEl ? prefixEl.checked : true;
 
+
+
       const lines = text.split(/\r?\n/);
+
       const nonEmptyLines = lines.map((l) => l.trim()).filter(Boolean);
+
       const results = [];
+
       let currentArtist = "";
 
+
+
       for (const trimmedRaw of nonEmptyLines) {
+
         const artistMatch = trimmedRaw.match(/^★\s*(.+?)\s*★$/);
+
         if (artistMatch) {
+
           currentArtist = stripDecorations(artistMatch[1]);
+
           continue;
+
         }
+
+
 
         let body = trimmedRaw.replace(/^[♩♪♬♫]+\s*/, "").trim();
+
         body = body.replace(/^\d+[\.)]\s*/, "").trim();
 
+
+
         let videoId = "";
+
         const sepMatch = body.match(/^(.+?)\s*(?:\||\t)\s*(.+)$/);
+
         if (sepMatch) {
+
           body = sepMatch[1].trim();
+
           videoId = extractVideoId(sepMatch[2].trim()) || "";
+
         } else {
+
           const urlMatch = body.match(/^(.*?)\s+(https?:\/\/(?:www\.)?(?:youtu\.be\/|youtube\.com\/)\S+)$/i);
+
           if (urlMatch) {
+
             body = urlMatch[1].trim();
+
             videoId = extractVideoId(urlMatch[2].trim()) || "";
+
           }
+
         }
+
+
 
         const cleanSongTitle = stripDecorations(body);
+
         if (!cleanSongTitle) continue;
 
+
+
         let finalTitle = cleanSongTitle;
+
         if (includeArtist && currentArtist && !cleanSongTitle.includes(" - ")) {
+
           finalTitle = `${currentArtist} - ${cleanSongTitle}`;
+
         }
+
+
 
         results.push({ title: finalTitle, videoId, tag: "", isFavorite: false });
+
       }
+
+
 
       return { songs: results, totalLines: nonEmptyLines.length, parsedCount: results.length };
+
     }
+
+
 
     function setMemoProgressBar(percent, labelText, isApplying = false) {
+
       const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+
       const box = document.getElementById("memo-progress-box");
+
       const fill = document.getElementById("memo-progress-fill");
+
       const label = document.getElementById("memo-progress-label");
+
       const percentEl = document.getElementById("memo-progress-percent");
+
       const track = document.getElementById("memo-progress-track");
 
+
+
       if (box) box.classList.toggle("is-applying", Boolean(isApplying));
+
       if (fill) fill.style.width = `${clamped}%`;
+
       if (label && typeof labelText === "string") label.textContent = labelText;
+
       if (percentEl) percentEl.textContent = `${clamped}%`;
+
       if (track) track.setAttribute("aria-valuenow", String(clamped));
+
     }
+
+
 
     function getSelectedImportMode() {
+
       const checked = document.querySelector('input[name="import-mode"]:checked');
+
       return checked ? checked.value : "keep";
+
     }
 
+
+
     window.openMemoImportModal = function () {
+
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+
       isApplyingMemoSongs = false;
+
       document.getElementById("memo-import-modal").classList.add("is-open");
+
       updateJsonPreview();
+
       document.getElementById("memo-raw-input").focus();
+
     };
+
+
 
     window.closeMemoImportModal = function () {
+
       if (isApplyingMemoSongs) return;
+
       document.getElementById("memo-import-modal").classList.remove("is-open");
+
     };
+
+
 
     window.fillSampleMemoText = function () {
+
       setMemoProgressBar(35, "예시 메모장 텍스트 채우는 중...", false);
+
       document.getElementById("memo-raw-input").value =
+
         "★샤프★\n♩연극이 끝난 후\n\n★윤하★\n♬사건의 지평선\n♬오르트구름";
+
       updateJsonPreview();
+
     };
+
+
 
     window.triggerTxtFileUpload = function () {
+
       const input = document.createElement("input");
+
       input.type = "file";
+
       input.accept = ".txt,text/plain";
+
       input.onchange = async (e) => {
+
         const file = e.target.files?.[0];
+
         if (!file) return;
+
         setMemoProgressBar(25, `'${file.name}' 파일 읽는 중...`, false);
+
         const text = await file.text();
+
         setMemoProgressBar(65, `'${file.name}' 텍스트 분석 중...`, false);
+
         document.getElementById("memo-raw-input").value = text;
+
         updateJsonPreview();
+
         showToast(`'${file.name}' 내용을 불러왔습니다.`);
+
       };
+
       input.click();
+
     };
+
+
 
     window.updateJsonPreview = function () {
+
       const raw = document.getElementById("memo-raw-input").value;
+
       const skipDup = document.getElementById("skip-duplicate-songs").checked;
+
       const mode = getSelectedImportMode();
+
       const { songs: rawParsed, totalLines } = parseMemoTextToSongArrayWithStats(raw);
 
+
+
       let parsed = rawParsed;
+
       let skippedCount = 0;
 
+
+
       if (mode === "keep" && skipDup) {
+
         const existingTitles = new Set(allSongs.map((s) => (s.title || "").trim().toLowerCase()));
+
         parsed = rawParsed.filter((item) => {
+
           const isDup = existingTitles.has(item.title.toLowerCase());
+
           if (isDup) skippedCount++;
+
           return !isDup;
+
         });
+
       }
+
+
 
       document.getElementById("parsed-song-summary").textContent = `적용 대상: ${parsed.length}곡`;
+
       document.getElementById("memo-json-preview").textContent = JSON.stringify(parsed, null, 2);
 
+
+
       if (!isApplyingMemoSongs) {
+
         if (!raw.trim()) {
+
           setMemoProgressBar(0, "메모장 텍스트 입력 대기 중", false);
+
         } else if (!rawParsed.length) {
+
           setMemoProgressBar(15, `입력 ${totalLines}줄 확인 · 변환할 곡을 찾는 중`, false);
+
         } else if (parsed.length === 0 && skippedCount > 0) {
+
           setMemoProgressBar(100, `인식 ${rawParsed.length}곡 · 중복 ${skippedCount}곡 제외됨`, false);
+
         } else {
+
           const ratio = Math.min(100, Math.round((parsed.length / Math.max(1, rawParsed.length)) * 100));
+
           const dupNote = skippedCount > 0 ? ` (중복 ${skippedCount}곡 제외)` : "";
+
           setMemoProgressBar(ratio, `JSON 변환 완료 · ${parsed.length}곡 준비됨${dupNote}`, false);
+
         }
+
       }
 
+
+
       return parsed;
+
     };
+
+
 
     window.downloadConvertedJson = function () {
+
       const parsed = updateJsonPreview();
+
       if (!parsed.length) return showToast("변환된 곡이 없습니다.");
+
       const blob = new Blob([JSON.stringify(parsed, null, 2)], { type: "application/json" });
+
       const a = document.createElement("a");
+
       a.href = URL.createObjectURL(blob);
+
       a.download = `${activeBjId || "user"}_converted_songs.json`;
+
       a.click();
+
       URL.revokeObjectURL(a.href);
+
       showToast("변환된 JSON 파일을 저장했습니다.");
+
     };
 
+
+
     window.applyConvertedMemoSongs = async function () {
+
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+
       if (isApplyingMemoSongs) return;
 
+
+
       const mode = getSelectedImportMode();
+
       const parsed = updateJsonPreview();
+
+
 
       if (!parsed.length && mode === "keep") return showToast("추가할 새 노래가 없습니다.");
 
+
+
       if (mode === "replace") {
+
         const ok = confirm(`기존 등록된 ${allSongs.length}곡을 모두 삭제하고 새로 변환된 ${parsed.length}곡으로 덮어쓸까요?`);
+
         if (!ok) return;
+
       }
+
+
 
       const btn = document.getElementById("btn-apply-memo-json");
+
       isApplyingMemoSongs = true;
+
       btn.disabled = true;
+
       btn.textContent = "적용 중...";
+
       setMemoProgressBar(5, "노래책 반영 준비 중...", true);
 
+
+
       try {
+
         if (mode === "replace") {
+
           setMemoProgressBar(15, "기존 노래 목록 정리 중...", true);
+
           await remove(songsRef);
+
         }
+
+
 
         const total = parsed.length;
+
         const baseTime = Date.now();
+
         const startPercent = mode === "replace" ? 20 : 10;
 
+
+
         for (let i = 0; i < total; i++) {
+
           const item = parsed[i];
+
           await push(songsRef, {
+
             title: item.title,
+
             videoId: item.videoId || "",
+
             tag: item.tag || "",
+
             isFavorite: Boolean(item.isFavorite),
+
             createdAt: baseTime + i
+
           });
+
           const stepPercent = startPercent + ((i + 1) / Math.max(1, total)) * (100 - startPercent);
+
           setMemoProgressBar(stepPercent, `노래책 반영 중 (${i + 1}/${total}곡)`, true);
+
         }
 
+
+
         setMemoProgressBar(100, `노래책 적용 완료 (${total}곡)`, true);
+
         showToast(mode === "replace" ? `기존 곡 삭제 후 ${total}곡으로 적용 완료` : `기존 곡 유지 · ${total}곡 추가 완료`);
+
         setTimeout(() => {
+
           isApplyingMemoSongs = false;
+
           btn.disabled = false;
+
           btn.textContent = "노래책에 적용";
+
           document.getElementById("memo-import-modal").classList.remove("is-open");
+
         }, 280);
+
       } catch {
+
         isApplyingMemoSongs = false;
+
         btn.disabled = false;
+
         btn.textContent = "노래책에 적용";
+
         setMemoProgressBar(0, "적용 중 오류가 발생했습니다", false);
+
         showToast("노래책 적용 중 오류가 발생했습니다.");
+
       }
+
     };
+
+
 
     window.exportSongsTxt = function () {
+
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+
       const lines = allSongs.map((s) => (s.title || "").trim()).filter(Boolean);
+
       const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+
       const a = document.createElement("a");
+
       a.href = URL.createObjectURL(blob);
+
       a.download = `${activeBjId || "user"}_songbook.txt`;
+
       a.click();
+
       URL.revokeObjectURL(a.href);
+
       showToast(`TXT 파일로 ${lines.length}곡 내보내기 완료`);
+
     };
 
+
+
     window.importSongsTxt = function () {
+
       if (!canManageChannel()) return showToast("Google 로그인이 필요합니다.");
+
       const keepExisting = confirm("기존 등록된 노래를 유지한 채 불러올까요?\n\n[확인] 기존 노래 유지 + 추가\n[취소] 기존 노래 삭제 후 새로 적용");
+
       const input = document.createElement("input");
+
       input.type = "file";
+
       input.accept = ".txt,text/plain";
+
       input.onchange = async (e) => {
+
         const file = e.target.files?.[0];
+
         if (!file) return;
+
         try {
+
           const text = await file.text();
+
           const { songs: parsed } = parseMemoTextToSongArrayWithStats(text);
+
           if (!parsed.length) throw new Error("불러올 곡이 없습니다.");
+
+
 
           if (!keepExisting) await remove(songsRef);
 
+
+
           const existingSet = keepExisting
+
             ? new Set(allSongs.map((s) => (s.title || "").trim().toLowerCase()))
+
             : new Set();
 
+
+
           let added = 0;
+
           const baseTime = Date.now();
+
           for (const item of parsed) {
+
             const title = String(item.title || "").trim();
+
             if (!title) continue;
+
             if (keepExisting && existingSet.has(title.toLowerCase())) continue;
 
+
+
             await push(songsRef, {
+
               title,
+
               videoId: item.videoId ? String(item.videoId).trim() : "",
+
               tag: item.tag ? String(item.tag).trim() : "",
+
               isFavorite: Boolean(item.isFavorite),
+
               createdAt: baseTime + added
+
             });
+
             existingSet.add(title.toLowerCase());
+
             added++;
+
           }
+
           showToast(keepExisting ? `기존 곡 유지 · ${added}곡 추가 완료` : `기존 곡 삭제 후 ${added}곡 적용 완료`);
+
         } catch {
+
           showToast("불러올 수 있는 노래 목록이 담긴 TXT 파일이 아닙니다.");
+
         }
+
       };
+
       input.click();
+
     };
+
+
 
     window.canManageChannelNow = () => canManageChannel();
+
     window.refreshRequestsView = () => { renderQueue("youtube"); renderQueue("live"); };
+
     window.getYoutubeQueue = () => (canManageChannel() ? youtubeQueue : []);
+
     window.extractVideoIdPublic = extractVideoId;
+
     window.searchYoutubeVideoIdPublic = searchYoutubeVideoId;
 
+
+
     function extractVideoId(url) {
+
       if (!url) return "";
+
       const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/|live\/))([^&?/]+)/);
+
       return m ? m[1] : "";
+
     }
+
+
 
     function escapeHtml(s) {
+
       return String(s)
+
         .replace(/&/g, "&amp;")
+
         .replace(/</g, "&lt;")
+
         .replace(/>/g, "&gt;")
+
         .replace(/"/g, "&quot;");
+
     }
+
+
 
     refreshUi();
+
   </script>
+
+
 
   <script>
+
     let ytPlayer = null;
+
     let isYtPlayerReady = false;
+
     let errorSkipTimer = null;
+
     let isPlayerPlayingState = false;
+
     let pendingQueueInterruptTimer = null;
+
     let lastAutoMixVideoId = "";
+
     window.__currentPlayingReqId = null;
 
+
+
     const rawSavedVol = Number(localStorage.getItem("yt_player_volume") ?? 80);
+
     let currentVolume = Number.isFinite(rawSavedVol) ? Math.min(100, Math.max(0, rawSavedVol)) : 80;
+
     let currentMuted = localStorage.getItem("yt_player_muted") === "true";
 
+
+
     const savedAutoAdvance = localStorage.getItem("yt_auto_advance");
+
     let isAutoAdvanceEnabled = savedAutoAdvance !== null ? savedAutoAdvance === "true" : true;
 
+
+
     const savedAutoMix = localStorage.getItem("yt_auto_mix_enabled");
+
     let isAutoMixEnabled = savedAutoMix !== null ? savedAutoMix === "true" : true;
+
     let lastSeedVideoId = localStorage.getItem("yt_auto_mix_seed") || "";
+
     let isPlayingAutoMix = false;
 
+
+
     const tag = document.createElement("script");
+
     tag.src = "https://www.youtube.com/iframe_api";
+
     document.head.appendChild(tag);
 
+
+
     function clearPendingQueueInterruptTimer() {
+
       if (pendingQueueInterruptTimer) {
+
         clearInterval(pendingQueueInterruptTimer);
+
         pendingQueueInterruptTimer = null;
+
       }
+
     }
+
+
 
     function syncPlayPauseButtonUi() {
+
       const btn = document.getElementById("btn-play-pause-toggle");
+
       if (!btn) return;
+
       btn.textContent = isPlayerPlayingState ? "정지" : "재생";
+
     }
+
+
 
     function syncPlayerAudioToState() {
+
       if (!ytPlayer || !isYtPlayerReady) return;
+
       if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(currentVolume);
+
       if (currentMuted) {
+
         if (typeof ytPlayer.mute === "function") ytPlayer.mute();
+
       } else {
+
         if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+
       }
+
     }
+
+
 
     function onYouTubeIframeAPIReady() {
+
       ytPlayer = new YT.Player("player", {
+
         height: "360",
+
         width: "640",
+
         videoId: "",
+
         playerVars: { autoplay: 1, controls: 1 },
+
         events: {
+
           onReady: () => {
+
             isYtPlayerReady = true;
+
             syncPlayerAudioToState();
+
             updateVolumeUi(currentVolume, currentMuted);
+
             syncPlayPauseButtonUi();
+
             const autoEl = document.getElementById("auto-advance-toggle");
+
             if (autoEl) autoEl.checked = isAutoAdvanceEnabled;
+
             const autoMixEl = document.getElementById("auto-mix-toggle");
+
             if (autoMixEl) autoMixEl.checked = isAutoMixEnabled;
+
             const seedEl = document.getElementById("auto-mix-seed-input");
+
             if (seedEl && lastSeedVideoId) seedEl.value = lastSeedVideoId;
+
           },
+
           onStateChange: (e) => {
+
             isPlayerPlayingState = e.data === YT.PlayerState.PLAYING;
+
             syncPlayPauseButtonUi();
+
+
+
+            const nowEl = document.getElementById("now-playing-title");
+
+            const curTitle = nowEl ? nowEl.textContent.trim() : "";
+
+            if (window.updateNowPlayingOverlay) {
+
+              window.updateNowPlayingOverlay(curTitle === "재생 대기 중" ? "" : curTitle, isPlayerPlayingState);
+
+            }
+
+
 
             if (e.data === YT.PlayerState.ENDED) {
+
               clearPendingQueueInterruptTimer();
+
               markFinishedAndAdvance(true, isAutoAdvanceEnabled, true);
+
             } else if (e.data === YT.PlayerState.PLAYING && isPlayingAutoMix) {
+
               const info = typeof ytPlayer.getVideoData === "function" ? ytPlayer.getVideoData() : null;
+
               if (info && info.video_id) {
+
                 lastSeedVideoId = info.video_id;
+
                 localStorage.setItem("yt_auto_mix_seed", lastSeedVideoId);
+
                 if (lastAutoMixVideoId && lastAutoMixVideoId !== info.video_id) {
+
                   const queue = window.getYoutubeQueue ? window.getYoutubeQueue() : [];
+
                   const hasPending = queue.some((item) => !item.completed && item.id !== window.__currentPlayingReqId);
+
                   if (hasPending && isAutoAdvanceEnabled) {
+
                     clearPendingQueueInterruptTimer();
+
                     markFinishedAndAdvance(false, true, true);
+
                     return;
+
                   }
+
                 }
+
                 lastAutoMixVideoId = info.video_id;
+
               }
+
               const mixTitle = info && info.title ? info.title : "유튜브 추천 믹스";
+
               setNowPlayingText(`[자동 브금] ${mixTitle}`);
+
             }
+
           },
+
           onError: (e) => {
+
             const code = e?.data;
+
             const msg = (code === 101 || code === 150)
+
               ? "외부 재생이 차단된 영상입니다. 잠시 후 다음 곡으로 넘어갑니다."
+
               : `유튜브 재생 오류(코드 ${code}). 잠시 후 다음 곡으로 넘어갑니다.`;
+
             if (window.showToast) window.showToast(msg);
+
             if (errorSkipTimer) clearTimeout(errorSkipTimer);
+
             errorSkipTimer = setTimeout(() => {
+
               markFinishedAndAdvance(true, isAutoAdvanceEnabled, true);
+
             }, 1500);
+
           }
+
         }
+
       });
+
     }
+
+
 
     function updateVolumeUi(vol, muted) {
+
       const slider = document.getElementById("volume-slider");
+
       const label = document.getElementById("volume-label");
+
       const muteBtn = document.getElementById("btn-mute-toggle");
+
       if (slider) slider.value = muted ? 0 : vol;
+
       if (label) label.textContent = muted ? "음소거" : `${vol}%`;
+
       if (muteBtn) muteBtn.textContent = muted ? "해제" : "음소거";
+
     }
+
+
 
     window.applyAccountAudioSettings = function (settings) {
+
       if (!settings) return;
+
       let changed = false;
 
+
+
       if (typeof settings.volume === "number" && Number.isFinite(settings.volume)) {
+
         currentVolume = Math.min(100, Math.max(0, Math.round(settings.volume)));
+
         localStorage.setItem("yt_player_volume", String(currentVolume));
+
         changed = true;
+
       }
+
       if (typeof settings.muted === "boolean") {
+
         currentMuted = settings.muted;
+
         localStorage.setItem("yt_player_muted", String(currentMuted));
+
         changed = true;
+
       }
+
       if (typeof settings.autoAdvance === "boolean") {
+
         isAutoAdvanceEnabled = settings.autoAdvance;
+
         localStorage.setItem("yt_auto_advance", String(isAutoAdvanceEnabled));
+
         const autoEl = document.getElementById("auto-advance-toggle");
+
         if (autoEl) autoEl.checked = isAutoAdvanceEnabled;
+
       }
+
+
 
       if (changed) {
+
         syncPlayerAudioToState();
+
         updateVolumeUi(currentVolume, currentMuted);
+
       }
+
     };
+
+
 
     function setPlayerVolume(val) {
+
       const vol = Math.min(100, Math.max(0, Number(val) || 0));
+
       currentVolume = vol;
+
       currentMuted = false;
 
+
+
       localStorage.setItem("yt_player_volume", String(vol));
+
       localStorage.setItem("yt_player_muted", "false");
 
+
+
       if (ytPlayer && isYtPlayerReady) {
+
         if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+
         if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(vol);
+
       }
+
       updateVolumeUi(vol, false);
 
+
+
       if (window.saveAccountAudioSettings) {
+
         window.saveAccountAudioSettings({ volume: vol, muted: false });
+
       }
+
     }
+
+
 
     function toggleMute() {
+
       const nextMuted = !currentMuted;
+
       currentMuted = nextMuted;
+
       if (!nextMuted && currentVolume === 0) {
+
         currentVolume = 60;
+
         localStorage.setItem("yt_player_volume", String(currentVolume));
+
       }
+
       localStorage.setItem("yt_player_muted", String(nextMuted));
 
+
+
       if (ytPlayer && isYtPlayerReady) {
+
         if (nextMuted) {
+
           if (typeof ytPlayer.mute === "function") ytPlayer.mute();
+
         } else {
+
           if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+
           if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(currentVolume);
+
         }
+
       }
+
       updateVolumeUi(currentVolume, nextMuted);
 
+
+
       if (window.saveAccountAudioSettings) {
+
         window.saveAccountAudioSettings({ volume: currentVolume, muted: nextMuted });
+
       }
+
     }
+
+
 
     function saveAutoAdvancePreference(checked) {
+
       isAutoAdvanceEnabled = Boolean(checked);
+
       localStorage.setItem("yt_auto_advance", String(isAutoAdvanceEnabled));
+
       if (window.saveAccountAudioSettings) {
+
         window.saveAccountAudioSettings({ autoAdvance: isAutoAdvanceEnabled });
+
       }
+
       if (window.showToast) {
+
         window.showToast(isAutoAdvanceEnabled ? "곡 종료 시 다음 곡 자동 재생 켜짐" : "곡 종료 시 다음 곡 자동 재생 꺼짐");
+
       }
+
     }
+
+
 
     function saveAutoMixPreference(checked) {
+
       isAutoMixEnabled = Boolean(checked);
+
       localStorage.setItem("yt_auto_mix_enabled", String(isAutoMixEnabled));
+
       if (window.showToast) {
+
         window.showToast(isAutoMixEnabled ? "추천 믹스 자동 재생 켜짐" : "추천 믹스 자동 재생 꺼짐");
+
       }
+
     }
+
+
 
     function playAutoMixByVideoId(seedVideoId, title = "", startIndex = 0) {
+
       if (!ytPlayer || !isYtPlayerReady || !seedVideoId) return;
+
       clearPendingQueueInterruptTimer();
+
       isPlayingAutoMix = true;
+
       lastAutoMixVideoId = seedVideoId;
+
       window.__currentPlayingReqId = null;
+
       lastSeedVideoId = seedVideoId;
+
       localStorage.setItem("yt_auto_mix_seed", lastSeedVideoId);
 
+
+
       ytPlayer.loadPlaylist({
+
         list: `RD${seedVideoId}`,
+
         listType: "playlist",
+
         index: startIndex,
+
         suggestedQuality: "default"
+
       });
+
       syncPlayerAudioToState();
+
       setNowPlayingText(`[자동 브금] ${title || "유튜브 추천 믹스"}`);
+
     }
+
+
 
     async function startAutoMixFromInput() {
+
       if (window.canManageChannelNow && !window.canManageChannelNow()) return;
+
       const seedEl = document.getElementById("auto-mix-seed-input");
+
       const raw = (seedEl?.value || "").trim();
 
+
+
       if (!raw) {
+
         if (!lastSeedVideoId) {
+
           if (window.showToast) window.showToast("노래 제목(가수 - 제목) 또는 유튜브 링크를 입력해주세요.");
+
           return;
+
         }
+
         playAutoMixByVideoId(lastSeedVideoId, "유튜브 추천 믹스", 0);
+
         if (window.showToast) window.showToast("마지막 곡 기준으로 추천 믹스를 시작합니다.");
+
         return;
+
       }
+
+
 
       const extracted = window.extractVideoIdPublic ? window.extractVideoIdPublic(raw) : "";
+
       let seedId = extracted || (/^[a-zA-Z0-9_-]{8,}$/.test(raw) ? raw : "");
+
       let seedTitle = raw;
 
+
+
       if (!seedId) {
+
         if (window.searchYoutubeVideoIdPublic) {
+
           if (window.showToast) window.showToast(`'${raw}' 검색 중...`);
+
           seedId = await window.searchYoutubeVideoIdPublic(raw);
+
         }
+
         if (!seedId) {
+
           if (window.showToast) window.showToast("영상을 찾지 못했습니다. 검색어를 다시 확인하거나 링크를 넣어주세요.");
+
           return;
+
         }
+
       } else {
+
         seedTitle = "유튜브 추천 믹스";
+
       }
+
+
 
       playAutoMixByVideoId(seedId, seedTitle, 0);
+
       if (window.showToast) window.showToast(`'${seedTitle}' 기준 추천 믹스 자동 재생을 시작합니다.`);
+
     }
+
+
 
     function setNowPlayingText(title) {
+
       const el = document.getElementById("now-playing-title");
+
       const display = title || "재생 대기 중";
+
       if (el) {
+
         const strong = document.createElement("strong");
+
         strong.textContent = display;
+
         el.innerHTML = "";
+
         el.appendChild(strong);
+
       }
+
       if (window.updateNowPlayingOverlay) {
-        window.updateNowPlayingOverlay(title || "");
+
+        window.updateNowPlayingOverlay(title || "", isPlayerPlayingState);
+
       }
+
       if (window.refreshRequestsView) window.refreshRequestsView();
+
     }
+
+
 
     window.resetNowPlayingText = function () { setNowPlayingText("재생 대기 중"); };
+
     window.stopPlayerVideo = function () {
+
       clearPendingQueueInterruptTimer();
+
       isPlayingAutoMix = false;
+
       lastAutoMixVideoId = "";
+
       isPlayerPlayingState = false;
+
       syncPlayPauseButtonUi();
+
       if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
+
     };
+
+
 
     function playRequest(videoId, title, reqId = null) {
+
       if (window.canManageChannelNow && !window.canManageChannelNow()) return;
+
       clearPendingQueueInterruptTimer();
+
       if (errorSkipTimer) {
+
         clearTimeout(errorSkipTimer);
+
         errorSkipTimer = null;
+
       }
+
       isPlayingAutoMix = false;
+
       lastAutoMixVideoId = "";
+
       if (reqId) window.__currentPlayingReqId = reqId;
+
       if (ytPlayer && videoId) {
+
         lastSeedVideoId = videoId;
+
         localStorage.setItem("yt_auto_mix_seed", lastSeedVideoId);
+
         ytPlayer.loadVideoById(videoId);
+
         syncPlayerAudioToState();
+
         isPlayerPlayingState = true;
+
         syncPlayPauseButtonUi();
+
         setNowPlayingText(title);
+
       }
+
     }
+
+
 
     function playVideo() {
+
       if (window.canManageChannelNow && !window.canManageChannelNow()) return;
+
       if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo();
+
     }
+
+
 
     function pauseVideo() {
+
       if (window.canManageChannelNow && !window.canManageChannelNow()) return;
+
       if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
+
     }
+
+
 
     function togglePlayPause() {
+
       if (window.canManageChannelNow && !window.canManageChannelNow()) return;
+
       const state = ytPlayer && typeof ytPlayer.getPlayerState === "function"
+
         ? ytPlayer.getPlayerState()
+
         : null;
+
       if (state === YT.PlayerState.PLAYING || isPlayerPlayingState) {
+
         pauseVideo();
+
         isPlayerPlayingState = false;
-        syncPlayPauseButtonUi();
+
       } else {
+
         playVideo();
+
         isPlayerPlayingState = true;
-        syncPlayPauseButtonUi();
+
       }
+
+      syncPlayPauseButtonUi();
+
+
+
+      const nowEl = document.getElementById("now-playing-title");
+
+      const curTitle = nowEl ? nowEl.textContent.trim() : "";
+
+      if (window.updateNowPlayingOverlay) {
+
+        window.updateNowPlayingOverlay(curTitle === "재생 대기 중" ? "" : curTitle, isPlayerPlayingState);
+
+      }
+
     }
+
+
 
     function markFinishedAndAdvance(markCompleted, shouldPlayNext, allowAutoMixFallback = true) {
+
       clearPendingQueueInterruptTimer();
+
       const queue = window.getYoutubeQueue ? window.getYoutubeQueue() : [];
+
       const canManage = window.canManageChannelNow ? window.canManageChannelNow() : false;
+
       const activeReqId = window.__currentPlayingReqId;
+
+
 
       const currentIndex = activeReqId ? queue.findIndex((item) => item.id === activeReqId) : -1;
+
       const currentItem = currentIndex >= 0 ? queue[currentIndex] : null;
+
       const currentVideoId = currentItem?.videoId || "";
 
+
+
       const pendingItems = queue.filter((item) => !item.completed && item.id !== activeReqId);
+
       const nextItem =
+
         pendingItems.find((item) => item.videoId && item.videoId !== currentVideoId) ||
+
         pendingItems[0] ||
+
         null;
 
+
+
       if (markCompleted && currentItem && canManage && window.toggleCompleteQueueItem) {
+
         window.toggleCompleteQueueItem("youtube", currentItem.id, true);
+
       }
+
+
 
       if (!shouldPlayNext) {
+
         isPlayingAutoMix = false;
+
         lastAutoMixVideoId = "";
+
         window.__currentPlayingReqId = null;
+
         if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
+
         isPlayerPlayingState = false;
+
         syncPlayPauseButtonUi();
+
         setNowPlayingText("재생 대기 중");
+
         return;
+
       }
+
+
 
       if (nextItem) {
+
         if (nextItem.videoId) {
+
           playRequest(nextItem.videoId, `[유튜브] ${nextItem.memo}`, nextItem.id);
+
         } else {
+
           isPlayingAutoMix = false;
+
           lastAutoMixVideoId = "";
+
           window.__currentPlayingReqId = nextItem.id;
+
           setNowPlayingText(`[유튜브] ${nextItem.memo}`);
+
           if (window.searchYoutubeVideoIdPublic) {
+
             window.searchYoutubeVideoIdPublic(nextItem.memo).then((foundId) => {
+
               if (foundId && window.__currentPlayingReqId === nextItem.id) {
+
                 playRequest(foundId, `[유튜브] ${nextItem.memo}`, nextItem.id);
+
               }
+
             });
+
           }
+
         }
+
       } else if (allowAutoMixFallback && isAutoMixEnabled && lastSeedVideoId) {
+
         playAutoMixByVideoId(lastSeedVideoId, "유튜브 추천 믹스", 0);
+
       } else {
+
         isPlayingAutoMix = false;
+
         lastAutoMixVideoId = "";
+
         window.__currentPlayingReqId = null;
+
         if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
+
         isPlayerPlayingState = false;
+
         syncPlayPauseButtonUi();
+
         setNowPlayingText("재생 대기 중");
+
       }
+
     }
+
+
 
     window.onYoutubeQueueUpdated = function (queue) {
+
       if (!isPlayingAutoMix || !isAutoAdvanceEnabled) return;
+
       const hasPending = Array.isArray(queue) && queue.some((item) => !item.completed && item.id !== window.__currentPlayingReqId);
+
       if (!hasPending || pendingQueueInterruptTimer) return;
 
+
+
       pendingQueueInterruptTimer = setInterval(() => {
+
         if (!isPlayingAutoMix) {
+
           clearPendingQueueInterruptTimer();
+
           return;
+
         }
+
         const state = ytPlayer && typeof ytPlayer.getPlayerState === "function"
+
           ? ytPlayer.getPlayerState()
+
           : null;
+
         if (state === YT.PlayerState.ENDED) {
+
           clearPendingQueueInterruptTimer();
+
           markFinishedAndAdvance(false, true, true);
+
         }
+
       }, 500);
+
     };
 
+
+
     function nextSong() {
+
       if (window.canManageChannelNow && !window.canManageChannelNow()) return;
+
       const queue = window.getYoutubeQueue ? window.getYoutubeQueue() : [];
+
       const activeReqId = window.__currentPlayingReqId;
+
       const hasOtherPending = queue.some((item) => !item.completed && item.id !== activeReqId);
 
+
+
       if (!hasOtherPending && isPlayingAutoMix && ytPlayer && typeof ytPlayer.nextVideo === "function") {
+
         ytPlayer.nextVideo();
+
         return;
+
       }
+
+
 
       if (!hasOtherPending && !activeReqId) {
+
         if (window.showToast) window.showToast("유튜브 대기열에 다음 곡이 없습니다.");
+
         return;
+
       }
+
+
 
       markFinishedAndAdvance(true, true, true);
+
     }
 
+
+
     document.addEventListener("keydown", (e) => {
+
       const tagName = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+
       if (tagName === "input" || tagName === "textarea" || tagName === "select") return;
+
       if (!window.canManageChannelNow || !window.canManageChannelNow()) return;
 
+
+
       if (e.key === "Escape") {
+
         if (window.closeCandidateModal) window.closeCandidateModal();
+
         if (window.closeMemoImportModal) window.closeMemoImportModal();
+
         if (window.closeRouletteModal) window.closeRouletteModal();
+
       } else if (e.code === "Space") {
+
         e.preventDefault();
+
         togglePlayPause();
+
       } else if (e.key === "n" || e.key === "N") {
+
         e.preventDefault();
+
         nextSong();
+
       } else if (e.key === "ArrowUp") {
+
         e.preventDefault();
+
         setPlayerVolume(currentVolume + 5);
+
         if (window.showToast) window.showToast(`볼륨 ${currentVolume}%`);
+
       } else if (e.key === "ArrowDown") {
+
         e.preventDefault();
+
         setPlayerVolume(currentVolume - 5);
+
         if (window.showToast) window.showToast(`볼륨 ${currentVolume}%`);
+
       }
+
     });
+
   </script>
+
 </body>
+
 </html>
