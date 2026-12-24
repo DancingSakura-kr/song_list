@@ -1,82 +1,156 @@
-[queue_overlay.html 적용 방법]
+<!DOCTYPE html>
 
-아래 3곳을 순서대로 찾아 붙여넣기 하세요.
+<html lang="ko">
 
+<head>
 
+  <meta charset="UTF-8" />
 
-==================================================
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-1. <style> 태그 닫히기(</style>) 바로 위에 추가
+  <title>노래 신청 대기열 &amp; 시그니처 오버레이</title>
 
-==================================================
+  <style>
 
-    /* 시그니처 리액션 전환 화면 */
+    :root {
 
-    .overlay-wrap.show-signature #queue-panel {
+      --bg: rgba(15, 23, 42, 0.88);
 
-      opacity: 0;
+      --card: rgba(30, 41, 59, 0.85);
 
-      transform: scale(0.95) translateY(-6px);
+      --border: rgba(148, 163, 184, 0.25);
 
-      filter: blur(4px);
+      --text: #f8fafc;
 
-      pointer-events: none;
+      --muted: #94a3b8;
+
+      --accent: #38bdf8;
+
+      --accent-soft: rgba(56, 189, 248, 0.16);
+
+      --gold: #fbbf24;
 
     }
 
 
 
-    .signature-panel {
+    * {
+
+      box-sizing: border-box;
+
+      margin: 0;
+
+      padding: 0;
+
+    }
+
+
+
+    html, body {
+
+      width: 390px;
+
+      height: 210px;
+
+      overflow: hidden;
+
+      background: transparent;
+
+      font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+
+      color: var(--text);
+
+      -webkit-font-smoothing: antialiased;
+
+    }
+
+
+
+    .overlay-wrap {
+
+      position: relative;
+
+      width: 390px;
+
+      height: 210px;
+
+      border-radius: 16px;
+
+      background: var(--bg);
+
+      border: 1px solid var(--border);
+
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+
+      overflow: hidden;
+
+      padding: 12px 14px;
+
+    }
+
+
+
+    .panel {
 
       position: absolute;
 
-      inset: 0;
-
-      z-index: 3;
-
-      padding: 10px 14px 11px;
+      inset: 12px 14px;
 
       display: flex;
 
       flex-direction: column;
 
-      gap: 6px;
-
-      opacity: 0;
-
-      transform: scale(1.05) translateY(8px);
-
-      filter: blur(5px);
-
-      pointer-events: none;
-
-      transition:
-
-        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-
-        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-
-        filter 0.55s ease;
-
-    }
-
-
-
-    .overlay-wrap.show-signature .signature-panel {
+      gap: 8px;
 
       opacity: 1;
 
-      transform: scale(1) translateY(0);
+      transform: translateY(0);
 
-      filter: blur(0px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+
+      pointer-events: auto;
 
     }
 
 
 
-    .sig-header {
+    .panel-sig {
 
-      flex-shrink: 0;
+      opacity: 0;
+
+      transform: translateY(10px);
+
+      pointer-events: none;
+
+    }
+
+
+
+    .overlay-wrap.show-sig .panel-queue {
+
+      opacity: 0;
+
+      transform: translateY(-10px);
+
+      pointer-events: none;
+
+    }
+
+
+
+    .overlay-wrap.show-sig .panel-sig {
+
+      opacity: 1;
+
+      transform: translateY(0);
+
+      pointer-events: auto;
+
+    }
+
+
+
+    .panel-header {
 
       display: flex;
 
@@ -84,91 +158,125 @@
 
       justify-content: space-between;
 
-      border-bottom: 1px solid rgba(186, 230, 253, 0.22);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
 
-      padding-bottom: 4px;
+      padding-bottom: 6px;
 
-    }
-
-
-
-    .sig-title {
-
-      font-size: 0.78rem;
-
-      font-weight: 900;
-
-      letter-spacing: 0.04em;
-
-      color: #f9a8d4;
-
-      text-shadow: 0 0 10px rgba(244, 114, 182, 0.55);
+      flex-shrink: 0;
 
     }
 
 
 
-    .sig-badge {
+    .badge {
 
-      font-size: 0.62rem;
-
-      font-weight: 700;
-
-      color: #bae6fd;
-
-      background: rgba(56, 189, 248, 0.16);
-
-      border: 1px solid rgba(186, 230, 253, 0.32);
-
-      padding: 1px 7px;
-
-      border-radius: 999px;
-
-    }
-
-
-
-    .sig-main-grid {
-
-      flex: 1;
-
-      min-height: 0;
-
-      display: grid;
-
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-
-      gap: 3px 6px;
-
-      align-content: start;
-
-      overflow: hidden;
-
-    }
-
-
-
-    .sig-item {
-
-      display: flex;
+      display: inline-flex;
 
       align-items: center;
 
-      gap: 3px;
+      gap: 6px;
 
-      padding: 2px 5px;
+      font-size: 11px;
 
-      border-radius: 6px;
+      font-weight: 800;
 
-      background: rgba(186, 230, 253, 0.10);
+      letter-spacing: 0.04em;
 
-      border: 1px solid rgba(186, 230, 253, 0.22);
+      color: var(--accent);
 
-      font-size: 0.66rem;
+      text-transform: uppercase;
 
-      font-weight: 700;
+    }
 
-      color: #f0f9ff;
+
+
+    .badge.sig {
+
+      color: var(--gold);
+
+    }
+
+
+
+    .dot {
+
+      width: 7px;
+
+      height: 7px;
+
+      border-radius: 50%;
+
+      background: #22c55e;
+
+      box-shadow: 0 0 8px #22c55e;
+
+    }
+
+
+
+    .dot.paused {
+
+      background: #f59e0b;
+
+      box-shadow: none;
+
+    }
+
+
+
+    .sub-count {
+
+      font-size: 11px;
+
+      color: var(--muted);
+
+      font-weight: 600;
+
+    }
+
+
+
+    .now-playing {
+
+      background: var(--accent-soft);
+
+      border: 1px solid rgba(56, 189, 248, 0.35);
+
+      border-radius: 10px;
+
+      padding: 8px 10px;
+
+      flex-shrink: 0;
+
+    }
+
+
+
+    .now-title {
+
+      font-size: 14px;
+
+      font-weight: 800;
+
+      white-space: nowrap;
+
+      overflow: hidden;
+
+      text-overflow: ellipsis;
+
+      color: #fff;
+
+    }
+
+
+
+    .now-meta {
+
+      margin-top: 2px;
+
+      font-size: 11px;
+
+      color: #bae6fd;
 
       white-space: nowrap;
 
@@ -180,231 +288,453 @@
 
 
 
-    .sig-num {
+    .queue-list {
 
-      color: #7dd3fc;
+      display: flex;
+
+      flex-direction: column;
+
+      gap: 5px;
+
+      overflow: hidden;
+
+      flex: 1;
+
+    }
+
+
+
+    .queue-item {
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 8px;
+
+      background: var(--card);
+
+      border: 1px solid rgba(148, 163, 184, 0.14);
+
+      border-radius: 8px;
+
+      padding: 5px 8px;
+
+      font-size: 12px;
+
+    }
+
+
+
+    .q-left {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 6px;
+
+      min-width: 0;
+
+      flex: 1;
+
+    }
+
+
+
+    .q-num {
+
+      font-size: 11px;
 
       font-weight: 800;
 
+      color: var(--accent);
+
+      width: 14px;
+
+      text-align: center;
+
+      flex-shrink: 0;
+
+    }
+
+
+
+    .q-title {
+
+      font-weight: 600;
+
+      white-space: nowrap;
+
+      overflow: hidden;
+
+      text-overflow: ellipsis;
+
+      color: var(--text);
+
+    }
+
+
+
+    .q-user {
+
+      font-size: 11px;
+
+      color: var(--muted);
+
+      white-space: nowrap;
+
+      flex-shrink: 0;
+
+      max-width: 90px;
+
+      overflow: hidden;
+
+      text-overflow: ellipsis;
+
+    }
+
+
+
+    .empty-box {
+
+      flex: 1;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      font-size: 12px;
+
+      color: var(--muted);
+
+      background: rgba(30, 41, 59, 0.45);
+
+      border-radius: 10px;
+
+      border: 1px dashed rgba(148, 163, 184, 0.25);
+
+    }
+
+
+
+    .sig-viewport {
+
+      position: relative;
+
+      flex: 1;
+
+      overflow: hidden;
+
+      mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
+
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
+
+    }
+
+
+
+    .sig-track {
+
+      display: flex;
+
+      flex-direction: column;
+
+      gap: 5px;
+
+      will-change: transform;
+
+    }
+
+
+
+    .sig-track.scrolling {
+
+      animation: sigAutoScroll var(--scroll-duration, 14s) linear infinite;
+
+    }
+
+
+
+    @keyframes sigAutoScroll {
+
+      0% { transform: translateY(0); }
+
+      12% { transform: translateY(0); }
+
+      88% { transform: translateY(var(--scroll-distance, 0px)); }
+
+      100% { transform: translateY(var(--scroll-distance, 0px)); }
+
+    }
+
+
+
+    .sig-item {
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 8px;
+
+      background: var(--card);
+
+      border: 1px solid rgba(251, 191, 36, 0.2);
+
+      border-radius: 8px;
+
+      padding: 5px 9px;
+
+      font-size: 12px;
+
       flex-shrink: 0;
 
     }
 
 
 
-    .sig-special-row {
+    .sig-name {
+
+      font-weight: 700;
+
+      color: #fef3c7;
+
+      white-space: nowrap;
+
+      overflow: hidden;
+
+      text-overflow: ellipsis;
+
+    }
+
+
+
+    .sig-price {
+
+      font-size: 11px;
+
+      font-weight: 800;
+
+      color: var(--gold);
+
+      white-space: nowrap;
 
       flex-shrink: 0;
 
-      display: grid;
-
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-
-      gap: 3px 6px;
-
-      padding-top: 4px;
-
-      border-top: 1px dashed rgba(248, 113, 113, 0.38);
-
     }
 
+  </style>
 
+</head>
 
-    .sig-item.is-special {
+<body>
 
-      background: rgba(239, 68, 68, 0.14);
+  <div id="overlay-wrap" class="overlay-wrap">
 
-      border-color: rgba(248, 113, 113, 0.38);
+    <div class="panel panel-queue">
 
-      color: #fef2f2;
+      <div class="panel-header">
 
-    }
+        <div class="badge">
 
+          <span id="status-dot" class="dot paused"></span>
 
+          <span>NOW PLAYING &amp; QUEUE</span>
 
-    .sig-item.is-special .sig-num {
+        </div>
 
-      color: #fca5a5;
-
-    }
-
-
-
-
-
-==================================================
-
-2. <!-- 재생 정지 시 표시되는 Merry Christmas 화면 --> 바로 아래에 추가
-
-==================================================
-
-    <!-- 시그니처 리액션 전환 화면 -->
-
-    <div class="signature-panel" id="signature-panel" aria-hidden="true">
-
-      <div class="sig-header">
-
-        <span class="sig-title" id="sig-overlay-title">시그임미당</span>
-
-        <span class="sig-badge">SIGNATURE</span>
+        <span id="queue-count" class="sub-count">대기 0곡</span>
 
       </div>
 
-      <div class="sig-main-grid" id="sig-main-grid"></div>
 
-      <div class="sig-special-row" id="sig-special-row"></div>
+
+      <div id="now-playing-box" class="now-playing">
+
+        <div id="now-title" class="now-title">재생 중인 곡이 없습니다</div>
+
+        <div id="now-meta" class="now-meta">신청곡을 기다리고 있어요</div>
+
+      </div>
+
+
+
+      <div id="queue-list" class="queue-list">
+
+        <div class="empty-box">다음 대기곡이 없습니다</div>
+
+      </div>
 
     </div>
 
 
 
+    <div class="panel panel-sig">
+
+      <div class="panel-header">
+
+        <div class="badge sig">
+
+          <span>★ SIGNATURE REACTIONS</span>
+
+        </div>
+
+        <span id="sig-count" class="sub-count">0개</span>
+
+      </div>
 
 
-==================================================
 
-3. <script type="module"> 안쪽 updateXmasOverlayVisibility() 바로 아래에 추가
+      <div id="sig-viewport" class="sig-viewport">
 
-==================================================
+        <div id="sig-track" class="sig-track">
 
-    let isShowingSignature = false;
+          <div class="empty-box">등록된 시그니처가 없습니다</div>
 
-    let sigRotateTimer = null;
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
 
 
 
-    const DEFAULT_SIGNATURES = {
+  <script type="module">
 
-      title: "시그임미당",
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-      main: [
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-        { count: "18", name: "뿅망치" },
 
-        { count: "33", name: "붕가붕가" },
 
-        { count: "35", name: "붐붐" },
+    // TODO: 기존 index.html / queue_overlay.html에서 사용 중인 Firebase 설정으로 교체하세요.
 
-        { count: "44", name: "삐끼삐기" },
+    const firebaseConfig = {
 
-        { count: "55", name: "쭈뿌리" },
+      apiKey: "YOUR_API_KEY",
 
-        { count: "88", name: "핫해" },
+      authDomain: "YOUR_AUTH_DOMAIN",
 
-        { count: "102", name: "제로투" },
+      databaseURL: "YOUR_DATABASE_URL",
 
-        { count: "105", name: "계란빵" },
+      projectId: "YOUR_PROJECT_ID",
 
-        { count: "111", name: "콩나물" },
+      storageBucket: "YOUR_STORAGE_BUCKET",
 
-        { count: "114", name: "나니가스키" },
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
 
-        { count: "119", name: "이멀전씨" },
-
-        { count: "155", name: "여우" },
-
-        { count: "188", name: "뿌에뿌에" },
-
-        { count: "197", name: "역도" },
-
-        { count: "199", name: "드라군" }
-
-      ],
-
-      special: [
-
-        { count: "578", name: "미니방셀" },
-
-        { count: "1000", name: "미션곡" },
-
-        { count: "1478", name: "정성방셀" },
-
-        { count: "2878", name: "노래방셀" }
-
-      ]
+      appId: "YOUR_APP_ID"
 
     };
 
 
 
-    function renderSignatureOverlay(data) {
+    const app = initializeApp(firebaseConfig);
 
-      const src = data || DEFAULT_SIGNATURES;
-
-      const titleEl = document.getElementById("sig-overlay-title");
-
-      const mainGrid = document.getElementById("sig-main-grid");
-
-      const specialRow = document.getElementById("sig-special-row");
-
-      if (!mainGrid || !specialRow) return;
+    const db = getDatabase(app);
 
 
 
-      if (titleEl) titleEl.textContent = src.title || "시그임미당";
+    const params = new URLSearchParams(window.location.search);
+
+    const bjId = params.get("bj") || "default";
 
 
 
-      const mainList = Array.isArray(src.main) && src.main.length ? src.main : DEFAULT_SIGNATURES.main;
+    const wrapEl = document.getElementById("overlay-wrap");
 
-      const specialList = Array.isArray(src.special) && src.special.length ? src.special : DEFAULT_SIGNATURES.special;
+    const statusDotEl = document.getElementById("status-dot");
+
+    const queueCountEl = document.getElementById("queue-count");
+
+    const nowTitleEl = document.getElementById("now-title");
+
+    const nowMetaEl = document.getElementById("now-meta");
+
+    const queueListEl = document.getElementById("queue-list");
+
+    const sigCountEl = document.getElementById("sig-count");
+
+    const sigViewportEl = document.getElementById("sig-viewport");
+
+    const sigTrackEl = document.getElementById("sig-track");
 
 
 
-      mainGrid.innerHTML = mainList
+    let playbackState = { active: false, playing: false, title: "", requester: "" };
 
-        .map((item) => {
+    let queueItems = [];
 
-          const num = item.count ? `<span class="sig-num">${escapeHtml(item.count)}</span>` : "";
+    let isSignatureEnabled = true;
 
-          return `<div class="sig-item">${num}<span>${escapeHtml(item.name || "")}</span></div>`;
+    let sigItems = [];
 
-        })
-
-        .join("");
+    let rotationTimer = null;
 
 
 
-      specialRow.innerHTML = specialList
+    function escapeHtml(str) {
 
-        .map((item) => {
+      return String(str ?? "")
 
-          const num = item.count ? `<span class="sig-num">${escapeHtml(item.count)}</span>` : "";
+        .replace(/&/g, "&amp;")
 
-          return `<div class="sig-item is-special">${num}<span>${escapeHtml(item.name || "")}</span></div>`;
+        .replace(/</g, "&lt;")
 
-        })
+        .replace(/>/g, "&gt;")
 
-        .join("");
+        .replace(/"/g, "&quot;")
+
+        .replace(/'/g, "&#39;");
 
     }
 
 
 
-    function syncSignatureRotation() {
+    function renderQueue() {
 
-      const wrapEl = document.getElementById("overlay-wrap");
+      const isPlaying = Boolean(playbackState.active && playbackState.playing);
 
-      if (!wrapEl) return;
-
-      const isPlayingNow = playbackState.active && playbackState.playing;
-
-      const isRoulette = wrapEl.classList.contains("is-roulette-mode");
+      statusDotEl.classList.toggle("paused", !isPlaying);
 
 
 
-      if (!isPlayingNow || isRoulette) {
+      if (playbackState.active && playbackState.title) {
 
-        if (sigRotateTimer) {
+        nowTitleEl.textContent = playbackState.title;
 
-          clearInterval(sigRotateTimer);
+        nowMetaEl.textContent = playbackState.requester
 
-          sigRotateTimer = null;
+          ? `신청: ${playbackState.requester}`
 
-        }
+          : "재생 중";
 
-        isShowingSignature = false;
+      } else {
 
-        wrapEl.classList.remove("show-signature");
+        nowTitleEl.textContent = "재생 중인 곡이 없습니다";
+
+        nowMetaEl.textContent = "신청곡을 기다리고 있어요";
+
+      }
+
+
+
+      queueCountEl.textContent = `대기 ${queueItems.length}곡`;
+
+
+
+      if (!queueItems.length) {
+
+        queueListEl.innerHTML = `<div class="empty-box">다음 대기곡이 없습니다</div>`;
 
         return;
 
@@ -412,15 +742,179 @@
 
 
 
-      if (!sigRotateTimer) {
+      const topItems = queueItems.slice(0, 3);
 
-        sigRotateTimer = setInterval(() => {
+      queueListEl.innerHTML = topItems
 
-          isShowingSignature = !isShowingSignature;
+        .map(
 
-          wrapEl.classList.toggle("show-signature", isShowingSignature);
+          (item, idx) => `
 
-        }, 10000);
+          <div class="queue-item">
+
+            <div class="q-left">
+
+              <span class="q-num">${idx + 1}</span>
+
+              <span class="q-title">${escapeHtml(item.title || item.song || "제목 없음")}</span>
+
+            </div>
+
+            <span class="q-user">${escapeHtml(item.requester || item.user || "")}</span>
+
+          </div>
+
+        `
+
+        )
+
+        .join("");
+
+    }
+
+
+
+    function applySigAutoScroll() {
+
+      sigTrackEl.classList.remove("scrolling");
+
+      sigTrackEl.style.removeProperty("--scroll-distance");
+
+      sigTrackEl.style.removeProperty("--scroll-duration");
+
+
+
+      requestAnimationFrame(() => {
+
+        const overflow = sigTrackEl.scrollHeight - sigViewportEl.clientHeight;
+
+        if (overflow > 6) {
+
+          const durationSec = Math.max(8, Math.min(40, Math.round(overflow / 18) + 6));
+
+          sigTrackEl.style.setProperty("--scroll-distance", `-${overflow + 8}px`);
+
+          sigTrackEl.style.setProperty("--scroll-duration", `${durationSec}s`);
+
+          sigTrackEl.classList.add("scrolling");
+
+        }
+
+      });
+
+    }
+
+
+
+    function renderSignatureList() {
+
+      sigCountEl.textContent = `${sigItems.length}개`;
+
+
+
+      if (!sigItems.length) {
+
+        sigTrackEl.innerHTML = `<div class="empty-box">등록된 시그니처가 없습니다</div>`;
+
+        sigTrackEl.classList.remove("scrolling");
+
+        return;
+
+      }
+
+
+
+      sigTrackEl.innerHTML = sigItems
+
+        .map((item) => {
+
+          const name = item.name || item.title || item.label || "";
+
+          const price = item.price ?? item.amount ?? item.count ?? "";
+
+          const priceText = price !== "" ? String(price) : "";
+
+          return `
+
+            <div class="sig-item">
+
+              <span class="sig-name">${escapeHtml(name)}</span>
+
+              ${priceText ? `<span class="sig-price">${escapeHtml(priceText)}</span>` : ""}
+
+            </div>
+
+          `;
+
+        })
+
+        .join("");
+
+
+
+      applySigAutoScroll();
+
+    }
+
+
+
+    function stopSigRotationTimer() {
+
+      if (rotationTimer) {
+
+        clearInterval(rotationTimer);
+
+        rotationTimer = null;
+
+      }
+
+      wrapEl.classList.remove("show-sig");
+
+    }
+
+
+
+    function startSigRotationTimer() {
+
+      if (rotationTimer) return;
+
+      if (!isSignatureEnabled || !sigItems.length) return;
+
+      if (!playbackState.active || !playbackState.playing) return;
+
+
+
+      rotationTimer = setInterval(() => {
+
+        if (!isSignatureEnabled || !sigItems.length || !playbackState.active || !playbackState.playing) {
+
+          stopSigRotationTimer();
+
+          return;
+
+        }
+
+        const willShowSig = !wrapEl.classList.contains("show-sig");
+
+        wrapEl.classList.toggle("show-sig", willShowSig);
+
+        if (willShowSig) applySigAutoScroll();
+
+      }, 10000);
+
+    }
+
+
+
+    function syncRotationState() {
+
+      if (isSignatureEnabled && sigItems.length > 0 && playbackState.active && playbackState.playing) {
+
+        startSigRotationTimer();
+
+      } else {
+
+        stopSigRotationTimer();
 
       }
 
@@ -428,28 +922,66 @@
 
 
 
-    renderSignatureOverlay(DEFAULT_SIGNATURES);
+    onValue(ref(db, `streamers/${bjId}/playback`), (snap) => {
+
+      playbackState = snap.val() || { active: false, playing: false, title: "", requester: "" };
+
+      renderQueue();
+
+      syncRotationState();
+
+    });
 
 
 
+    onValue(ref(db, `streamers/${bjId}/queue`), (snap) => {
+
+      const val = snap.val();
+
+      queueItems = Array.isArray(val)
+
+        ? val.filter(Boolean)
+
+        : val && typeof val === "object"
+
+        ? Object.values(val).filter(Boolean)
+
+        : [];
+
+      renderQueue();
+
+    });
 
 
-==================================================
 
-4. <script type="module"> 안쪽 하단 if (bjId) { ... } 안에 추가 & 호출
+    onValue(ref(db, `streamers/${bjId}/signatures`), (snap) => {
 
-==================================================
+      const val = snap.val() || {};
 
-      onValue(ref(db, `streamers/${bjId}/signatures`), (snap) => {
-
-        const val = snap.val();
-
-        renderSignatureOverlay(val || DEFAULT_SIGNATURES);
-
-      });
+      isSignatureEnabled = val.enabled !== false;
 
 
 
-그리고 renderNowPlaying() 함수 맨 끝과 showQueueView() 함수 맨 끝에 아래 한 줄을 추가하세요:
+      sigItems = Array.isArray(val.items)
 
-      syncSignatureRotation();
+        ? val.items.filter(Boolean)
+
+        : val.items && typeof val.items === "object"
+
+        ? Object.values(val.items).filter(Boolean)
+
+        : [];
+
+
+
+      renderSignatureList();
+
+      syncRotationState();
+
+    });
+
+  </script>
+
+</body>
+
+</html>
