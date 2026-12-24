@@ -8,7 +8,7 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>스트리머 노래책 & 신청곡 플레이어 v2.6</title>
+  <title>스트리머 노래책 & 신청곡 플레이어 v2.6 (Snow Theme)</title>
 
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
 
@@ -18,29 +18,29 @@
 
     :root {
 
-      --bg: #06040b;
+      --bg: #050a14;
 
-      --bg-glow-1: rgba(244, 114, 182, 0.24);
+      --bg-glow-1: rgba(56, 189, 248, 0.22);
 
-      --bg-glow-2: rgba(139, 92, 246, 0.20);
+      --bg-glow-2: rgba(129, 140, 248, 0.18);
 
-      --bg-glow-3: rgba(56, 189, 248, 0.10);
+      --bg-glow-3: rgba(224, 242, 254, 0.12);
 
-      --sakura: #f472b6;
+      --snow: #7dd3fc;
 
-      --sakura-bright: #fbcfe8;
+      --snow-bright: #e0f2fe;
 
-      --sakura-deep: #db2777;
+      --snow-deep: #0284c7;
 
-      --sakura-soft: rgba(244, 114, 182, 0.18);
+      --snow-soft: rgba(125, 211, 252, 0.18);
 
-      --card: rgba(18, 12, 26, 0.80);
+      --card: rgba(10, 18, 32, 0.80);
 
-      --card-2: rgba(31, 20, 42, 0.88);
+      --card-2: rgba(18, 30, 50, 0.88);
 
-      --card-hover: rgba(45, 29, 60, 0.94);
+      --card-hover: rgba(26, 42, 68, 0.94);
 
-      --accent: #ec4899;
+      --accent: #0ea5e9;
 
       --danger: #ef4444;
 
@@ -50,15 +50,15 @@
 
       --yt: #ff0033;
 
-      --purple: #a855f7;
+      --purple: #6366f1;
 
-      --text: #fff5f9;
+      --text: #f0f9ff;
 
-      --sub: #cbb3c7;
+      --sub: #94a3b8;
 
-      --border: rgba(244, 114, 182, 0.22);
+      --border: rgba(125, 211, 252, 0.22);
 
-      --border-strong: rgba(249, 168, 212, 0.50);
+      --border-strong: rgba(186, 230, 253, 0.52);
 
     }
 
@@ -84,7 +84,7 @@
 
         radial-gradient(ellipse 65% 50% at 18% 20%, var(--bg-glow-2), transparent 60%),
 
-        radial-gradient(ellipse 60% 55% at 84% 78%, rgba(219, 39, 119, 0.18), transparent 62%),
+        radial-gradient(ellipse 60% 55% at 84% 78%, rgba(2, 132, 199, 0.18), transparent 62%),
 
         radial-gradient(circle at 76% 24%, var(--bg-glow-3), transparent 45%);
 
@@ -132,7 +132,7 @@
 
       background:
 
-        radial-gradient(circle at 50% 50%, transparent 45%, rgba(3, 2, 7, 0.72) 100%);
+        radial-gradient(circle at 50% 50%, transparent 45%, rgba(2, 6, 14, 0.72) 100%);
 
     }
 
@@ -156,9 +156,9 @@
 
       letter-spacing: 0.03em;
 
-      color: rgba(251, 207, 232, 0.56);
+      color: rgba(224, 242, 254, 0.56);
 
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75), 0 0 14px rgba(244, 114, 182, 0.18);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75), 0 0 14px rgba(125, 211, 252, 0.22);
 
       user-select: none;
 
@@ -172,13 +172,13 @@
 
     ::-webkit-scrollbar-thumb {
 
-      background: rgba(244, 114, 182, 0.30);
+      background: rgba(125, 211, 252, 0.30);
 
       border-radius: 999px;
 
     }
 
-    ::-webkit-scrollbar-thumb:hover { background: rgba(249, 168, 212, 0.55); }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(186, 230, 253, 0.55); }
 
 
 
@@ -202,13 +202,13 @@
 
       background:
 
-        radial-gradient(circle at 50% 48%, rgba(244, 114, 182, 0.20), transparent 36%),
+        radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.20), transparent 36%),
 
-        radial-gradient(circle at 24% 28%, rgba(139, 92, 246, 0.14), transparent 52%),
+        radial-gradient(circle at 24% 28%, rgba(99, 102, 241, 0.14), transparent 52%),
 
-        radial-gradient(circle at 78% 72%, rgba(56, 189, 248, 0.08), transparent 50%),
+        radial-gradient(circle at 78% 72%, rgba(224, 242, 254, 0.10), transparent 50%),
 
-        rgba(5, 3, 10, 0.55);
+        rgba(3, 7, 16, 0.58);
 
       opacity: 1;
 
@@ -284,9 +284,9 @@
 
       border-radius: 50%;
 
-      border: 1px solid rgba(251, 207, 232, 0.24);
+      border: 1px solid rgba(224, 242, 254, 0.28);
 
-      box-shadow: 0 0 24px rgba(168, 85, 247, 0.18), inset 0 0 18px rgba(244, 114, 182, 0.12);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.22), inset 0 0 18px rgba(125, 211, 252, 0.12);
 
       transform: rotate(-22deg);
 
@@ -310,9 +310,9 @@
 
       border-radius: 50%;
 
-      background: #e0f2fe;
+      background: #ffffff;
 
-      box-shadow: 0 0 12px #bae6fd, 0 0 24px var(--sakura);
+      box-shadow: 0 0 12px #e0f2fe, 0 0 24px var(--snow);
 
       animation: orbitTiltDot 9s linear infinite;
 
@@ -328,9 +328,9 @@
 
       border-radius: 50%;
 
-      border: 1px solid rgba(249, 168, 212, 0.28);
+      border: 1px solid rgba(186, 230, 253, 0.28);
 
-      box-shadow: 0 0 44px rgba(244, 114, 182, 0.24);
+      box-shadow: 0 0 44px rgba(56, 189, 248, 0.22);
 
       pointer-events: none;
 
@@ -348,17 +348,17 @@
 
       border-radius: 50%;
 
-      background: var(--sakura-bright);
+      background: var(--snow-bright);
 
-      box-shadow: 0 0 12px var(--sakura-bright), 0 0 24px var(--sakura);
+      box-shadow: 0 0 12px var(--snow-bright), 0 0 24px var(--snow);
 
     }
 
     .ring-outer-nodes span:nth-child(1) { top: -4.5px; left: 50%; margin-left: -4.5px; }
 
-    .ring-outer-nodes span:nth-child(2) { bottom: -4.5px; left: 50%; margin-left: -4.5px; background: var(--sakura); }
+    .ring-outer-nodes span:nth-child(2) { bottom: -4.5px; left: 50%; margin-left: -4.5px; background: var(--snow); }
 
-    .ring-outer-nodes span:nth-child(3) { left: -4.5px; top: 50%; margin-top: -4.5px; background: #c084fc; }
+    .ring-outer-nodes span:nth-child(3) { left: -4.5px; top: 50%; margin-top: -4.5px; background: #818cf8; }
 
     .ring-outer-nodes span:nth-child(4) { right: -4.5px; top: 50%; margin-top: -4.5px; }
 
@@ -374,13 +374,13 @@
 
       border: 2.5px solid transparent;
 
-      border-top-color: var(--sakura-bright);
+      border-top-color: var(--snow-bright);
 
-      border-right-color: var(--sakura);
+      border-right-color: var(--snow);
 
-      border-bottom-color: rgba(192, 132, 252, 0.42);
+      border-bottom-color: rgba(129, 140, 248, 0.42);
 
-      box-shadow: 0 0 28px rgba(244, 114, 182, 0.24), inset 0 0 20px rgba(244, 114, 182, 0.10);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.24), inset 0 0 20px rgba(125, 211, 252, 0.12);
 
       pointer-events: none;
 
@@ -398,9 +398,9 @@
 
       border-radius: 50%;
 
-      border: 2px dashed rgba(251, 207, 232, 0.68);
+      border: 2px dashed rgba(224, 242, 254, 0.68);
 
-      box-shadow: 0 0 24px rgba(219, 39, 119, 0.24);
+      box-shadow: 0 0 24px rgba(14, 165, 233, 0.26);
 
       pointer-events: none;
 
@@ -422,7 +422,7 @@
 
         from 0deg,
 
-        rgba(251, 207, 232, 0.72) 0deg 1.8deg,
+        rgba(224, 242, 254, 0.72) 0deg 1.8deg,
 
         transparent 1.8deg 10deg
 
@@ -454,19 +454,19 @@
 
       border-radius: 50%;
 
-      border: 1.5px solid rgba(251, 207, 232, 0.75);
+      border: 1.5px solid rgba(224, 242, 254, 0.78);
 
       background:
 
-        radial-gradient(circle at 36% 30%, rgba(251, 207, 232, 0.28), rgba(22, 10, 32, 0.95) 74%);
+        radial-gradient(circle at 36% 30%, rgba(224, 242, 254, 0.28), rgba(8, 20, 38, 0.95) 74%);
 
       box-shadow:
 
-        0 0 46px rgba(244, 114, 182, 0.48),
+        0 0 46px rgba(56, 189, 248, 0.48),
 
-        0 0 92px rgba(168, 85, 247, 0.26),
+        0 0 92px rgba(99, 102, 241, 0.24),
 
-        inset 0 0 22px rgba(249, 168, 212, 0.25);
+        inset 0 0 22px rgba(186, 230, 253, 0.25);
 
       display: flex;
 
@@ -484,11 +484,11 @@
 
       box-shadow:
 
-        0 0 60px rgba(249, 168, 212, 0.70),
+        0 0 60px rgba(186, 230, 253, 0.70),
 
-        0 0 110px rgba(244, 114, 182, 0.44),
+        0 0 110px rgba(56, 189, 248, 0.44),
 
-        inset 0 0 30px rgba(251, 207, 232, 0.38);
+        inset 0 0 30px rgba(224, 242, 254, 0.38);
 
     }
 
@@ -502,7 +502,7 @@
 
     }
 
-    .sakura-ring-btn:hover:not(:disabled) .sakura-svg { transform: scale(1.06); }
+    .sakura-ring-btn:hover:not(:disabled) .sakura-svg { transform: scale(1.06) rotate(12deg); }
 
 
 
@@ -516,7 +516,7 @@
 
       border-radius: 50%;
 
-      border: 1.5px solid var(--sakura-bright);
+      border: 1.5px solid var(--snow-bright);
 
       opacity: 0;
 
@@ -530,7 +530,7 @@
 
       animation-duration: 4.5s;
 
-      border-color: rgba(251, 207, 232, 0.65);
+      border-color: rgba(224, 242, 254, 0.65);
 
     }
 
@@ -540,7 +540,7 @@
 
       border-top-color: #ffffff;
 
-      border-right-color: var(--sakura-bright);
+      border-right-color: var(--snow-bright);
 
     }
 
@@ -548,7 +548,7 @@
 
       animation-duration: 2.4s;
 
-      border-color: rgba(251, 207, 232, 0.9);
+      border-color: rgba(224, 242, 254, 0.9);
 
     }
 
@@ -558,11 +558,11 @@
 
       box-shadow:
 
-        0 0 70px rgba(249, 168, 212, 0.8),
+        0 0 70px rgba(186, 230, 253, 0.8),
 
-        0 0 115px rgba(244, 114, 182, 0.48),
+        0 0 115px rgba(56, 189, 248, 0.48),
 
-        inset 0 0 34px rgba(251, 207, 232, 0.45);
+        inset 0 0 34px rgba(224, 242, 254, 0.45);
 
     }
 
@@ -610,7 +610,7 @@
 
       letter-spacing: -0.01em;
 
-      text-shadow: 0 0 20px rgba(244, 114, 182, 0.45);
+      text-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
 
     }
 
@@ -706,7 +706,7 @@
 
       gap: 12px;
 
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 32px rgba(244, 114, 182, 0.14);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 32px rgba(56, 189, 248, 0.12);
 
     }
 
@@ -736,9 +736,9 @@
 
       border-radius: 50%;
 
-      background: var(--sakura-bright);
+      background: var(--snow-bright);
 
-      box-shadow: 0 0 14px var(--sakura-bright), 0 0 24px var(--sakura);
+      box-shadow: 0 0 14px var(--snow-bright), 0 0 24px var(--snow);
 
     }
 
@@ -776,7 +776,7 @@
 
     }
 
-    .pill strong { color: var(--sakura-bright); font-weight: 700; }
+    .pill strong { color: var(--snow-bright); font-weight: 700; }
 
 
 
@@ -814,7 +814,7 @@
 
     .sub-queue-box {
 
-      background: rgba(14, 9, 22, 0.72);
+      background: rgba(8, 15, 28, 0.72);
 
       border: 1px solid var(--border);
 
@@ -848,7 +848,7 @@
 
       padding-bottom: 8px;
 
-      border-bottom: 1px solid rgba(244, 114, 182, 0.15);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.16);
 
     }
 
@@ -884,7 +884,7 @@
 
       padding: 18px;
 
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 28px rgba(244, 114, 182, 0.10);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 28px rgba(56, 189, 248, 0.10);
 
       min-width: 0;
 
@@ -962,7 +962,7 @@
 
       padding-bottom: 56.25%;
 
-      background: #06040b;
+      background: #050a14;
 
       border-radius: 12px;
 
@@ -970,7 +970,7 @@
 
       border: 1px solid var(--border-strong);
 
-      box-shadow: 0 0 36px rgba(244, 114, 182, 0.16);
+      box-shadow: 0 0 36px rgba(56, 189, 248, 0.16);
 
     }
 
@@ -996,11 +996,11 @@
 
       border-radius: 12px;
 
-      background: linear-gradient(135deg, rgba(244, 114, 182, 0.22), rgba(33, 18, 44, 0.92));
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.20), rgba(14, 24, 44, 0.92));
 
-      border: 1px solid rgba(249, 168, 212, 0.36);
+      border: 1px solid rgba(186, 230, 253, 0.36);
 
-      box-shadow: 0 0 22px rgba(244, 114, 182, 0.12);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.12);
 
       font-size: 0.9rem;
 
@@ -1040,7 +1040,7 @@
 
       padding-top: 8px;
 
-      border-top: 1px solid rgba(249, 168, 212, 0.18);
+      border-top: 1px solid rgba(186, 230, 253, 0.18);
 
     }
 
@@ -1056,7 +1056,7 @@
 
       padding-top: 8px;
 
-      border-top: 1px solid rgba(249, 168, 212, 0.14);
+      border-top: 1px solid rgba(186, 230, 253, 0.14);
 
     }
 
@@ -1078,7 +1078,7 @@
 
       width: 96px;
 
-      accent-color: var(--sakura);
+      accent-color: var(--snow);
 
       cursor: pointer;
 
@@ -1116,7 +1116,7 @@
 
       font-size: 0.78rem;
 
-      color: var(--sakura-bright);
+      color: var(--snow-bright);
 
       cursor: pointer;
 
@@ -1130,7 +1130,7 @@
 
     .now-playing-label {
 
-      color: var(--sakura-bright);
+      color: var(--snow-bright);
 
       font-size: 0.74rem;
 
@@ -1206,9 +1206,9 @@
 
       outline: none;
 
-      border-color: var(--sakura-bright);
+      border-color: var(--snow-bright);
 
-      box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.22);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24);
 
     }
 
@@ -1284,7 +1284,7 @@
 
       background: transparent;
 
-      border: 1px solid rgba(251, 207, 232, 0.25);
+      border: 1px solid rgba(224, 242, 254, 0.25);
 
       color: var(--sub);
 
@@ -1318,11 +1318,11 @@
 
       border-radius: 6px;
 
-      background: rgba(31, 20, 42, 0.9);
+      background: rgba(18, 30, 50, 0.9);
 
       border: 1px solid var(--border);
 
-      color: var(--sakura-bright);
+      color: var(--snow-bright);
 
     }
 
@@ -1384,11 +1384,11 @@
 
     .tab-btn.active {
 
-      background: var(--sakura-soft);
+      background: var(--snow-soft);
 
-      border-color: rgba(249, 168, 212, 0.58);
+      border-color: rgba(186, 230, 253, 0.62);
 
-      color: var(--sakura-bright);
+      color: var(--snow-bright);
 
     }
 
@@ -1442,7 +1442,7 @@
 
       border-radius: 11px;
 
-      background: rgba(26, 15, 34, 0.82);
+      background: rgba(14, 24, 42, 0.82);
 
       border: 1px solid var(--border);
 
@@ -1462,7 +1462,7 @@
 
     li:hover {
 
-      background: rgba(41, 24, 52, 0.94);
+      background: rgba(24, 40, 68, 0.94);
 
       border-color: var(--border-strong);
 
@@ -1470,11 +1470,11 @@
 
     li.is-playing {
 
-      border-color: rgba(249, 168, 212, 0.82);
+      border-color: rgba(186, 230, 253, 0.85);
 
-      background: rgba(244, 114, 182, 0.16);
+      background: rgba(56, 189, 248, 0.16);
 
-      box-shadow: 0 0 18px rgba(244, 114, 182, 0.16);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.18);
 
     }
 
@@ -1554,9 +1554,9 @@
 
     .editable-title-wrap:hover {
 
-      background: rgba(244, 114, 182, 0.16);
+      background: rgba(125, 211, 252, 0.16);
 
-      color: var(--sakura-bright);
+      color: var(--snow-bright);
 
     }
 
@@ -1572,11 +1572,11 @@
 
       border-radius: 5px;
 
-      background: rgba(244, 114, 182, 0.22);
+      background: rgba(56, 189, 248, 0.22);
 
-      color: var(--sakura-bright);
+      color: var(--snow-bright);
 
-      border: 1px solid rgba(249, 168, 212, 0.45);
+      border: 1px solid rgba(186, 230, 253, 0.45);
 
       transition: opacity 0.15s ease;
 
@@ -1596,9 +1596,9 @@
 
       border-radius: 7px;
 
-      border: 1px solid var(--sakura-bright);
+      border: 1px solid var(--snow-bright);
 
-      background: rgba(12, 7, 20, 0.96);
+      background: rgba(6, 12, 24, 0.96);
 
       color: var(--text);
 
@@ -1652,11 +1652,11 @@
 
       font-weight: 600;
 
-      background: rgba(168, 85, 247, 0.18);
+      background: rgba(99, 102, 241, 0.20);
 
-      color: #e9d5ff;
+      color: #e0e7ff;
 
-      border: 1px solid rgba(192, 132, 252, 0.35);
+      border: 1px solid rgba(165, 180, 252, 0.35);
 
       flex-shrink: 0;
 
@@ -1676,11 +1676,11 @@
 
       font-weight: 700;
 
-      background: rgba(244, 114, 182, 0.28);
+      background: rgba(56, 189, 248, 0.28);
 
-      color: #fdf2f8;
+      color: #f0f9ff;
 
-      border: 1px solid rgba(249, 168, 212, 0.68);
+      border: 1px solid rgba(186, 230, 253, 0.68);
 
       flex-shrink: 0;
 
@@ -1790,7 +1790,7 @@
 
       z-index: 6000;
 
-      background: rgba(4, 2, 8, 0.78);
+      background: rgba(2, 6, 14, 0.78);
 
       backdrop-filter: blur(8px);
 
@@ -1810,7 +1810,7 @@
 
       max-width: 640px;
 
-      background: rgba(20, 12, 28, 0.96);
+      background: rgba(10, 18, 34, 0.96);
 
       border: 1px solid var(--border-strong);
 
@@ -1818,7 +1818,7 @@
 
       padding: 20px;
 
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(244, 114, 182, 0.20);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(56, 189, 248, 0.20);
 
       display: flex;
 
@@ -1904,7 +1904,7 @@
 
       flex-shrink: 0;
 
-      background: #08050d;
+      background: #050a14;
 
     }
 
@@ -1996,7 +1996,7 @@
 
       border-radius: 10px;
 
-      background: rgba(14, 9, 22, 0.85);
+      background: rgba(8, 15, 28, 0.85);
 
       border: 1px solid var(--border);
 
@@ -2022,7 +2022,7 @@
 
       font-weight: 700;
 
-      color: var(--sakura-bright);
+      color: var(--snow-bright);
 
       font-variant-numeric: tabular-nums;
 
@@ -2050,9 +2050,9 @@
 
       border-radius: 999px;
 
-      background: linear-gradient(90deg, var(--sakura), var(--purple), #38bdf8);
+      background: linear-gradient(90deg, var(--snow), var(--purple), #e0f2fe);
 
-      box-shadow: 0 0 12px rgba(244, 114, 182, 0.45);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
 
       transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -2060,7 +2060,7 @@
 
     .memo-progress-box.is-applying .memo-progress-fill {
 
-      background: linear-gradient(90deg, var(--ok), #34d399, var(--sakura-bright));
+      background: linear-gradient(90deg, var(--ok), #34d399, var(--snow-bright));
 
       box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
 
@@ -2070,7 +2070,7 @@
 
     .json-preview-box {
 
-      background: rgba(8, 5, 13, 0.9);
+      background: rgba(5, 10, 20, 0.9);
 
       border: 1px solid var(--border);
 
@@ -2086,7 +2086,7 @@
 
       font-size: 0.76rem;
 
-      color: var(--sakura-bright);
+      color: var(--snow-bright);
 
       white-space: pre-wrap;
 
@@ -2124,11 +2124,11 @@
 
       background:
 
-        radial-gradient(circle at 50% 35%, rgba(244, 114, 182, 0.24), rgba(14, 8, 24, 0.96) 75%);
+        radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.24), rgba(8, 16, 32, 0.96) 75%);
 
       border: 1.5px solid var(--border-strong);
 
-      box-shadow: 0 0 34px rgba(244, 114, 182, 0.20), inset 0 0 24px rgba(168, 85, 247, 0.14);
+      box-shadow: 0 0 34px rgba(56, 189, 248, 0.20), inset 0 0 24px rgba(99, 102, 241, 0.14);
 
       overflow: hidden;
 
@@ -2142,7 +2142,7 @@
 
       letter-spacing: 0.08em;
 
-      color: var(--sakura-bright);
+      color: var(--snow-bright);
 
       margin-bottom: 10px;
 
@@ -2162,9 +2162,9 @@
 
       border-radius: 11px;
 
-      background: rgba(28, 16, 40, 0.88);
+      background: rgba(16, 28, 48, 0.88);
 
-      border: 1px solid rgba(249, 168, 212, 0.35);
+      border: 1px solid rgba(186, 230, 253, 0.35);
 
       font-size: 1.18rem;
 
@@ -2180,7 +2180,7 @@
 
     }
 
-    .roulette-stage.is-spinning .roulette-reel { color: var(--sakura-bright); }
+    .roulette-stage.is-spinning .roulette-reel { color: var(--snow-bright); }
 
     .roulette-stage.is-won .roulette-reel {
 
@@ -2190,11 +2190,11 @@
 
       color: #ffffff;
 
-      border-color: var(--sakura-bright);
+      border-color: var(--snow-bright);
 
-      background: linear-gradient(135deg, rgba(236, 72, 153, 0.36), rgba(168, 85, 247, 0.30));
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.38), rgba(99, 102, 241, 0.30));
 
-      box-shadow: 0 0 28px rgba(244, 114, 182, 0.45);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.45);
 
       animation: roulettePop 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 
@@ -2266,11 +2266,11 @@
 
       font-weight: 700;
 
-      color: var(--sakura-bright);
+      color: var(--snow-bright);
 
-      background: rgba(244, 114, 182, 0.18);
+      background: rgba(56, 189, 248, 0.18);
 
-      border: 1px solid rgba(249, 168, 212, 0.45);
+      border: 1px solid rgba(186, 230, 253, 0.45);
 
       font-variant-numeric: tabular-nums;
 
@@ -2314,11 +2314,11 @@
 
     .toast {
 
-      background: rgba(20, 10, 26, 0.96);
+      background: rgba(10, 18, 34, 0.96);
 
-      border: 1px solid rgba(249, 168, 212, 0.52);
+      border: 1px solid rgba(186, 230, 253, 0.52);
 
-      color: #fff5f9;
+      color: #f0f9ff;
 
       padding: 10px 14px;
 
@@ -2326,7 +2326,7 @@
 
       font-size: 0.84rem;
 
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), 0 0 20px rgba(244, 114, 182, 0.22);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), 0 0 20px rgba(56, 189, 248, 0.22);
 
       animation: fadeSlide 0.2s ease;
 
@@ -2356,7 +2356,7 @@
 
   <div class="login-gate" id="login-gate">
 
-    <button class="sakura-ring-btn" id="logo-login-btn" onclick="startGoogleLogin()" aria-label="벚꽃 로고 클릭하여 Google 로그인">
+    <button class="sakura-ring-btn" id="logo-login-btn" onclick="startGoogleLogin()" aria-label="눈꽃 로고 클릭하여 Google 로그인">
 
       <div class="ring-cosmic-tilt"></div>
 
@@ -2380,31 +2380,43 @@
 
           <defs>
 
-            <linearGradient id="sakuraPetalGrad" x1="12" y1="10" x2="68" y2="70" gradientUnits="userSpaceOnUse">
+            <linearGradient id="snowGrad" x1="10" y1="10" x2="70" y2="70" gradientUnits="userSpaceOnUse">
 
-              <stop offset="0%" stop-color="#FDF2F8" />
+              <stop offset="0%" stop-color="#FFFFFF" />
 
-              <stop offset="48%" stop-color="#F9A8D4" />
+              <stop offset="50%" stop-color="#BAE6FD" />
 
-              <stop offset="100%" stop-color="#EC4899" />
+              <stop offset="100%" stop-color="#38BDF8" />
 
             </linearGradient>
 
           </defs>
 
-          <path d="M40 10C45.5 16.5 51 22 48 34C44.5 36.5 35.5 36.5 32 34C29 22 34.5 16.5 40 10Z" fill="url(#sakuraPetalGrad)" />
+          <g stroke="url(#snowGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
 
-          <path d="M68.5 30.7C65.8 38.8 64.5 46.2 52.5 48.5C49.2 45.8 46.5 37.2 48 33C57.5 29 63 30.2 68.5 30.7Z" fill="url(#sakuraPetalGrad)" />
+            <line x1="40" y1="10" x2="40" y2="70" />
 
-          <path d="M57.6 64.2C49.5 62.2 42.5 61.5 36 51.5C37.2 47.4 44.2 42.2 48.5 43.2C56.8 50.5 57.2 56.5 57.6 64.2Z" fill="url(#sakuraPetalGrad)" />
+            <line x1="14" y1="25" x2="66" y2="55" />
 
-          <path d="M22.4 64.2C22.8 56.5 23.2 50.5 31.5 43.2C35.8 42.2 42.8 47.4 44 51.5C37.5 61.5 30.5 62.2 22.4 64.2Z" fill="url(#sakuraPetalGrad)" />
+            <line x1="66" y1="25" x2="14" y2="55" />
 
-          <path d="M11.5 30.7C17 30.2 22.5 29 32 33C33.5 37.2 30.8 45.8 27.5 48.5C15.5 46.2 14.2 38.8 11.5 30.7Z" fill="url(#sakuraPetalGrad)" />
+            <path d="M32 18L40 26L48 18" />
 
-          <circle cx="40" cy="41.5" r="5" fill="#BE185D" />
+            <path d="M32 62L40 54L48 62" />
 
-          <circle cx="40" cy="41.5" r="2.4" fill="#FDE68A" />
+            <path d="M21 20L24 31L13 34" />
+
+            <path d="M67 46L56 49L59 60" />
+
+            <path d="M59 20L56 31L67 34" />
+
+            <path d="M13 46L24 49L21 60" />
+
+          </g>
+
+          <circle cx="40" cy="40" r="6" fill="#0284C7" stroke="#E0F2FE" stroke-width="2" />
+
+          <circle cx="40" cy="40" r="2.2" fill="#FFFFFF" />
 
         </svg>
 
@@ -2412,7 +2424,7 @@
 
     </button>
 
-    <div class="gate-hint" id="gate-hint">벚꽃을 클릭하여 Google 로그인</div>
+    <div class="gate-hint" id="gate-hint">눈꽃을 클릭하여 Google 로그인</div>
 
   </div>
 
@@ -3110,7 +3122,7 @@
 
   <script>
 
-    (function initSpaceCanvas() {
+    (function initSnowCanvas() {
 
       const canvas = document.getElementById("space-canvas");
 
@@ -3124,9 +3136,9 @@
 
       let height = 0;
 
-      let stars = [];
+      let flakes = [];
 
-      let dust = [];
+      let sparkles = [];
 
 
 
@@ -3146,49 +3158,47 @@
 
 
 
-        const starCount = Math.min(220, Math.max(90, Math.floor((width * height) / 8500)));
+        const flakeCount = Math.min(180, Math.max(70, Math.floor((width * height) / 9000)));
 
-        const palette = ["#ffffff", "#fbcfe8", "#f9a8d4", "#ddd6fe", "#bae6fd"];
+        const palette = ["#ffffff", "#e0f2fe", "#bae6fd", "#f0f9ff"];
 
-        stars = Array.from({ length: starCount }, () => ({
+        flakes = Array.from({ length: flakeCount }, () => ({
 
           x: Math.random() * width,
 
           y: Math.random() * height,
 
-          r: Math.random() * 1.6 + 0.35,
+          r: Math.random() * 2.8 + 0.8,
 
-          alpha: Math.random() * 0.75 + 0.2,
+          vy: Math.random() * 0.95 + 0.35,
 
-          twinkleSpeed: Math.random() * 0.025 + 0.006,
+          vx: (Math.random() - 0.5) * 0.45,
 
-          phase: Math.random() * Math.PI * 2,
+          driftPhase: Math.random() * Math.PI * 2,
 
-          color: palette[Math.floor(Math.random() * palette.length)],
+          driftSpeed: Math.random() * 0.015 + 0.005,
 
-          cross: Math.random() > 0.88
+          alpha: Math.random() * 0.65 + 0.25,
+
+          color: palette[Math.floor(Math.random() * palette.length)]
 
         }));
 
 
 
-        const dustCount = 26;
+        const sparkleCount = 24;
 
-        dust = Array.from({ length: dustCount }, () => ({
+        sparkles = Array.from({ length: sparkleCount }, () => ({
 
           x: Math.random() * width,
 
           y: Math.random() * height,
 
-          vx: (Math.random() - 0.5) * 0.22,
+          r: Math.random() * 1.8 + 0.7,
 
-          vy: (Math.random() - 0.5) * 0.16 - 0.06,
+          phase: Math.random() * Math.PI * 2,
 
-          size: Math.random() * 2.4 + 1.1,
-
-          alpha: Math.random() * 0.35 + 0.12,
-
-          tint: Math.random() > 0.45 ? "244, 114, 182" : "168, 85, 247"
+          speed: Math.random() * 0.02 + 0.008
 
         }));
 
@@ -3202,31 +3212,29 @@
 
 
 
-        const bandGrad = ctx.createLinearGradient(0, height * 0.85, width, height * 0.12);
+        const aura = ctx.createLinearGradient(0, 0, width, height);
 
-        bandGrad.addColorStop(0, "rgba(139, 92, 246, 0)");
+        aura.addColorStop(0, "rgba(14, 165, 233, 0.04)");
 
-        bandGrad.addColorStop(0.35, "rgba(244, 114, 182, 0.045)");
+        aura.addColorStop(0.5, "rgba(224, 242, 254, 0.03)");
 
-        bandGrad.addColorStop(0.65, "rgba(168, 85, 247, 0.045)");
+        aura.addColorStop(1, "rgba(99, 102, 241, 0.04)");
 
-        bandGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
-
-        ctx.fillStyle = bandGrad;
+        ctx.fillStyle = aura;
 
         ctx.fillRect(0, 0, width, height);
 
 
 
-        for (const s of stars) {
+        for (const s of sparkles) {
 
-          const pulse = 0.55 + 0.45 * Math.sin(now * s.twinkleSpeed + s.phase);
+          const pulse = 0.25 + 0.75 * Math.abs(Math.sin(now * s.speed + s.phase));
 
           ctx.save();
 
-          ctx.globalAlpha = Math.min(1, s.alpha * pulse);
+          ctx.globalAlpha = pulse * 0.75;
 
-          ctx.fillStyle = s.color;
+          ctx.fillStyle = "#e0f2fe";
 
           ctx.beginPath();
 
@@ -3234,65 +3242,51 @@
 
           ctx.fill();
 
-
-
-          if (s.cross && s.r > 1.2) {
-
-            ctx.strokeStyle = s.color;
-
-            ctx.lineWidth = 0.7;
-
-            const arm = s.r * 3.4;
-
-            ctx.beginPath();
-
-            ctx.moveTo(s.x - arm, s.y);
-
-            ctx.lineTo(s.x + arm, s.y);
-
-            ctx.moveTo(s.x, s.y - arm);
-
-            ctx.lineTo(s.x, s.y + arm);
-
-            ctx.stroke();
-
-          }
-
           ctx.restore();
 
         }
 
 
 
-        for (const p of dust) {
+        for (const f of flakes) {
 
-          p.x += p.vx;
+          f.y += f.vy;
 
-          p.y += p.vy;
-
-          if (p.x < -20) p.x = width + 20;
-
-          if (p.x > width + 20) p.x = -20;
-
-          if (p.y < -20) p.y = height + 20;
-
-          if (p.y > height + 20) p.y = -20;
+          f.x += f.vx + Math.sin(now * f.driftSpeed + f.driftPhase) * 0.35;
 
 
 
-          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 4);
+          if (f.y > height + 10) {
 
-          grad.addColorStop(0, `rgba(${p.tint}, ${p.alpha})`);
+            f.y = -10;
 
-          grad.addColorStop(1, `rgba(${p.tint}, 0)`);
+            f.x = Math.random() * width;
 
-          ctx.fillStyle = grad;
+          }
+
+          if (f.x < -10) f.x = width + 10;
+
+          if (f.x > width + 10) f.x = -10;
+
+
+
+          ctx.save();
+
+          ctx.globalAlpha = f.alpha;
+
+          ctx.fillStyle = f.color;
+
+          ctx.shadowColor = "rgba(186, 230, 253, 0.6)";
+
+          ctx.shadowBlur = f.r > 2.2 ? 8 : 3;
 
           ctx.beginPath();
 
-          ctx.arc(p.x, p.y, p.size * 4, 0, Math.PI * 2);
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
 
           ctx.fill();
+
+          ctx.restore();
 
         }
 
@@ -4064,7 +4058,7 @@
 
 
 
-      setGateLoading(false, "벚꽃을 클릭하여 Google 로그인");
+      setGateLoading(false, "눈꽃을 클릭하여 Google 로그인");
 
       gate.style.display = "flex";
 
@@ -5366,7 +5360,7 @@
 
       } catch (err) {
 
-        setGateLoading(false, "벚꽃을 클릭하여 Google 로그인");
+        setGateLoading(false, "눈꽃을 클릭하여 Google 로그인");
 
         if (err?.code === "auth/popup-closed-by-user") {
 
@@ -6996,6 +6990,8 @@
 
     let pendingQueueInterruptTimer = null;
 
+    let nowPlayingSyncTimer = null;
+
     let lastAutoMixVideoId = "";
 
     window.__currentPlayingReqId = null;
@@ -7031,6 +7027,44 @@
     tag.src = "https://www.youtube.com/iframe_api";
 
     document.head.appendChild(tag);
+
+
+
+    function startNowPlayingSyncTimer() {
+
+      if (nowPlayingSyncTimer) return;
+
+      nowPlayingSyncTimer = setInterval(() => {
+
+        if (!isPlayerPlayingState) return;
+
+        const nowEl = document.getElementById("now-playing-title");
+
+        const curTitle = nowEl ? nowEl.textContent.trim() : "";
+
+        if (window.updateNowPlayingOverlay) {
+
+          window.updateNowPlayingOverlay(curTitle === "재생 대기 중" ? "" : curTitle, true);
+
+        }
+
+      }, 1000);
+
+    }
+
+
+
+    function stopNowPlayingSyncTimer() {
+
+      if (nowPlayingSyncTimer) {
+
+        clearInterval(nowPlayingSyncTimer);
+
+        nowPlayingSyncTimer = null;
+
+      }
+
+    }
 
 
 
@@ -7126,6 +7160,18 @@
 
 
 
+            if (isPlayerPlayingState) {
+
+              startNowPlayingSyncTimer();
+
+            } else {
+
+              stopNowPlayingSyncTimer();
+
+            }
+
+
+
             const nowEl = document.getElementById("now-playing-title");
 
             const curTitle = nowEl ? nowEl.textContent.trim() : "";
@@ -7185,6 +7231,8 @@
           },
 
           onError: (e) => {
+
+            stopNowPlayingSyncTimer();
 
             const code = e?.data;
 
@@ -7554,6 +7602,8 @@
 
     window.stopPlayerVideo = function () {
 
+      stopNowPlayingSyncTimer();
+
       clearPendingQueueInterruptTimer();
 
       isPlayingAutoMix = false;
@@ -7602,6 +7652,8 @@
 
         isPlayerPlayingState = true;
 
+        startNowPlayingSyncTimer();
+
         syncPlayPauseButtonUi();
 
         setNowPlayingText(title);
@@ -7648,11 +7700,15 @@
 
         isPlayerPlayingState = false;
 
+        stopNowPlayingSyncTimer();
+
       } else {
 
         playVideo();
 
         isPlayerPlayingState = true;
+
+        startNowPlayingSyncTimer();
 
       }
 
@@ -7716,6 +7772,8 @@
 
       if (!shouldPlayNext) {
 
+        stopNowPlayingSyncTimer();
+
         isPlayingAutoMix = false;
 
         lastAutoMixVideoId = "";
@@ -7773,6 +7831,8 @@
         playAutoMixByVideoId(lastSeedVideoId, "유튜브 추천 믹스", 0);
 
       } else {
+
+        stopNowPlayingSyncTimer();
 
         isPlayingAutoMix = false;
 
