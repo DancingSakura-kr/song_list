@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>대기열 & 룰렛 통합 오버레이 (크리스마스 에디션)</title>
+  <title>대기열 & 룰렛 통합 오버레이 (눈 내리는 테마)</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <style>
@@ -16,7 +16,7 @@
       padding: 0;
       background: transparent;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #fffaf0;
+      color: #f0f9ff;
       overflow: hidden;
     }
 
@@ -27,15 +27,15 @@
       padding: 10px 15px 10px;
       border-radius: 20px;
       background:
-        radial-gradient(circle at 12% 10%, rgba(220, 38, 38, 0.28), transparent 52%),
-        radial-gradient(circle at 90% 88%, rgba(22, 163, 74, 0.26), transparent 55%),
-        radial-gradient(circle at 78% 18%, rgba(251, 191, 36, 0.16), transparent 45%),
-        rgba(8, 22, 16, 0.88);
-      border: 1.5px solid rgba(252, 211, 77, 0.52);
+        radial-gradient(circle at 12% 10%, rgba(125, 211, 252, 0.24), transparent 52%),
+        radial-gradient(circle at 90% 88%, rgba(56, 189, 248, 0.20), transparent 55%),
+        radial-gradient(circle at 78% 18%, rgba(224, 242, 254, 0.16), transparent 45%),
+        rgba(9, 17, 30, 0.88);
+      border: 1.5px solid rgba(186, 230, 253, 0.50);
       box-shadow:
-        0 16px 40px rgba(0, 0, 0, 0.62),
-        0 0 28px rgba(220, 38, 38, 0.22),
-        inset 0 0 22px rgba(254, 243, 199, 0.08);
+        0 16px 40px rgba(2, 8, 23, 0.68),
+        0 0 28px rgba(56, 189, 248, 0.18),
+        inset 0 0 22px rgba(224, 242, 254, 0.08);
       backdrop-filter: blur(14px);
       overflow: hidden;
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
@@ -51,12 +51,12 @@
       background: conic-gradient(
         from 0deg,
         transparent 0deg 65deg,
-        rgba(239, 68, 68, 0.38) 95deg,
-        rgba(251, 191, 36, 0.34) 130deg,
-        rgba(34, 197, 94, 0.34) 165deg,
+        rgba(186, 230, 253, 0.32) 95deg,
+        rgba(240, 249, 255, 0.30) 130deg,
+        rgba(56, 189, 248, 0.28) 165deg,
         transparent 200deg 360deg
       );
-      animation: auroraSweep 11s linear infinite;
+      animation: auroraSweep 12s linear infinite;
       pointer-events: none;
       z-index: 0;
     }
@@ -67,9 +67,9 @@
       inset: 1.5px;
       border-radius: 18.5px;
       background:
-        radial-gradient(circle at 15% 12%, rgba(220, 38, 38, 0.20), transparent 50%),
-        radial-gradient(circle at 86% 84%, rgba(22, 163, 74, 0.20), transparent 52%),
-        rgba(10, 24, 18, 0.91);
+        radial-gradient(circle at 15% 12%, rgba(125, 211, 252, 0.16), transparent 50%),
+        radial-gradient(circle at 86% 84%, rgba(14, 165, 233, 0.14), transparent 52%),
+        rgba(11, 20, 34, 0.91);
       z-index: 0;
       pointer-events: none;
     }
@@ -79,6 +79,7 @@
       to { transform: rotate(360deg); }
     }
 
+    /* 풍성하게 눈 내리는 레이어 */
     .snow-layer {
       position: absolute;
       inset: 0;
@@ -90,62 +91,69 @@
 
     .snowflake {
       position: absolute;
-      top: -10px;
+      top: -12px;
       width: 3px;
       height: 3px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.72);
-      box-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 6px rgba(186, 230, 253, 0.9);
       animation: snowFall linear infinite;
     }
 
-    .snowflake:nth-child(1) { left: 8%; width: 2.5px; height: 2.5px; animation-duration: 7s; animation-delay: 0s; opacity: 0.6; }
-    .snowflake:nth-child(2) { left: 22%; width: 3.5px; height: 3.5px; animation-duration: 9s; animation-delay: 1.4s; opacity: 0.45; }
-    .snowflake:nth-child(3) { left: 37%; width: 2px; height: 2px; animation-duration: 6.5s; animation-delay: 2.1s; opacity: 0.7; }
-    .snowflake:nth-child(4) { left: 54%; width: 3px; height: 3px; animation-duration: 8.5s; animation-delay: 0.6s; opacity: 0.5; }
-    .snowflake:nth-child(5) { left: 68%; width: 2.5px; height: 2.5px; animation-duration: 7.8s; animation-delay: 3s; opacity: 0.65; }
-    .snowflake:nth-child(6) { left: 82%; width: 3.5px; height: 3.5px; animation-duration: 10s; animation-delay: 1.8s; opacity: 0.4; }
-    .snowflake:nth-child(7) { left: 93%; width: 2px; height: 2px; animation-duration: 6.8s; animation-delay: 0.3s; opacity: 0.55; }
-    .snowflake:nth-child(8) { left: 46%; width: 2.5px; height: 2.5px; animation-duration: 8.2s; animation-delay: 4.2s; opacity: 0.5; }
+    .snowflake:nth-child(1)  { left: 5%;  width: 2.5px; height: 2.5px; animation-duration: 6.8s; animation-delay: 0.0s; opacity: 0.65; }
+    .snowflake:nth-child(2)  { left: 13%; width: 4.0px; height: 4.0px; animation-duration: 8.6s; animation-delay: 1.2s; opacity: 0.50; }
+    .snowflake:nth-child(3)  { left: 21%; width: 2.0px; height: 2.0px; animation-duration: 6.2s; animation-delay: 2.4s; opacity: 0.75; }
+    .snowflake:nth-child(4)  { left: 29%; width: 3.5px; height: 3.5px; animation-duration: 9.2s; animation-delay: 0.7s; opacity: 0.55; }
+    .snowflake:nth-child(5)  { left: 37%; width: 2.5px; height: 2.5px; animation-duration: 7.4s; animation-delay: 3.1s; opacity: 0.70; }
+    .snowflake:nth-child(6)  { left: 45%; width: 4.2px; height: 4.2px; animation-duration: 10.2s; animation-delay: 1.6s; opacity: 0.42; }
+    .snowflake:nth-child(7)  { left: 53%; width: 2.2px; height: 2.2px; animation-duration: 6.6s; animation-delay: 0.4s; opacity: 0.60; }
+    .snowflake:nth-child(8)  { left: 61%; width: 3.0px; height: 3.0px; animation-duration: 8.1s; animation-delay: 4.0s; opacity: 0.62; }
+    .snowflake:nth-child(9)  { left: 69%; width: 2.0px; height: 2.0px; animation-duration: 7.0s; animation-delay: 2.0s; opacity: 0.78; }
+    .snowflake:nth-child(10) { left: 77%; width: 3.6px; height: 3.6px; animation-duration: 9.5s; animation-delay: 0.9s; opacity: 0.48; }
+    .snowflake:nth-child(11) { left: 84%; width: 2.8px; height: 2.8px; animation-duration: 7.7s; animation-delay: 3.6s; opacity: 0.66; }
+    .snowflake:nth-child(12) { left: 91%; width: 2.2px; height: 2.2px; animation-duration: 6.4s; animation-delay: 1.8s; opacity: 0.72; }
+    .snowflake:nth-child(13) { left: 48%; width: 3.2px; height: 3.2px; animation-duration: 8.9s; animation-delay: 2.8s; opacity: 0.52; }
+    .snowflake:nth-child(14) { left: 17%; width: 2.8px; height: 2.8px; animation-duration: 7.9s; animation-delay: 4.6s; opacity: 0.58; }
 
     @keyframes snowFall {
-      0% { transform: translateY(-6px) translateX(0px); }
-      50% { transform: translateY(50vh) translateX(6px); }
-      100% { transform: translateY(105vh) translateX(-4px); }
+      0%   { transform: translateY(-8px) translateX(0px); }
+      35%  { transform: translateY(35vh) translateX(8px); }
+      70%  { transform: translateY(72vh) translateX(-6px); }
+      100% { transform: translateY(108vh) translateX(5px); }
     }
 
     .overlay-wrap.is-track-flash {
-      border-color: #fef08a;
+      border-color: #e0f2fe;
       box-shadow:
-        0 18px 44px rgba(0, 0, 0, 0.65),
-        0 0 38px rgba(251, 191, 36, 0.58),
-        0 0 64px rgba(220, 38, 38, 0.38);
+        0 18px 44px rgba(2, 8, 23, 0.70),
+        0 0 38px rgba(125, 211, 252, 0.55),
+        0 0 64px rgba(56, 189, 248, 0.35);
     }
 
     .overlay-wrap.is-roulette-mode {
-      border-color: rgba(253, 224, 71, 0.85);
+      border-color: rgba(186, 230, 253, 0.85);
       box-shadow:
-        0 16px 42px rgba(0, 0, 0, 0.68),
-        0 0 42px rgba(220, 38, 38, 0.36);
+        0 16px 42px rgba(2, 8, 23, 0.72),
+        0 0 42px rgba(56, 189, 248, 0.32);
     }
 
     .overlay-wrap.is-roulette-won {
-      border-color: #fde047;
+      border-color: #e0f2fe;
       animation: wrapWinGlow 1.3s ease-in-out infinite alternate;
     }
 
     @keyframes wrapWinGlow {
       0% {
         box-shadow:
-          0 16px 44px rgba(0, 0, 0, 0.68),
-          0 0 34px rgba(220, 38, 38, 0.55),
-          0 0 60px rgba(251, 191, 36, 0.35);
+          0 16px 44px rgba(2, 8, 23, 0.70),
+          0 0 34px rgba(56, 189, 248, 0.48),
+          0 0 60px rgba(186, 230, 253, 0.32);
       }
       100% {
         box-shadow:
-          0 18px 48px rgba(0, 0, 0, 0.72),
-          0 0 48px rgba(253, 224, 71, 0.82),
-          0 0 78px rgba(22, 163, 74, 0.45);
+          0 18px 48px rgba(2, 8, 23, 0.74),
+          0 0 48px rgba(224, 242, 254, 0.72),
+          0 0 78px rgba(56, 189, 248, 0.45);
       }
     }
 
@@ -184,29 +192,29 @@
       font-size: 0.66rem;
       font-weight: 800;
       letter-spacing: 0.10em;
-      color: #fde68a;
-      text-shadow: 0 0 12px rgba(251, 191, 36, 0.55);
+      color: #bae6fd;
+      text-shadow: 0 0 12px rgba(125, 211, 252, 0.50);
     }
 
     .live-disc {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #fca5a5, #dc2626);
-      box-shadow: 0 0 10px #ef4444, 0 0 18px #f59e0b;
+      background: linear-gradient(135deg, #e0f2fe, #38bdf8);
+      box-shadow: 0 0 10px #7dd3fc, 0 0 18px #38bdf8;
       animation: discPulse 1.6s ease-in-out infinite;
     }
 
     .overlay-wrap.is-paused .live-disc,
     .overlay-wrap.is-idle .live-disc {
       animation: none !important;
-      opacity: 0.4;
+      opacity: 0.35;
       box-shadow: none;
     }
 
     @keyframes discPulse {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.25); opacity: 0.7; }
+      50% { transform: scale(1.25); opacity: 0.68; }
     }
 
     .eq-bars {
@@ -216,15 +224,15 @@
       height: 13px;
       padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(251, 191, 36, 0.12);
-      border: 1px solid rgba(252, 211, 77, 0.34);
+      background: rgba(186, 230, 253, 0.10);
+      border: 1px solid rgba(186, 230, 253, 0.30);
     }
 
     .eq-bar {
       width: 3px;
       height: 4px;
       border-radius: 999px;
-      background: linear-gradient(180deg, #fef08a, #ef4444, #22c55e);
+      background: linear-gradient(180deg, #f8fafc, #7dd3fc, #0284c7);
       transition: height 0.07s linear, opacity 0.18s ease;
       will-change: height;
     }
@@ -232,7 +240,7 @@
     .overlay-wrap.is-paused .eq-bar,
     .overlay-wrap.is-idle .eq-bar {
       height: 4px !important;
-      opacity: 0.4 !important;
+      opacity: 0.38 !important;
     }
 
     /* LP판 + (제목카드 & 재생바) 영역 */
@@ -261,23 +269,23 @@
       background:
         repeating-radial-gradient(
           circle at center,
-          rgba(255, 255, 255, 0.08) 0px,
-          rgba(255, 255, 255, 0.08) 1px,
-          rgba(12, 24, 18, 0.96) 1.5px,
-          rgba(24, 14, 16, 0.96) 3.4px
+          rgba(224, 242, 254, 0.08) 0px,
+          rgba(224, 242, 254, 0.08) 1px,
+          rgba(12, 22, 38, 0.96) 1.5px,
+          rgba(18, 30, 48, 0.96) 3.4px
         ),
         conic-gradient(
           from 35deg,
-          rgba(239, 68, 68, 0.34),
+          rgba(125, 211, 252, 0.30),
           transparent 70deg,
-          rgba(251, 191, 36, 0.30) 170deg,
+          rgba(240, 249, 255, 0.28) 170deg,
           transparent 260deg,
-          rgba(34, 197, 94, 0.28) 360deg
+          rgba(56, 189, 248, 0.26) 360deg
         );
-      border: 1.5px solid rgba(252, 211, 77, 0.72);
+      border: 1.5px solid rgba(186, 230, 253, 0.72);
       box-shadow:
-        0 0 16px rgba(251, 191, 36, 0.32),
-        inset 0 0 10px rgba(0, 0, 0, 0.78);
+        0 0 16px rgba(125, 211, 252, 0.28),
+        inset 0 0 10px rgba(2, 8, 23, 0.78);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -293,7 +301,7 @@
 
     .overlay-wrap.is-idle .vinyl-disc {
       animation: none !important;
-      opacity: 0.7;
+      opacity: 0.70;
     }
 
     .vinyl-label {
@@ -302,9 +310,9 @@
       height: 38px;
       border-radius: 50%;
       overflow: hidden;
-      background: radial-gradient(circle at 35% 30%, #991b1b, #450a0a 78%);
-      border: 1.5px solid rgba(254, 240, 138, 0.88);
-      box-shadow: 0 0 10px rgba(251, 191, 36, 0.45), inset 0 0 6px rgba(0, 0, 0, 0.68);
+      background: radial-gradient(circle at 35% 30%, #0369a1, #0c192c 78%);
+      border: 1.5px solid rgba(224, 242, 254, 0.88);
+      box-shadow: 0 0 10px rgba(125, 211, 252, 0.42), inset 0 0 6px rgba(2, 8, 23, 0.68);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -314,7 +322,7 @@
       width: 25px;
       height: 25px;
       display: block;
-      filter: drop-shadow(0 0 3px rgba(254, 240, 138, 0.8));
+      filter: drop-shadow(0 0 3px rgba(224, 242, 254, 0.9));
     }
 
     .tone-arm {
@@ -324,8 +332,8 @@
       width: 24px;
       height: 3.5px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #fef08a, #f59e0b);
-      box-shadow: 0 0 8px rgba(251, 191, 36, 0.68);
+      background: linear-gradient(90deg, #f8fafc, #7dd3fc);
+      box-shadow: 0 0 8px rgba(125, 211, 252, 0.65);
       transform-origin: right center;
       transform: rotate(36deg);
       transition: transform 0.35s ease;
@@ -360,9 +368,9 @@
       min-height: 0;
       padding: 0 12px;
       border-radius: 12px;
-      background: linear-gradient(120deg, rgba(185, 28, 28, 0.24), rgba(21, 128, 61, 0.18), rgba(14, 28, 21, 0.88));
-      border: 1px solid rgba(252, 211, 77, 0.38);
-      box-shadow: inset 0 0 16px rgba(251, 191, 36, 0.08);
+      background: linear-gradient(120deg, rgba(56, 189, 248, 0.16), rgba(186, 230, 253, 0.10), rgba(15, 27, 46, 0.88));
+      border: 1px solid rgba(186, 230, 253, 0.34);
+      box-shadow: inset 0 0 16px rgba(125, 211, 252, 0.08);
       display: flex;
       align-items: center;
       overflow: hidden;
@@ -381,8 +389,8 @@
       font-size: 0.94rem;
       font-weight: 800;
       line-height: 1.25;
-      color: #fffbeb;
-      text-shadow: 0 0 14px rgba(251, 191, 36, 0.38);
+      color: #f8fafc;
+      text-shadow: 0 0 14px rgba(125, 211, 252, 0.35);
       white-space: nowrap;
       will-change: transform, opacity;
     }
@@ -405,8 +413,8 @@
     }
 
     @keyframes trackFadeIn {
-      0% { opacity: 0.25; color: #fef08a; }
-      100% { opacity: 1; color: #fffbeb; }
+      0% { opacity: 0.25; color: #bae6fd; }
+      100% { opacity: 1; color: #f8fafc; }
     }
 
     .progress-wrap {
@@ -420,7 +428,7 @@
       height: 5px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.10);
-      border: 1px solid rgba(252, 211, 77, 0.26);
+      border: 1px solid rgba(186, 230, 253, 0.24);
       overflow: hidden;
     }
 
@@ -428,8 +436,8 @@
       width: 0%;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #dc2626, #fbbf24, #22c55e);
-      box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
+      background: linear-gradient(90deg, #0284c7, #7dd3fc, #f8fafc);
+      box-shadow: 0 0 10px rgba(125, 211, 252, 0.65);
       transition: width 0.12s linear;
       will-change: width;
     }
@@ -441,7 +449,7 @@
       margin-top: 2px;
       font-size: 0.60rem;
       font-weight: 600;
-      color: #fde68a;
+      color: #bae6fd;
       opacity: 0.88;
       line-height: 1.1;
       font-variant-numeric: tabular-nums;
@@ -455,7 +463,7 @@
       font-size: 0.64rem;
       font-weight: 700;
       letter-spacing: 0.06em;
-      color: #bbf7d0;
+      color: #e0f2fe;
       margin-bottom: 3px;
       line-height: 1.15;
     }
@@ -483,9 +491,9 @@
       padding: 0 9px;
       border-radius: 7px;
       background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(252, 211, 77, 0.16);
+      border: 1px solid rgba(186, 230, 253, 0.16);
       font-size: 0.74rem;
-      color: #fffaf0;
+      color: #f0f9ff;
       white-space: nowrap;
       overflow: hidden;
       transition: transform 0.2s ease, opacity 0.2s ease;
@@ -505,8 +513,8 @@
     }
 
     li:first-child {
-      background: rgba(220, 38, 38, 0.16);
-      border-color: rgba(252, 211, 77, 0.42);
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(186, 230, 253, 0.42);
     }
 
     .badge {
@@ -519,27 +527,27 @@
     }
 
     .badge-bgm {
-      background: rgba(220, 38, 38, 0.26);
-      color: #fecaca;
-      border: 1px solid rgba(248, 113, 113, 0.52);
-      box-shadow: 0 0 10px rgba(220, 38, 38, 0.22);
+      background: rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+      border: 1px solid rgba(125, 211, 252, 0.52);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.18);
     }
 
     .badge-live {
-      background: rgba(22, 163, 74, 0.26);
-      color: #bbf7d0;
-      border: 1px solid rgba(74, 222, 128, 0.52);
-      box-shadow: 0 0 10px rgba(22, 163, 74, 0.22);
+      background: rgba(224, 242, 254, 0.18);
+      color: #f8fafc;
+      border: 1px solid rgba(224, 242, 254, 0.48);
+      box-shadow: 0 0 10px rgba(224, 242, 254, 0.16);
     }
 
     .empty {
       justify-content: center;
       font-size: 0.72rem;
-      color: #d1fae5;
-      opacity: 0.78;
+      color: #cbd5e1;
+      opacity: 0.80;
       background: rgba(255, 255, 255, 0.02);
       border-style: dashed;
-      border-color: rgba(252, 211, 77, 0.25);
+      border-color: rgba(186, 230, 253, 0.24);
     }
 
     .roulette-header {
@@ -554,14 +562,14 @@
       font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.08em;
-      color: #fde68a;
-      text-shadow: 0 0 14px rgba(251, 191, 36, 0.62);
+      color: #bae6fd;
+      text-shadow: 0 0 14px rgba(125, 211, 252, 0.58);
       transition: transform 0.25s ease, color 0.25s ease, text-shadow 0.25s ease;
     }
 
     .roulette-badge.is-won-badge {
-      color: #fef08a;
-      text-shadow: 0 0 14px rgba(250, 204, 21, 0.8), 0 0 24px rgba(220, 38, 38, 0.75);
+      color: #f8fafc;
+      text-shadow: 0 0 14px rgba(186, 230, 253, 0.85), 0 0 24px rgba(56, 189, 248, 0.72);
       animation: badgeCelebration 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
@@ -573,7 +581,7 @@
 
     .roulette-sub {
       font-size: 0.7rem;
-      color: #bbf7d0;
+      color: #e0f2fe;
       font-weight: 700;
     }
 
@@ -583,9 +591,9 @@
       min-height: 0;
       padding: 10px 12px;
       border-radius: 13px;
-      background: radial-gradient(circle at 50% 35%, rgba(185, 28, 28, 0.30), rgba(10, 28, 20, 0.96) 82%);
-      border: 1.5px solid rgba(252, 211, 77, 0.52);
-      box-shadow: inset 0 0 20px rgba(22, 163, 74, 0.20);
+      background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.24), rgba(10, 20, 36, 0.96) 82%);
+      border: 1.5px solid rgba(186, 230, 253, 0.50);
+      box-shadow: inset 0 0 20px rgba(125, 211, 252, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -595,13 +603,13 @@
     }
 
     .roulette-box.is-won {
-      border-color: #fde047;
+      border-color: #e0f2fe;
       background:
-        radial-gradient(circle at 50% 30%, rgba(254, 240, 138, 0.30), rgba(220, 38, 38, 0.28) 48%, rgba(12, 34, 22, 0.96) 88%);
+        radial-gradient(circle at 50% 30%, rgba(224, 242, 254, 0.28), rgba(56, 189, 248, 0.24) 48%, rgba(11, 24, 42, 0.96) 88%);
       box-shadow:
-        0 0 28px rgba(251, 191, 36, 0.55),
-        0 0 46px rgba(220, 38, 38, 0.35),
-        inset 0 0 24px rgba(254, 240, 138, 0.22);
+        0 0 28px rgba(125, 211, 252, 0.52),
+        0 0 46px rgba(56, 189, 248, 0.34),
+        inset 0 0 24px rgba(224, 242, 254, 0.22);
       animation: winBoxFlash 0.85s ease-out forwards;
     }
 
@@ -630,7 +638,7 @@
       text-align: center;
       font-size: 0.94rem;
       font-weight: 700;
-      color: rgba(254, 240, 138, 0.38);
+      color: rgba(186, 230, 253, 0.38);
       pointer-events: none;
       white-space: nowrap;
       overflow: hidden;
@@ -654,7 +662,7 @@
       display: inline-block;
       font-size: 0.98rem;
       font-weight: 800;
-      color: #fffbeb;
+      color: #f8fafc;
       white-space: nowrap;
       will-change: transform, opacity, filter;
     }
@@ -665,16 +673,16 @@
       background: linear-gradient(
         110deg,
         #ffffff 0%,
-        #fecaca 28%,
-        #fef08a 50%,
-        #bbf7d0 72%,
+        #bae6fd 28%,
+        #f8fafc 50%,
+        #7dd3fc 72%,
         #ffffff 100%
       );
       background-size: 220% 100%;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.72));
+      filter: drop-shadow(0 0 12px rgba(125, 211, 252, 0.72));
       animation: winTitlePop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards, winShimmer 2.2s linear 0.35s infinite;
     }
 
@@ -707,13 +715,13 @@
       display: inline-block;
       font-size: 0.76rem;
       font-weight: 700;
-      color: #fde68a;
+      color: #bae6fd;
       white-space: nowrap;
     }
 
     .roulette-footer.is-won-footer {
-      color: #fef08a;
-      text-shadow: 0 0 10px rgba(250, 204, 21, 0.50);
+      color: #f8fafc;
+      text-shadow: 0 0 10px rgba(125, 211, 252, 0.55);
     }
   </style>
 </head>
@@ -728,13 +736,19 @@
       <span class="snowflake"></span>
       <span class="snowflake"></span>
       <span class="snowflake"></span>
+      <span class="snowflake"></span>
+      <span class="snowflake"></span>
+      <span class="snowflake"></span>
+      <span class="snowflake"></span>
+      <span class="snowflake"></span>
+      <span class="snowflake"></span>
     </div>
 
     <div class="view-panel" id="queue-panel">
       <div class="now-header">
         <div class="now-label-group">
           <span class="live-disc"></span>
-          <span>🎄 NOW PLAYING</span>
+          <span>❄️ NOW PLAYING</span>
         </div>
         <div class="eq-bars" id="eq-bars" aria-hidden="true">
           <span class="eq-bar"></span>
@@ -750,11 +764,11 @@
           <div class="vinyl-disc">
             <div class="vinyl-label">
               <svg class="snowflake-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-                <g transform="translate(32, 32)" stroke="#fef08a" stroke-width="3.5" stroke-linecap="round">
+                <g transform="translate(32, 32)" stroke="#e0f2fe" stroke-width="3.5" stroke-linecap="round">
                   <line x1="0" y1="-22" x2="0" y2="22" />
                   <line x1="-19" y1="-11" x2="19" y2="11" />
                   <line x1="-19" y1="11" x2="19" y2="-11" />
-                  <circle cx="0" cy="0" r="5" fill="#fef08a" stroke="none" />
+                  <circle cx="0" cy="0" r="5" fill="#e0f2fe" stroke="none" />
                 </g>
               </svg>
             </div>
@@ -781,8 +795,8 @@
       </div>
 
       <div class="queue-title">
-        <span>❄️ NEXT QUEUE</span>
-        <span id="queue-count-label" style="color:#fde68a;">0곡</span>
+        <span>🌨️ NEXT QUEUE</span>
+        <span id="queue-count-label" style="color:#bae6fd;">0곡</span>
       </div>
       <ul id="queue-list">
         <li class="empty">대기 중인 곡이 없습니다.</li>
@@ -791,7 +805,7 @@
 
     <div class="view-panel is-hidden" id="roulette-panel">
       <div class="roulette-header">
-        <span class="roulette-badge" id="roulette-badge">🎁 CHRISTMAS ROULETTE</span>
+        <span class="roulette-badge" id="roulette-badge">❄️ WINTER ROULETTE</span>
         <span class="roulette-sub" id="roulette-sub">추첨 중...</span>
       </div>
       <div class="roulette-box" id="roulette-box">
@@ -964,7 +978,7 @@
       if (!playbackState.active || !playbackState.playing) {
         eqBarEls.forEach((bar) => {
           bar.style.height = "4px";
-          bar.style.opacity = "0.4";
+          bar.style.opacity = "0.38";
         });
         return;
       }
@@ -1174,7 +1188,7 @@
 
       const cx = width * 0.5;
       const cy = height * 0.5;
-      const colors = ["#ef4444", "#22c55e", "#fef08a", "#fbbf24", "#ffffff", "#fca5a5"];
+      const colors = ["#ffffff", "#e0f2fe", "#bae6fd", "#7dd3fc", "#38bdf8", "#cbd5e1"];
 
       const particles = Array.from({ length: 42 }, (_, idx) => {
         const angle = (Math.PI * 2 * idx) / 42 + (Math.random() - 0.5) * 0.25;
@@ -1240,7 +1254,7 @@
           if (curAlpha > 0.01) {
             ctx.save();
             ctx.globalAlpha = curAlpha;
-            ctx.strokeStyle = "#fde68a";
+            ctx.strokeStyle = "#bae6fd";
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.arc(cx, cy, curR, 0, Math.PI * 2);
@@ -1358,7 +1372,7 @@
       footer.classList.remove("is-won-footer");
       mainEl.classList.remove("is-scrolling");
       footer.classList.remove("is-scrolling");
-      badge.textContent = "🎁 CHRISTMAS ROULETTE";
+      badge.textContent = "❄️ WINTER ROULETTE";
       sub.textContent = "추첨 중...";
       footer.textContent = "랜덤 선곡을 고르는 중입니다";
 
@@ -1438,9 +1452,9 @@
         box.classList.add("is-won");
         badge.classList.add("is-won-badge");
         footer.classList.add("is-won-footer");
-        badge.textContent = "🎄 당첨 확정 🎄";
+        badge.textContent = "❄️ 당첨 확정 ❄️";
         sub.textContent = "선곡 완료!";
-        footer.textContent = `🎁 ${winner}`;
+        footer.textContent = `🌨️ ${winner}`;
 
         startWinCelebrationCanvas();
 
