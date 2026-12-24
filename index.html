@@ -8,27 +8,28 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <style>
     :root {
-      --bg: #06040b;
-      --bg-glow-1: rgba(244, 114, 182, 0.24);
-      --bg-glow-2: rgba(139, 92, 246, 0.20);
-      --bg-glow-3: rgba(56, 189, 248, 0.10);
+      --bg: #050811;
+      --bg-glow-1: rgba(186, 230, 253, 0.16);
+      --bg-glow-2: rgba(56, 189, 248, 0.14);
+      --bg-glow-3: rgba(244, 114, 182, 0.10);
+      --frost: #e0f2fe;
+      --frost-bright: #ffffff;
+      --frost-accent: #7dd3fc;
       --sakura: #f472b6;
       --sakura-bright: #fbcfe8;
-      --sakura-deep: #db2777;
-      --sakura-soft: rgba(244, 114, 182, 0.18);
-      --card: rgba(18, 12, 26, 0.80);
-      --card-2: rgba(31, 20, 42, 0.88);
-      --card-hover: rgba(45, 29, 60, 0.94);
-      --accent: #ec4899;
+      --card: rgba(13, 20, 36, 0.84);
+      --card-2: rgba(21, 31, 54, 0.90);
+      --card-hover: rgba(31, 44, 74, 0.96);
+      --accent: #38bdf8;
       --danger: #ef4444;
       --ok: #10b981;
       --warn: #f59e0b;
       --yt: #ff0033;
       --purple: #a855f7;
-      --text: #fff5f9;
-      --sub: #cbb3c7;
-      --border: rgba(244, 114, 182, 0.22);
-      --border-strong: rgba(249, 168, 212, 0.50);
+      --text: #f0f9ff;
+      --sub: #bae6fd;
+      --border: rgba(186, 230, 253, 0.22);
+      --border-strong: rgba(224, 242, 254, 0.52);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -39,10 +40,9 @@
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
       background-image:
-        radial-gradient(ellipse 72% 55% at 50% 48%, var(--bg-glow-1), transparent 62%),
+        radial-gradient(ellipse 72% 55% at 50% 45%, var(--bg-glow-1), transparent 62%),
         radial-gradient(ellipse 65% 50% at 18% 20%, var(--bg-glow-2), transparent 60%),
-        radial-gradient(ellipse 60% 55% at 84% 78%, rgba(219, 39, 119, 0.18), transparent 62%),
-        radial-gradient(circle at 76% 24%, var(--bg-glow-3), transparent 45%);
+        radial-gradient(ellipse 60% 55% at 84% 78%, var(--bg-glow-3), transparent 62%);
       color: var(--text);
       display: flex;
       justify-content: center;
@@ -50,133 +50,92 @@
       overflow-x: hidden;
     }
 
-    /* 겨울 테마 백장미 개화 로딩 오버레이 */
-    .winter-rose-loader {
+    /* 아스키코드 백장미 개화 로딩 오버레이 */
+    .ascii-rose-loader {
       position: fixed;
       inset: 0;
-      z-index: 9800;
+      z-index: 9900;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
+      gap: 14px;
+      padding: 24px;
       background:
-        radial-gradient(circle at 50% 46%, rgba(186, 230, 253, 0.20), transparent 42%),
-        radial-gradient(circle at 22% 24%, rgba(56, 189, 248, 0.16), transparent 55%),
-        radial-gradient(circle at 80% 78%, rgba(224, 242, 254, 0.14), transparent 55%),
-        linear-gradient(180deg, #050914 0%, #071122 55%, #040711 100%);
+        radial-gradient(circle at 50% 48%, rgba(186, 230, 253, 0.16), transparent 48%),
+        linear-gradient(180deg, #040812 0%, #071326 55%, #03060e 100%);
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s;
+      transition: opacity 0.45s ease, visibility 0.45s;
     }
-    .winter-rose-loader.is-active {
+    .ascii-rose-loader.is-active {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
     }
-    .winter-rose-loader.is-fading {
+    .ascii-rose-loader.is-fading {
       opacity: 0;
-      transform: scale(1.06);
-      transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.55s;
+      transform: scale(1.04);
+      transition: opacity 0.5s ease, transform 0.55s ease, visibility 0.5s;
     }
 
-    .winter-rose-canvas {
-      position: absolute;
+    .ascii-snow-bg {
+      position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.15;
+      color: rgba(186, 230, 253, 0.22);
+      white-space: pre;
+      overflow: hidden;
       pointer-events: none;
+      user-select: none;
     }
 
-    .winter-rose-stage {
+    .ascii-rose-stage {
       position: relative;
       z-index: 2;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
-      padding: 16px 24px;
-    }
-
-    .winter-rose-svg {
-      width: min(320px, 74vw);
-      height: auto;
-      overflow: visible;
-      filter: drop-shadow(0 0 28px rgba(186, 230, 253, 0.42)) drop-shadow(0 0 60px rgba(125, 211, 252, 0.22));
-    }
-
-    .rose-layer {
-      transform-origin: 150px 150px;
-      opacity: 0;
-      transform: scale(0.22) rotate(-18deg);
-    }
-    .winter-rose-loader.is-active .rose-layer-1 {
-      animation: roseBloomOut 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
-    }
-    .winter-rose-loader.is-active .rose-layer-2 {
-      animation: roseBloomOut 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.34s forwards;
-    }
-    .winter-rose-loader.is-active .rose-layer-3 {
-      animation: roseBloomOut 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.56s forwards;
-    }
-    .winter-rose-loader.is-active .rose-layer-4 {
-      animation: roseBloomOut 1.0s cubic-bezier(0.16, 1, 0.3, 1) 0.78s forwards;
-    }
-    .winter-rose-loader.is-active .rose-core {
-      transform-origin: 150px 150px;
-      opacity: 0;
-      transform: scale(0.1);
-      animation: roseCorePop 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.92s forwards;
-    }
-
-    @keyframes roseBloomOut {
-      0% { opacity: 0; transform: scale(0.22) rotate(-20deg); }
-      55% { opacity: 0.95; }
-      100% { opacity: 1; transform: scale(1) rotate(0deg); }
-    }
-    @keyframes roseCorePop {
-      0% { opacity: 0; transform: scale(0.1); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-
-    .winter-theme-text {
+      gap: 10px;
       text-align: center;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      font-size: 0.78rem;
-      font-weight: 700;
+    }
+
+    .ascii-header-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      letter-spacing: 0.16em;
       color: #bae6fd;
-      text-shadow: 0 0 18px rgba(125, 211, 252, 0.65);
-      opacity: 0;
-      transform: translateY(8px);
-      animation: winterTextReveal 0.9s ease 0.15s forwards;
+      text-shadow: 0 0 14px rgba(125, 211, 252, 0.55);
     }
 
-    .winter-title-text {
-      text-align: center;
-      font-size: clamp(1.25rem, 3vw, 1.8rem);
-      font-weight: 800;
+    .ascii-rose-art {
+      margin: 0;
+      padding: 16px 22px;
+      border-radius: 14px;
+      border: 1px solid rgba(186, 230, 253, 0.28);
+      background: rgba(4, 10, 22, 0.78);
+      box-shadow: 0 0 40px rgba(125, 211, 252, 0.18), inset 0 0 24px rgba(224, 242, 254, 0.08);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: clamp(9px, 1.55vw, 14px);
+      line-height: 1.08;
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(224, 242, 254, 0.75), 0 0 24px rgba(125, 211, 252, 0.4);
+      white-space: pre;
+      text-align: left;
+      min-width: 320px;
+      min-height: 250px;
+    }
+
+    .ascii-status-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      color: #e0f2fe;
       letter-spacing: 0.04em;
-      background: linear-gradient(120deg, #ffffff 0%, #e0f2fe 45%, #fbcfe8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 22px rgba(186, 230, 253, 0.38));
-      opacity: 0;
-      transform: translateY(10px);
-      animation: winterTextReveal 1s ease 0.35s forwards;
-    }
-
-    .winter-sub-text {
-      font-size: 0.86rem;
-      color: #cbd5e1;
-      letter-spacing: 0.02em;
-      opacity: 0;
-      animation: winterTextReveal 0.9s ease 0.65s forwards;
-    }
-
-    @keyframes winterTextReveal {
-      to { opacity: 1; transform: translateY(0); }
     }
 
     .space-canvas {
@@ -193,8 +152,7 @@
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background:
-        radial-gradient(circle at 50% 50%, transparent 45%, rgba(3, 2, 7, 0.72) 100%);
+      background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(3, 2, 7, 0.72) 100%);
     }
 
     .made-by-badge {
@@ -205,20 +163,11 @@
       pointer-events: none;
       font-size: 0.75rem;
       font-weight: 600;
-      letter-spacing: 0.03em;
-      color: rgba(251, 207, 232, 0.56);
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75), 0 0 14px rgba(244, 114, 182, 0.18);
+      color: rgba(224, 242, 254, 0.62);
       user-select: none;
     }
 
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(244, 114, 182, 0.30);
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(249, 168, 212, 0.55); }
-
+    /* 로그인 게이트 (겨울 텍스트 + 버튼 형태, 벚꽃 링 제거) */
     .login-gate {
       position: fixed;
       inset: 0;
@@ -227,364 +176,99 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 14px;
       padding: 24px;
-      background:
-        radial-gradient(circle at 50% 48%, rgba(244, 114, 182, 0.20), transparent 36%),
-        radial-gradient(circle at 24% 28%, rgba(139, 92, 246, 0.14), transparent 52%),
-        radial-gradient(circle at 78% 72%, rgba(56, 189, 248, 0.08), transparent 50%),
-        rgba(5, 3, 10, 0.55);
-      opacity: 1;
-      transform: scale(1);
-      transition:
-        opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-        visibility 0.45s;
+      background: rgba(5, 9, 18, 0.72);
     }
-    .login-gate.is-hidden {
-      display: none;
-      opacity: 0;
-      transform: scale(1.25);
-      visibility: hidden;
-      pointer-events: none;
-    }
+    .login-gate.is-hidden { display: none; }
 
-    .sakura-ring-btn {
-      position: relative;
-      width: 280px;
-      height: 280px;
-      border-radius: 50%;
-      border: none;
-      background: transparent;
-      padding: 0;
-      cursor: pointer;
+    .winter-login-box {
+      padding: 28px 34px;
+      border-radius: 18px;
+      border: 1px solid var(--border-strong);
+      background: rgba(10, 18, 34, 0.88);
+      box-shadow: 0 0 40px rgba(125, 211, 252, 0.16);
+      text-align: center;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .sakura-ring-btn:hover:not(:disabled) { transform: scale(1.04); }
-    .sakura-ring-btn:active:not(:disabled) { transform: scale(0.97); }
-
-    .ring-cosmic-tilt {
-      position: absolute;
-      width: 310px;
-      height: 124px;
-      border-radius: 50%;
-      border: 1px solid rgba(251, 207, 232, 0.24);
-      box-shadow: 0 0 24px rgba(168, 85, 247, 0.18), inset 0 0 18px rgba(244, 114, 182, 0.12);
-      transform: rotate(-22deg);
-      pointer-events: none;
-    }
-    .ring-cosmic-tilt::after {
-      content: "";
-      position: absolute;
-      top: -3.5px;
-      left: 26%;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #e0f2fe;
-      box-shadow: 0 0 12px #bae6fd, 0 0 24px var(--sakura);
-      animation: orbitTiltDot 9s linear infinite;
+      gap: 14px;
     }
 
-    .ring-outer-nodes {
-      position: absolute;
-      inset: 6px;
-      border-radius: 50%;
-      border: 1px solid rgba(249, 168, 212, 0.28);
-      box-shadow: 0 0 44px rgba(244, 114, 182, 0.24);
-      pointer-events: none;
-      animation: ringSpinCW 22s linear infinite;
-    }
-    .ring-outer-nodes span {
-      position: absolute;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--sakura-bright);
-      box-shadow: 0 0 12px var(--sakura-bright), 0 0 24px var(--sakura);
-    }
-    .ring-outer-nodes span:nth-child(1) { top: -4.5px; left: 50%; margin-left: -4.5px; }
-    .ring-outer-nodes span:nth-child(2) { bottom: -4.5px; left: 50%; margin-left: -4.5px; background: var(--sakura); }
-    .ring-outer-nodes span:nth-child(3) { left: -4.5px; top: 50%; margin-top: -4.5px; background: #c084fc; }
-    .ring-outer-nodes span:nth-child(4) { right: -4.5px; top: 50%; margin-top: -4.5px; }
-
-    .ring-arc-cw {
-      position: absolute;
-      inset: 22px;
-      border-radius: 50%;
-      border: 2.5px solid transparent;
-      border-top-color: var(--sakura-bright);
-      border-right-color: var(--sakura);
-      border-bottom-color: rgba(192, 132, 252, 0.42);
-      box-shadow: 0 0 28px rgba(244, 114, 182, 0.24), inset 0 0 20px rgba(244, 114, 182, 0.10);
-      pointer-events: none;
-      animation: ringSpinCW 7.5s linear infinite;
+    .winter-login-ascii {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.1;
+      color: #e0f2fe;
+      white-space: pre;
     }
 
-    .ring-arc-ccw {
-      position: absolute;
-      inset: 40px;
-      border-radius: 50%;
-      border: 2px dashed rgba(251, 207, 232, 0.68);
-      box-shadow: 0 0 24px rgba(219, 39, 119, 0.24);
-      pointer-events: none;
-      animation: ringSpinCCW 11s linear infinite;
-    }
-
-    .ring-ticks {
-      position: absolute;
-      inset: 58px;
-      border-radius: 50%;
-      background: repeating-conic-gradient(
-        from 0deg,
-        rgba(251, 207, 232, 0.72) 0deg 1.8deg,
-        transparent 1.8deg 10deg
-      );
-      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
-      mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
-      opacity: 0.78;
-      pointer-events: none;
-      animation: ringSpinCW 28s linear infinite;
-    }
-
-    .sakura-core {
+    .wrap {
       position: relative;
       z-index: 2;
-      width: 112px;
-      height: 112px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(251, 207, 232, 0.75);
-      background:
-        radial-gradient(circle at 36% 30%, rgba(251, 207, 232, 0.28), rgba(22, 10, 32, 0.95) 74%);
-      box-shadow:
-        0 0 46px rgba(244, 114, 182, 0.48),
-        0 0 92px rgba(168, 85, 247, 0.26),
-        inset 0 0 22px rgba(249, 168, 212, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+      width: 100%;
+      max-width: 1400px;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
     }
-    .sakura-ring-btn:hover:not(:disabled) .sakura-core {
-      transform: scale(1.06);
-      box-shadow:
-        0 0 60px rgba(249, 168, 212, 0.70),
-        0 0 110px rgba(244, 114, 182, 0.44),
-        inset 0 0 30px rgba(251, 207, 232, 0.38);
-    }
+    .wrap.is-visible { display: flex; }
 
-    .sakura-svg { transform: scale(1); transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1); }
-    .sakura-ring-btn:hover:not(:disabled) .sakura-svg { transform: scale(1.06); }
-
-    .hud-pulse-wave {
-      position: absolute;
-      width: 112px;
-      height: 112px;
-      border-radius: 50%;
-      border: 1.5px solid var(--sakura-bright);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .login-gate.is-loading .ring-outer-nodes { animation-duration: 4.5s; border-color: rgba(251, 207, 232, 0.65); }
-    .login-gate.is-loading .ring-arc-cw { animation-duration: 1.8s; border-top-color: #ffffff; border-right-color: var(--sakura-bright); }
-    .login-gate.is-loading .ring-arc-ccw { animation-duration: 2.4s; border-color: rgba(251, 207, 232, 0.9); }
-    .login-gate.is-loading .sakura-core { transform: scale(1.12); box-shadow: 0 0 70px rgba(249, 168, 212, 0.8), 0 0 115px rgba(244, 114, 182, 0.48), inset 0 0 34px rgba(251, 207, 232, 0.45); }
-    .login-gate.is-loading .sakura-svg { transform: scale(1.08); }
-    .login-gate.is-loading .hud-pulse-wave { animation: sakuraWave 1.1s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
-
-    .login-gate.is-success-zoom { opacity: 0; transform: scale(1.75); visibility: hidden; pointer-events: none; }
-
-    @keyframes ringSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes ringSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-    @keyframes orbitTiltDot { from { transform: rotate(0deg) translateX(0); } to { transform: rotate(360deg) translateX(0); } }
-    @keyframes sakuraWave { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(2.35); opacity: 0; } }
-
-    .gate-hint { margin-top: 20px; font-size: 0.86rem; color: var(--sub); letter-spacing: -0.01em; text-shadow: 0 0 20px rgba(244, 114, 182, 0.45); }
-
-    .wrap { position: relative; z-index: 2; width: 100%; max-width: 1400px; display: none; flex-direction: column; gap: 16px; opacity: 0; transform: scale(0.92); transform-origin: center top; }
-    .wrap.is-visible { display: flex; opacity: 1; transform: scale(1); }
-    .wrap.is-entering { display: flex; animation: sakuraAppExpand 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    @keyframes sakuraAppExpand { 0% { opacity: 0; transform: scale(0.92); } 100% { opacity: 1; transform: scale(1); } }
-
-    .notice { display: none; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.5); color: #fde68a; border-radius: 12px; padding: 11px 15px; font-size: 0.86rem; line-height: 1.45; }
+    .notice { display: none; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.5); color: #fde68a; border-radius: 12px; padding: 11px 15px; font-size: 0.86rem; }
     .notice.show { display: block; }
-
-    .topbar { background: var(--card); backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 16px; padding: 13px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 32px rgba(244, 114, 182, 0.14); }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.02rem; letter-spacing: -0.02em; }
-    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sakura-bright); box-shadow: 0 0 14px var(--sakura-bright), 0 0 24px var(--sakura); }
-    .brand-dot.closed { background: var(--danger); box-shadow: 0 0 12px var(--danger); }
+    .topbar { background: var(--card); backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 16px; padding: 13px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.02rem; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--frost-bright); box-shadow: 0 0 14px var(--frost-accent); }
+    .brand-dot.closed { background: var(--danger); }
     .bar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill { background: var(--card-2); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; color: var(--sub); }
-    .pill strong { color: var(--sakura-bright); font-weight: 700; }
-
+    .pill strong { color: #ffffff; }
     .grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 18px; align-items: start; }
     @media (max-width: 1120px) { .grid { grid-template-columns: 1fr; } }
-
-    .split-queues { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+    .split-queues { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 820px) { .split-queues { grid-template-columns: 1fr; } }
-
-    .sub-queue-box { background: rgba(14, 9, 22, 0.72); border: 1px solid var(--border); border-radius: 13px; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-    .sub-queue-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid rgba(244, 114, 182, 0.15); }
-    .sub-queue-title { font-size: 0.9rem; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-
-    .card { background: var(--card); backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 28px rgba(244, 114, 182, 0.10); min-width: 0; }
-    .songbook-card { display: flex; flex-direction: column; height: auto !important; }
+    .sub-queue-box { background: rgba(10, 16, 30, 0.76); border: 1px solid var(--border); border-radius: 13px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .sub-queue-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .sub-queue-title { font-size: 0.9rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .card { background: var(--card); backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
     .card-header { margin: 0 0 14px 0; padding-bottom: 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .card-title { font-size: 1.08rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .header-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-
-    .player-box { position: relative; width: 100%; padding-bottom: 56.25%; background: #06040b; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-strong); box-shadow: 0 0 36px rgba(244, 114, 182, 0.16); }
+    .player-box { position: relative; width: 100%; padding-bottom: 56.25%; background: #04070f; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-strong); }
     .player-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-    .now-playing { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: linear-gradient(135deg, rgba(244, 114, 182, 0.22), rgba(33, 18, 44, 0.92)); border: 1px solid rgba(249, 168, 212, 0.36); box-shadow: 0 0 22px rgba(244, 114, 182, 0.12); font-size: 0.9rem; display: flex; flex-direction: column; gap: 10px; }
-    .now-playing-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .now-playing-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid rgba(249, 168, 212, 0.18); }
-    .automix-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid rgba(249, 168, 212, 0.14); }
-    .volume-control { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--sub); }
-    .volume-slider { width: 96px; accent-color: var(--sakura); cursor: pointer; }
-    .toggle-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--sakura-bright); cursor: pointer; user-select: none; }
-    .toggle-chip input { accent-color: var(--accent); cursor: pointer; }
-    .now-playing-label { color: var(--sakura-bright); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 2px; }
-    #now-playing-title { font-size: 0.95rem; word-break: keep-all; }
-    .controls { display: flex; gap: 6px; flex-wrap: wrap; }
-    .row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .now-playing { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+    .now-playing-top, .now-playing-bottom, .automix-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .volume-control, .toggle-chip, .controls, .row, .actions, .filter-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .row { margin-bottom: 10px; }
     input, select, textarea { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 0.88rem; font-family: inherit; }
-    textarea { width: 100%; resize: vertical; min-height: 150px; line-height: 1.5; }
-    select { flex: 0 0 auto; cursor: pointer; }
-    button { padding: 8px 12px; border: none; border-radius: 9px; background: var(--accent); color: #fff; font-family: inherit; font-weight: 600; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
+    button { padding: 8px 12px; border: none; border-radius: 9px; background: var(--accent); color: #04101d; font-family: inherit; font-weight: 700; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
     button.ghost { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
-    button.danger { background: var(--danger); }
-    button.ok { background: var(--ok); }
+    button.danger { background: var(--danger); color: #fff; }
+    button.ok { background: var(--ok); color: #fff; }
     button.warn { background: var(--warn); color: #111; }
     button.yt { background: var(--yt); color: #fff; }
     button.purple { background: var(--purple); color: #fff; }
     button.mini { padding: 5px 8px; font-size: 0.74rem; border-radius: 7px; }
-    .star-btn { background: transparent; border: 1px solid rgba(251, 207, 232, 0.25); color: var(--sub); padding: 3px 6px; font-size: 0.78rem; border-radius: 6px; }
-    .star-btn.is-fav { color: #fde047; border-color: rgba(253, 224, 71, 0.55); background: rgba(253, 224, 71, 0.12); }
-    .tag-select-mini { padding: 3px 6px; font-size: 0.72rem; border-radius: 6px; background: rgba(31, 20, 42, 0.9); border: 1px solid var(--border); color: var(--sakura-bright); }
-    .closed-banner { display: none; padding: 10px 12px; border-radius: 10px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.38); color: #fca5a5; font-size: 0.83rem; margin-bottom: 10px; text-align: center; font-weight: 600; }
-    .closed-banner.show { display: block; }
-    .filter-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
     .tab-btn { padding: 4px 9px; border-radius: 999px; font-size: 0.74rem; background: var(--card-2); border: 1px solid var(--border); color: var(--sub); }
-    .tab-btn.active { background: var(--sakura-soft); border-color: rgba(249, 168, 212, 0.58); color: var(--sakura-bright); }
+    .tab-btn.active { background: rgba(125, 211, 252, 0.22); border-color: var(--frost-bright); color: #fff; }
     ul { list-style: none; margin: 0; padding: 0; max-height: 440px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    #song-list.fixed-song-list { max-height: 440px; height: 440px !important; overflow-y: auto; }
-    li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 11px; background: rgba(26, 15, 34, 0.82); border: 1px solid var(--border); }
-    .sub-queue-box li { flex-direction: column; align-items: stretch; gap: 8px; }
-    li.is-playing { border-color: rgba(249, 168, 212, 0.82); background: rgba(244, 114, 182, 0.16); }
-    li.is-done { opacity: 0.58; }
-    li.is-done .song-title-text { text-decoration: line-through; color: var(--sub); }
-    .meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
-    .title-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; line-height: 1.4; }
-    .song-title-text, .editable-title-wrap strong { font-size: 0.9rem; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
-    .editable-title-wrap { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 2px 5px; border-radius: 6px; }
-    .edit-hover-tag { opacity: 0; font-size: 0.68rem; font-weight: 600; padding: 1px 5px; border-radius: 5px; background: rgba(244, 114, 182, 0.22); color: var(--sakura-bright); }
-    .editable-title-wrap:hover .edit-hover-tag { opacity: 1; }
-    .inline-title-input { padding: 4px 8px; font-size: 0.86rem; border-radius: 7px; border: 1px solid var(--sakura-bright); background: rgba(12, 7, 20, 0.96); color: var(--text); }
-    .cat-badge { display: inline-flex; padding: 2px 6px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; }
-    .cat-live { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
-    .tag-pill-badge { display: inline-flex; padding: 1px 6px; border-radius: 999px; font-size: 0.68rem; font-weight: 600; background: rgba(168, 85, 247, 0.18); color: #e9d5ff; }
-    .playing-badge { display: inline-flex; padding: 2px 6px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; background: rgba(244, 114, 182, 0.28); color: #fdf2f8; }
-    .done-badge { display: inline-flex; padding: 2px 6px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+    li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 11px; background: rgba(18, 29, 52, 0.82); border: 1px solid var(--border); }
     .sub { font-size: 0.74rem; color: var(--sub); }
-    .actions { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
     .hint { font-size: 0.78rem; color: var(--sub); margin-bottom: 10px; }
     .backup-bar { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 6000; background: rgba(4, 2, 8, 0.78); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 18px; }
-    .modal-backdrop.is-open { display: flex; }
-    .modal-card { width: 100%; max-width: 640px; background: rgba(20, 12, 28, 0.96); border: 1px solid var(--border-strong); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-    .modal-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-    .modal-title { font-size: 1.02rem; font-weight: 700; }
-    .candidate-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
-    .candidate-item { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 11px; background: var(--card-2); border: 1px solid var(--border); cursor: pointer; text-align: left; }
-    .candidate-thumb { width: 84px; height: 48px; object-fit: cover; border-radius: 7px; background: #08050d; }
-    .candidate-meta { display: flex; flex-direction: column; gap: 2px; flex: 1; }
-    .candidate-title { font-size: 0.84rem; font-weight: 700; }
-    .candidate-sub { font-size: 0.73rem; color: var(--sub); }
-    .mode-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .mode-option { display: flex; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border); cursor: pointer; font-size: 0.82rem; }
-    .memo-progress-box { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px; background: rgba(14, 9, 22, 0.85); border: 1px solid var(--border); }
-    .memo-progress-meta { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--sub); }
-    .memo-progress-percent { font-weight: 700; color: var(--sakura-bright); }
-    .memo-progress-track { width: 100%; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-    .memo-progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--sakura), var(--purple), #38bdf8); transition: width 0.22s; }
-    .json-preview-box { background: rgba(8, 5, 13, 0.9); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; max-height: 140px; overflow-y: auto; font-family: monospace; font-size: 0.76rem; color: var(--sakura-bright); white-space: pre-wrap; }
-    .modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .roulette-card { max-width: 480px; text-align: center; }
-    .roulette-stage { padding: 26px 18px; border-radius: 14px; background: radial-gradient(circle at 50% 35%, rgba(244, 114, 182, 0.24), rgba(14, 8, 24, 0.96) 75%); border: 1.5px solid var(--border-strong); }
-    .roulette-pointer { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; color: var(--sakura-bright); margin-bottom: 10px; }
-    .roulette-reel { min-height: 68px; display: flex; align-items: center; justify-content: center; padding: 10px 14px; border-radius: 11px; background: rgba(28, 16, 40, 0.88); font-size: 1.18rem; font-weight: 800; }
-    .roulette-status { margin-top: 12px; font-size: 0.82rem; color: var(--sub); }
-    .roulette-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .roulette-add-group { display: inline-flex; align-items: center; gap: 6px; }
-    .roulette-countdown-badge { display: none; padding: 4px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; color: var(--sakura-bright); background: rgba(244, 114, 182, 0.18); }
-    .roulette-countdown-badge.is-visible { display: inline-flex; }
     .toast-box { position: fixed; right: 20px; bottom: 36px; display: flex; flex-direction: column; gap: 8px; z-index: 9999; pointer-events: none; }
-    .toast { background: rgba(20, 10, 26, 0.96); border: 1px solid rgba(249, 168, 212, 0.52); color: #fff5f9; padding: 10px 14px; border-radius: 10px; font-size: 0.84rem; }
+    .toast { background: rgba(9, 17, 32, 0.96); border: 1px solid var(--border-strong); color: #f0f9ff; padding: 10px 14px; border-radius: 10px; font-size: 0.84rem; }
   </style>
 </head>
 <body>
-  <!-- 겨울 테마 백장미 개화 로딩 스크린 -->
-  <div class="winter-rose-loader" id="winter-rose-loader" aria-hidden="true">
-    <canvas class="winter-rose-canvas" id="winter-rose-canvas"></canvas>
-    <div class="winter-rose-stage">
-      <div class="winter-theme-text">WINTER SONGBOOK · FROST BLOOM</div>
-      <svg class="winter-rose-svg" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="whiteRosePetalGrad" cx="50%" cy="35%" r="65%">
-            <stop offset="0%" stop-color="#FFFFFF" />
-            <stop offset="60%" stop-color="#F0F9FF" />
-            <stop offset="100%" stop-color="#BAE6FD" />
-          </radialGradient>
-          <linearGradient id="frostRimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#FFFFFF" />
-            <stop offset="100%" stop-color="#7DD3FC" />
-          </linearGradient>
-        </defs>
-
-        <!-- 바깥층 백장미 꽃잎 -->
-        <g class="rose-layer rose-layer-1" stroke="url(#frostRimGrad)" stroke-width="1.4" fill="url(#whiteRosePetalGrad)">
-          <path d="M150 28C188 55 215 98 202 150C188 140 165 136 150 144C135 136 112 140 98 150C85 98 112 55 150 28Z" />
-          <path d="M272 150C245 188 202 215 150 202C160 188 164 165 156 150C164 135 160 112 150 98C202 85 245 112 272 150Z" />
-          <path d="M150 272C112 245 85 202 98 150C112 160 135 164 150 156C165 164 188 160 202 150C215 202 188 245 150 272Z" />
-          <path d="M28 150C55 112 98 85 150 98C140 112 136 135 144 150C136 165 140 188 150 202C98 215 55 188 28 150Z" />
-        </g>
-
-        <!-- 대각선 백장미 꽃잎 -->
-        <g class="rose-layer rose-layer-2" stroke="url(#frostRimGrad)" stroke-width="1.3" fill="url(#whiteRosePetalGrad)">
-          <path d="M236 64C244 108 232 154 196 184C186 166 172 152 154 146C162 128 176 114 194 106C208 90 222 76 236 64Z" />
-          <path d="M236 236C192 244 146 232 116 196C134 186 148 172 154 154C172 162 186 176 194 194C210 208 224 222 236 236Z" />
-          <path d="M64 236C56 192 68 146 104 116C114 134 128 148 146 154C138 172 124 186 106 194C92 210 78 224 64 236Z" />
-          <path d="M64 64C108 56 154 68 184 104C166 114 152 128 146 146C128 138 114 124 106 106C92 92 78 78 64 64Z" />
-        </g>
-
-        <!-- 중간층 백장미 꽃잎 -->
-        <g class="rose-layer rose-layer-3" stroke="#E0F2FE" stroke-width="1.2" fill="#FFFFFF">
-          <ellipse cx="150" cy="108" rx="32" ry="22" />
-          <ellipse cx="192" cy="150" rx="22" ry="32" />
-          <ellipse cx="150" cy="192" rx="32" ry="22" />
-          <ellipse cx="108" cy="150" rx="22" ry="32" />
-        </g>
-
-        <!-- 내측 소용돌이 꽃잎 -->
-        <g class="rose-layer rose-layer-4" stroke="#7DD3FC" stroke-width="1.2" fill="#F0F9FF">
-          <path d="M150 116C174 116 184 134 176 154C166 144 152 142 138 148C130 132 136 116 150 116Z" />
-          <path d="M184 150C184 174 166 184 146 176C156 166 158 152 152 138C168 130 184 136 184 150Z" />
-          <path d="M150 184C126 184 116 166 124 146C134 156 148 158 162 152C170 168 164 184 150 184Z" />
-          <path d="M116 150C116 126 134 116 154 124C144 134 142 148 148 162C132 170 116 164 116 150Z" />
-        </g>
-
-        <!-- 중앙 설화 코어 -->
-        <g class="rose-core">
-          <circle cx="150" cy="150" r="14" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="2" />
-          <circle cx="150" cy="150" r="5" fill="#BAE6FD" />
-        </g>
-      </svg>
-      <div class="winter-title-text">겨울 테마 · 백장미 개화 중</div>
-      <div class="winter-sub-text">노래책과 신청곡 대기열을 불러오고 있습니다</div>
+  <!-- 아스키코드 백장미 개화 로딩 -->
+  <div class="ascii-rose-loader" id="ascii-rose-loader" aria-hidden="true">
+    <pre class="ascii-snow-bg" id="ascii-snow-bg"></pre>
+    <div class="ascii-rose-stage">
+      <div class="ascii-header-text">[ WINTER THEME · ASCII WHITE ROSE BLOOMING ]</div>
+      <pre class="ascii-rose-art" id="ascii-rose-art"></pre>
+      <div class="ascii-status-text" id="ascii-status-text">설원 위 백장미 아스키코드를 펼치는 중...</div>
     </div>
   </div>
 
@@ -592,41 +276,25 @@
   <div class="space-vignette"></div>
   <div class="made-by-badge">Made By 꾸림</div>
 
+  <!-- 벚꽃 링 제거된 겨울 텍스트 로그인 게이트 -->
   <div class="login-gate" id="login-gate">
-    <button class="sakura-ring-btn" id="logo-login-btn" onclick="startGoogleLogin()" aria-label="벚꽃 로고 클릭하여 Google 로그인">
-      <div class="ring-cosmic-tilt"></div>
-      <div class="ring-outer-nodes">
-        <span></span><span></span><span></span><span></span>
-      </div>
-      <div class="ring-arc-cw"></div>
-      <div class="ring-arc-ccw"></div>
-      <div class="ring-ticks"></div>
-      <span class="hud-pulse-wave"></span>
-      <span class="sakura-core">
-        <svg class="sakura-svg" width="64" height="64" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="sakuraPetalGrad" x1="12" y1="10" x2="68" y2="70" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FDF2F8" />
-              <stop offset="48%" stop-color="#F9A8D4" />
-              <stop offset="100%" stop-color="#EC4899" />
-            </linearGradient>
-          </defs>
-          <path d="M40 10C45.5 16.5 51 22 48 34C44.5 36.5 35.5 36.5 32 34C29 22 34.5 16.5 40 10Z" fill="url(#sakuraPetalGrad)" />
-          <path d="M68.5 30.7C65.8 38.8 64.5 46.2 52.5 48.5C49.2 45.8 46.5 37.2 48 33C57.5 29 63 30.2 68.5 30.7Z" fill="url(#sakuraPetalGrad)" />
-          <path d="M57.6 64.2C49.5 62.2 42.5 61.5 36 51.5C37.2 47.4 44.2 42.2 48.5 43.2C56.8 50.5 57.2 56.5 57.6 64.2Z" fill="url(#sakuraPetalGrad)" />
-          <path d="M22.4 64.2C22.8 56.5 23.2 50.5 31.5 43.2C35.8 42.2 42.8 47.4 44 51.5C37.5 61.5 30.5 62.2 22.4 64.2Z" fill="url(#sakuraPetalGrad)" />
-          <path d="M11.5 30.7C17 30.2 22.5 29 32 33C33.5 37.2 30.8 45.8 27.5 48.5C15.5 46.2 14.2 38.8 11.5 30.7Z" fill="url(#sakuraPetalGrad)" />
-          <circle cx="40" cy="41.5" r="5" fill="#BE185D" />
-          <circle cx="40" cy="41.5" r="2.4" fill="#FDE68A" />
-        </svg>
-      </span>
-    </button>
-    <div class="gate-hint" id="gate-hint">벚꽃을 클릭하여 Google 로그인</div>
+    <div class="winter-login-box">
+      <pre class="winter-login-ascii">
+      .::.
+    .:'  ':.
+  .:'  @@  ':.
+  ':.  @@  .:'
+    ':.  .:'
+      '::'</pre>
+      <div style="font-weight:800; font-size:1.05rem;">WINTER SONGBOOK</div>
+      <div class="sub" id="gate-hint">Google 계정으로 로그인하여 노래책에 접속하세요</div>
+      <button onclick="startGoogleLogin()">Google 로그인</button>
+    </div>
   </div>
 
   <div class="wrap" id="app-main">
     <div class="notice" id="yt-notice">
-      <strong>유튜브 자동 검색 안내:</strong> 현재 <code>YOUTUBE_API_KEYS</code>가 비어 있어 자동 영상 매칭 대신 유튜브 검색 창 열기 모드로 동작합니다.
+      <strong>유튜브 자동 검색 안내:</strong> 현재 <code>YOUTUBE_API_KEYS</code>가 비어 있습니다.
     </div>
 
     <div class="topbar">
@@ -637,9 +305,7 @@
         </div>
       </div>
       <div class="bar-group" id="auth-controls">
-        <span class="pill" id="api-key-status-badge" style="font-size: 0.74rem; padding: 4px 10px;" title="현재 활성화된 YouTube API 키 번호 (한도 초과 시 다음 키로 자동 전환)">
-          KEY <strong>1/3</strong>
-        </span>
+        <span class="pill" id="api-key-status-badge">KEY <strong>1/3</strong></span>
         <button class="purple" onclick="copyQueueOverlayUrl()">송출 오버레이 복사</button>
         <button class="ghost" onclick="copyViewerSongbookUrl()">시청자 노래책 링크 복사</button>
         <button class="ghost" onclick="logoutGoogle()">Google 로그아웃</button>
@@ -650,284 +316,56 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">
-            <span id="left-card-heading">유튜브 플레이어</span>
+            <span>유튜브 플레이어</span>
             <span class="pill" id="yt-queue-count">유튜브 0곡</span>
             <span class="pill" id="live-queue-count">라이브 0곡</span>
           </div>
         </div>
-
-        <div id="player-area" style="margin-bottom: 12px;">
-          <div class="player-box">
-            <div id="player"></div>
-          </div>
-
-          <div class="now-playing">
-            <div class="now-playing-top">
-              <div style="min-width:0; flex:1;">
-                <div class="now-playing-label">NOW PLAYING</div>
-                <div id="now-playing-title"><strong>재생 대기 중</strong></div>
-              </div>
-              <div class="controls">
-                <button class="ghost" id="btn-play-pause-toggle" onclick="togglePlayPause()">재생</button>
-                <button class="warn" onclick="nextSong()">다음 곡</button>
-              </div>
+        <div class="player-box"><div id="player"></div></div>
+        <div class="now-playing">
+          <div class="now-playing-top">
+            <div>
+              <div class="sub">NOW PLAYING</div>
+              <div id="now-playing-title"><strong>재생 대기 중</strong></div>
             </div>
-            <div class="now-playing-bottom">
-              <div class="volume-control">
-                <button class="ghost mini" id="btn-mute-toggle" onclick="toggleMute()">음소거</button>
-                <input
-                  type="range"
-                  id="volume-slider"
-                  class="volume-slider"
-                  min="0"
-                  max="100"
-                  value="80"
-                  oninput="setPlayerVolume(this.value)"
-                  aria-label="플레이어 볼륨"
-                />
-                <span id="volume-label">80%</span>
-              </div>
-              <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                <label class="toggle-chip">
-                  <input type="checkbox" id="auto-advance-toggle" checked onchange="saveAutoAdvancePreference(this.checked)" />
-                  <span>곡 종료 시 다음 곡 자동 재생</span>
-                </label>
-                <label class="toggle-chip">
-                  <input type="checkbox" id="auto-mix-toggle" checked onchange="saveAutoMixPreference(this.checked)" />
-                  <span>대기열 없을 때 추천 믹스 자동 재생</span>
-                </label>
-              </div>
-            </div>
-            <div class="automix-bar">
-              <input
-                type="text"
-                id="auto-mix-seed-input"
-                placeholder="자동 브금 시드곡: 가수 - 제목 또는 유튜브 링크 (비워두면 마지막 곡)"
-                onkeydown="if(event.key==='Enter') startAutoMixFromInput()"
-              />
-              <button class="purple mini" onclick="startAutoMixFromInput()">추천 믹스 시작</button>
+            <div class="controls">
+              <button class="ghost" id="btn-play-pause-toggle" onclick="togglePlayPause()">재생</button>
+              <button class="warn" onclick="nextSong()">다음 곡</button>
             </div>
           </div>
         </div>
-
-        <div class="closed-banner" id="closed-banner">
-          현재 스트리머가 신청곡 접수를 마감했습니다.
-        </div>
-
-        <div class="row">
-          <input type="text" id="req-nick" style="flex: 0.45;" placeholder="닉네임 (선택)" onkeydown="if(event.key==='Enter') addRequest()" />
-          <input type="text" id="req-memo" placeholder="유튜브 신청곡: 가수 - 제목 (원곡 검색)" onkeydown="if(event.key==='Enter') addRequest()" />
-        </div>
-        <div class="row">
-          <input type="text" id="req-url" placeholder="유튜브 링크 (비워두면 원곡 그대로 검색)" onkeydown="if(event.key==='Enter') addRequest()" />
-          <button class="yt" id="btn-add-req" onclick="addRequest()">+ 유튜브 대기열 추가</button>
-        </div>
-
-        <div class="split-queues">
-          <div class="sub-queue-box" id="yt-queue-box">
+        <div class="split-queues" style="margin-top:12px;">
+          <div class="sub-queue-box">
             <div class="sub-queue-header">
-              <div class="sub-queue-title">
-                <span>유튜브 대기 리스트</span>
-                <span class="pill" id="yt-list-badge" style="padding:3px 8px; font-size:0.72rem;">0곡</span>
-              </div>
-              <div class="actions">
-                <button class="ghost mini" id="btn-clear-done-youtube" onclick="clearCompletedQueue('youtube')">완료정리</button>
-                <button class="danger mini" id="btn-clear-all-youtube" onclick="clearAllQueue('youtube')">전체삭제</button>
-              </div>
-            </div>
-            <div class="filter-tabs">
-              <button class="tab-btn active" id="youtube-tab-all" onclick="setQueueFilter('youtube', 'all')">전체</button>
-              <button class="tab-btn" id="youtube-tab-pending" onclick="setQueueFilter('youtube', 'pending')">대기</button>
-              <button class="tab-btn" id="youtube-tab-done" onclick="setQueueFilter('youtube', 'done')">완료</button>
+              <span class="sub-queue-title">유튜브 대기 리스트 <span class="pill" id="yt-list-badge">0곡</span></span>
             </div>
             <ul id="youtube-request-list"></ul>
           </div>
-
           <div class="sub-queue-box">
             <div class="sub-queue-header">
-              <div class="sub-queue-title">
-                <span>라이브 대기 리스트</span>
-                <span class="pill" id="live-list-badge" style="padding:3px 8px; font-size:0.72rem;">0곡</span>
-              </div>
-              <div class="actions">
-                <button class="ghost mini" id="btn-clear-done-live" onclick="clearCompletedQueue('live')">완료정리</button>
-                <button class="danger mini" id="btn-clear-all-live" onclick="clearAllQueue('live')">전체삭제</button>
-              </div>
-            </div>
-            <div class="filter-tabs">
-              <button class="tab-btn active" id="live-tab-all" onclick="setQueueFilter('live', 'all')">전체</button>
-              <button class="tab-btn" id="live-tab-pending" onclick="setQueueFilter('live', 'pending')">대기</button>
-              <button class="tab-btn" id="live-tab-done" onclick="setQueueFilter('live', 'done')">완료</button>
+              <span class="sub-queue-title">라이브 대기 리스트 <span class="pill" id="live-list-badge">0곡</span></span>
             </div>
             <ul id="live-request-list"></ul>
           </div>
         </div>
       </div>
 
-      <div class="card songbook-card" id="songbook-card">
-        <div id="songbook-top-section">
-          <div class="card-header">
-            <div class="card-title">
-              <span>스트리머 노래 리스트</span>
-              <span class="pill" id="song-count">0곡</span>
-            </div>
-            <div class="header-tools">
-              <button class="purple mini" id="btn-random-song" onclick="pickRandomSong()">랜덤 선곡</button>
-              <button class="danger mini" id="btn-clear-all-songs" onclick="clearAllSongs()">노래 전체삭제</button>
-            </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>스트리머 노래 리스트</span>
+            <span class="pill" id="song-count">0곡</span>
           </div>
-
-          <div class="row">
-            <input type="text" id="search-box" placeholder="가수 또는 제목 빠른 검색..." oninput="renderSongs()" />
-            <select id="song-sort" onchange="renderSongs()" title="정렬 기준">
-              <option value="recent">최신 등록순</option>
-              <option value="alpha">가나다순</option>
-              <option value="fav">즐겨찾기 우선</option>
-            </select>
-          </div>
-
-          <div class="filter-tabs" id="song-tag-filter-tabs" style="margin-bottom: 10px;">
-            <button class="tab-btn active" data-tag="all" onclick="setSongTagFilter('all')">전체</button>
-            <button class="tab-btn" data-tag="fav" onclick="setSongTagFilter('fav')">즐겨찾기</button>
-            <button class="tab-btn" data-tag="발라드" onclick="setSongTagFilter('발라드')">발라드</button>
-            <button class="tab-btn" data-tag="댄스" onclick="setSongTagFilter('댄스')">댄스</button>
-            <button class="tab-btn" data-tag="팝송" onclick="setSongTagFilter('팝송')">팝송</button>
-            <button class="tab-btn" data-tag="애니" onclick="setSongTagFilter('애니')">애니</button>
-            <button class="tab-btn" data-tag="기타" onclick="setSongTagFilter('기타')">기타</button>
-          </div>
-
-          <div class="row">
-            <input type="text" id="new-song" placeholder="새 노래: 가수 - 제목" onkeydown="if(event.key==='Enter') addSong()" />
-            <select id="new-song-tag" title="노래 태그">
-              <option value="">태그 없음</option>
-              <option value="발라드">발라드</option>
-              <option value="댄스">댄스</option>
-              <option value="팝송">팝송</option>
-              <option value="애니">애니</option>
-              <option value="기타">기타</option>
-            </select>
-            <button id="btn-add-song" onclick="addSong()">+ 추가</button>
-          </div>
-          <div class="hint" id="manage-hint">단축키: <strong>Space</strong> 재생/일시정지, <strong>N</strong> 다음 곡, <strong>↑/↓</strong> 볼륨 ±5%</div>
         </div>
-
-        <ul id="song-list" class="fixed-song-list"></ul>
-
-        <div class="backup-bar" id="backup-bar">
+        <div class="row">
+          <input type="text" id="search-box" placeholder="가수 또는 제목 빠른 검색..." oninput="renderSongs()" />
+        </div>
+        <ul id="song-list"></ul>
+        <div class="backup-bar">
           <span class="sub">노래책 백업 및 복원</span>
           <div class="actions">
-            <button class="ok mini" onclick="openMemoImportModal()">메모장 → JSON 적용</button>
             <button class="ghost mini" onclick="exportSongsTxt()">TXT 내보내기</button>
-            <button class="ghost mini" onclick="importSongsTxt()">TXT 불러오기</button>
           </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 모달들 (기존 유지) -->
-  <div class="modal-backdrop" id="roulette-modal" onclick="if(event.target===this) closeRouletteModal()">
-    <div class="modal-card roulette-card">
-      <div class="modal-header">
-        <div class="modal-title">랜덤 선곡 룰렛</div>
-        <button class="ghost mini" id="btn-roulette-close" onclick="closeRouletteModal()">닫기</button>
-      </div>
-      <div class="roulette-stage is-spinning" id="roulette-stage">
-        <div class="roulette-pointer">PICKING SONG</div>
-        <div class="roulette-reel" id="roulette-reel">두근두근...</div>
-        <div class="roulette-status" id="roulette-status">노래 리스트에서 곡을 고르는 중입니다</div>
-      </div>
-      <div class="roulette-controls">
-        <label class="toggle-chip">
-          <input type="checkbox" id="roulette-auto-add-toggle" checked />
-          <span>당첨 후 자동 추가</span>
-        </label>
-        <div class="actions">
-          <button class="purple mini" onclick="spinRouletteAnimation()">다시 돌리기</button>
-          <div class="roulette-add-group">
-            <button class="ok mini" id="btn-roulette-add-now" onclick="addRouletteWinnerNow()" disabled>지금 대기열 추가</button>
-            <span class="roulette-countdown-badge" id="roulette-countdown-badge" aria-live="polite">3s</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="candidate-modal" onclick="if(event.target===this) closeCandidateModal()">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title" id="candidate-modal-title">유튜브 후보 & 링크 설정</div>
-        <button class="ghost mini" onclick="closeCandidateModal()">닫기</button>
-      </div>
-      <div class="hint" id="candidate-modal-desc" style="margin-bottom:0;">후보를 클릭해 연결하거나, 검색어/유튜브 링크를 입력해 바로 적용하세요.</div>
-      <div class="row" style="margin-bottom:0;">
-        <input type="text" id="candidate-custom-query" placeholder="검색어 또는 유튜브 링크 입력" onkeydown="if(event.key==='Enter') runCustomCandidateSearch()" />
-        <button class="ghost mini" onclick="runCustomCandidateSearch()">다시 검색</button>
-        <button class="ok mini" onclick="applyManualUrlFromModal()">링크 저장</button>
-      </div>
-      <div class="candidate-list" id="candidate-list"></div>
-      <div class="modal-footer">
-        <div class="actions">
-          <button class="ghost mini" id="btn-open-external-yt">새 탭에서 유튜브 검색</button>
-          <button class="danger mini" id="btn-clear-linked-video" onclick="clearLinkedVideoFromModal()">연결 해제</button>
-        </div>
-        <button class="ghost" onclick="closeCandidateModal()">닫기</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="memo-import-modal" onclick="if(event.target===this) closeMemoImportModal()">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title">메모장 텍스트 → JSON 자동 변환 & 적용</div>
-        <button class="ghost mini" onclick="closeMemoImportModal()">닫기</button>
-      </div>
-      <div class="hint" style="margin-bottom:0;">메모장에 적어둔 노래 목록이나 제미나이에서 정리해 온 목록을 붙여넣거나 <code>.txt</code> 파일을 선택하세요.</div>
-      <div class="row" style="margin-bottom:0;">
-        <button class="purple mini" onclick="openGeminiWithPrompt()">제미나이로 정리하러 가기</button>
-        <button class="ghost mini" onclick="triggerTxtFileUpload()">.txt 파일 불러오기</button>
-        <button class="ghost mini" onclick="fillSampleMemoText()">예시 채우기</button>
-        <span class="sub" id="parsed-song-summary" style="margin-left:auto;">인식된 곡: 0곡</span>
-      </div>
-      <div class="memo-progress-box" id="memo-progress-box" aria-live="polite">
-        <div class="memo-progress-meta">
-          <span id="memo-progress-label">메모장 텍스트 입력 대기 중</span>
-          <span class="memo-progress-percent" id="memo-progress-percent">0%</span>
-        </div>
-        <div class="memo-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="memo-progress-track">
-          <div class="memo-progress-fill" id="memo-progress-fill"></div>
-        </div>
-      </div>
-      <textarea id="memo-raw-input" oninput="updateJsonPreview()"></textarea>
-      <div class="mode-selector">
-        <label class="mode-option">
-          <input type="radio" name="import-mode" value="keep" checked onchange="updateJsonPreview()" />
-          <div><strong>기존 노래 유지(추가)</strong><br /><span class="sub">현재 노래책 곡을 남기고 새 곡만 추가합니다.</span></div>
-        </label>
-        <label class="mode-option">
-          <input type="radio" name="import-mode" value="replace" onchange="updateJsonPreview()" />
-          <div><strong>기존 노래 삭제 후 적용</strong><br /><span class="sub">현재 노래를 모두 지우고 변환된 곡으로 교체합니다.</span></div>
-        </label>
-      </div>
-      <div class="row" style="margin-bottom:0; gap:14px;">
-        <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--sub); cursor:pointer;">
-          <input type="checkbox" id="include-artist-prefix" checked onchange="updateJsonPreview()" style="flex:0 0 auto;" />
-          <span><code>★가수★</code>를 <code>가수 - 제목</code> 형태로 앞에 붙이기</span>
-        </label>
-        <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--sub); cursor:pointer;">
-          <input type="checkbox" id="skip-duplicate-songs" checked onchange="updateJsonPreview()" style="flex:0 0 auto;" />
-          <span>이미 등록된 동일 제목의 곡은 건너뛰기</span>
-        </label>
-      </div>
-      <div>
-        <div class="sub" style="margin-bottom:4px;">자동 변환된 JSON 미리보기</div>
-        <div class="json-preview-box" id="memo-json-preview">[]</div>
-      </div>
-      <div class="modal-footer">
-        <button class="ghost mini" onclick="downloadConvertedJson()">JSON 파일 저장</button>
-        <div class="actions">
-          <button class="ghost" onclick="closeMemoImportModal()">취소</button>
-          <button class="ok" id="btn-apply-memo-json" onclick="applyConvertedMemoSongs()">노래책에 적용</button>
         </div>
       </div>
     </div>
@@ -936,137 +374,127 @@
   <div class="toast-box" id="toast-box"></div>
 
   <script>
-    /* 겨울 눈송이 & 백장미 글로우 캔버스 컨트롤러 */
-    window.WinterRoseLoader = (function () {
-      const overlay = document.getElementById("winter-rose-loader");
-      const canvas = document.getElementById("winter-rose-canvas");
-      const ctx = canvas ? canvas.getContext("2d") : null;
-      let flakes = [];
-      let rafId = null;
+    /* 아스키코드 백장미 개화 로더 */
+    window.AsciiRoseLoader = (function () {
+      const overlay = document.getElementById("ascii-rose-loader");
+      const artEl = document.getElementById("ascii-rose-art");
+      const snowEl = document.getElementById("ascii-snow-bg");
+      const statusEl = document.getElementById("ascii-status-text");
+
+      const ROSE_FRAMES = [
+        [
+          "                   .::.                   ",
+          "                 .:'  ':.                 ",
+          "                 ':.  .:'                 ",
+          "                   '::'                   "
+        ],
+        [
+          "               .::.  .::.               ",
+          "             .:'  '@@'  ':.             ",
+          "            .:   (@@@@)   :.            ",
+          "             ':.  '@@'  .:'             ",
+          "               '::.  .::'               "
+        ],
+        [
+          "           .::.   .::::.   .::.           ",
+          "         .:'  ':.::'  '::.:'  ':.         ",
+          "        .:  (@@)  (@@@@)  (@@)  :.        ",
+          "        :.  '@@'  (@@@@)  '@@'  .:        ",
+          "         ':.  ':.::'  '::.:'  .:'         ",
+          "           '::.   '::::'   .::'           "
+        ],
+        [
+          "       .::.    .::::::::.    .::.       ",
+          "     .:'  ':..::'  .::.  '::..:'  ':.     ",
+          "    .:  .::'  .:  (@@@@)  :.  '::.  :.    ",
+          "   .:  (@@)  .:  (@@@@@@)  :.  (@@)  :.   ",
+          "   :.  '@@'  :.  (@@@@@@)  :.  '@@'  .:   ",
+          "    :.  '::.  ':  (@@@@)  :'  .::'  .:    ",
+          "     ':.  ':..::.  '::'  .::..:'  .:'     ",
+          "       '::.    '::::::::'    .::'       "
+        ],
+        [
+          "     .::.      .::::::::::.      .::.     ",
+          "   .:'  ':...::'   .::.   '::...:'  ':.   ",
+          "  .:  .::'  .:   .::  ::.   :.  '::.  :.  ",
+          " .:  (@@)  .:   .: (@@@@) :.   :.  (@@)  :.",
+          " .:  '@@'  .:  .: (@@@@@@) :.  :.  '@@'  :.",
+          "  :.  '::. ':  :. (@@@@@@) .:  :' .::'  .: ",
+          "   ':.  ':...::.  '::::'  .::...:'  .:'   ",
+          "     '::.      '::::::::::'      .::'     ",
+          "           \\      |    |      /           ",
+          "            \\_____|____|_____/            "
+        ]
+      ];
+
+      const SNOW_CHARS = ["*", ".", "+", "'", " "];
+      let stepTimer = null;
+      let snowTimer = null;
       let hideTimer = null;
 
-      function resize() {
-        if (!canvas || !ctx) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(window.innerWidth * dpr);
-        canvas.height = Math.floor(window.innerHeight * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      function spawnFlakes() {
-        flakes = Array.from({ length: 72 }, () => ({
-          x: Math.random() * window.innerWidth,
-          y: Math.random() * window.innerHeight,
-          r: Math.random() * 2.8 + 0.8,
-          vy: Math.random() * 1.1 + 0.45,
-          vx: (Math.random() - 0.5) * 0.65,
-          phase: Math.random() * Math.PI * 2,
-          alpha: Math.random() * 0.65 + 0.25
-        }));
-      }
-
-      function renderFlakes(now) {
-        if (!ctx) return;
-        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-        for (const f of flakes) {
-          f.y += f.vy;
-          f.x += f.vx + Math.sin(now * 0.0015 + f.phase) * 0.35;
-          if (f.y > window.innerHeight + 12) { f.y = -12; f.x = Math.random() * window.innerWidth; }
-          if (f.x < -12) f.x = window.innerWidth + 12;
-          if (f.x > window.innerWidth + 12) f.x = -12;
-          ctx.save();
-          ctx.globalAlpha = f.alpha;
-          ctx.fillStyle = "#e0f2fe";
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+      function renderSnow() {
+        if (!snowEl) return;
+        const cols = 90;
+        const rows = 28;
+        let out = "";
+        for (let r = 0; r < rows; r++) {
+          let line = "";
+          for (let c = 0; c < cols; c++) {
+            const rnd = Math.random();
+            if (rnd > 0.965) line += SNOW_CHARS[Math.floor(Math.random() * 3)];
+            else line += " ";
+          }
+          out += line + "\n";
         }
-        rafId = requestAnimationFrame(renderFlakes);
+        snowEl.textContent = out;
       }
 
-      function play(durationMs = 1550, onDone) {
-        if (!overlay) { if (onDone) onDone(); return; }
+      function play(durationMs = 1500, onDone) {
+        if (!overlay || !artEl) { if (onDone) onDone(); return; }
+        clearInterval(stepTimer);
+        clearInterval(snowTimer);
         clearTimeout(hideTimer);
-        resize();
-        spawnFlakes();
+
         overlay.classList.remove("is-fading");
         overlay.classList.add("is-active");
-        if (!rafId) rafId = requestAnimationFrame(renderFlakes);
+
+        renderSnow();
+        snowTimer = setInterval(renderSnow, 180);
+
+        let frameIdx = 0;
+        artEl.textContent = ROSE_FRAMES[0].join("\n");
+        if (statusEl) statusEl.textContent = "백장미 봉오리 여는 중... (1/5)";
+
+        const stepInterval = Math.max(160, Math.floor((durationMs * 0.78) / ROSE_FRAMES.length));
+        stepTimer = setInterval(() => {
+          frameIdx = Math.min(ROSE_FRAMES.length - 1, frameIdx + 1);
+          artEl.textContent = ROSE_FRAMES[frameIdx].join("\n");
+          if (statusEl) {
+            statusEl.textContent = frameIdx === ROSE_FRAMES.length - 1
+              ? "백장미 만개 완료 · 노래책 연결 중"
+              : `백장미 꽃잎 펼치는 중... (${frameIdx + 1}/${ROSE_FRAMES.length})`;
+          }
+          if (frameIdx >= ROSE_FRAMES.length - 1) clearInterval(stepTimer);
+        }, stepInterval);
 
         hideTimer = setTimeout(() => {
+          clearInterval(stepTimer);
+          clearInterval(snowTimer);
           overlay.classList.add("is-fading");
           setTimeout(() => {
             overlay.classList.remove("is-active", "is-fading");
-            if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
             if (onDone) onDone();
-          }, 520);
+          }, 480);
         }, durationMs);
       }
 
-      window.addEventListener("resize", resize);
       return { play };
-    })();
-
-    (function initSpaceCanvas() {
-      const canvas = document.getElementById("space-canvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      let width = 0, height = 0, stars = [], dust = [];
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const starCount = Math.min(220, Math.max(90, Math.floor((width * height) / 8500)));
-        const palette = ["#ffffff", "#fbcfe8", "#f9a8d4", "#ddd6fe", "#bae6fd"];
-        stars = Array.from({ length: starCount }, () => ({
-          x: Math.random() * width, y: Math.random() * height,
-          r: Math.random() * 1.6 + 0.35, alpha: Math.random() * 0.75 + 0.2,
-          twinkleSpeed: Math.random() * 0.025 + 0.006, phase: Math.random() * Math.PI * 2,
-          color: palette[Math.floor(Math.random() * palette.length)], cross: Math.random() > 0.88
-        }));
-        dust = Array.from({ length: 26 }, () => ({
-          x: Math.random() * width, y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.16 - 0.06,
-          size: Math.random() * 2.4 + 1.1, alpha: Math.random() * 0.35 + 0.12,
-          tint: Math.random() > 0.45 ? "244, 114, 182" : "168, 85, 247"
-        }));
-      }
-
-      function draw(now) {
-        ctx.clearRect(0, 0, width, height);
-        for (const s of stars) {
-          const pulse = 0.55 + 0.45 * Math.sin(now * s.twinkleSpeed + s.phase);
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, s.alpha * pulse);
-          ctx.fillStyle = s.color;
-          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-        }
-        for (const p of dust) {
-          p.x += p.vx; p.y += p.vy;
-          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 4);
-          grad.addColorStop(0, `rgba(${p.tint}, ${p.alpha})`);
-          grad.addColorStop(1, `rgba(${p.tint}, 0)`);
-          ctx.fillStyle = grad;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 4, 0, Math.PI * 2); ctx.fill();
-        }
-        requestAnimationFrame(draw);
-      }
-
-      resize();
-      window.addEventListener("resize", resize);
-      requestAnimationFrame(draw);
     })();
   </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getDatabase, ref, push, onValue, remove, set, update, off } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { getDatabase, ref, onValue, off } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -1080,206 +508,108 @@
       measurementId: "G-Y4B6DFZF3X"
     };
 
-    const YOUTUBE_API_KEYS = [
-      "AIzaSyB27VUnra2YpBUO2FxJJJR-PbH8qVDYPgo",
-      "AIzaSyAsEUDhVi5dbfUbgtCgGGsXpa9K15n0Tdg",
-      "AIzaSyCXjATeMCPJmhymuJmBLEqL-xugQgq5z4I"
-    ].filter((k) => k && !k.startsWith("YOUR_"));
-
-    let currentYtKeyIndex = 0;
-    const exhaustedYtKeys = new Set();
-
-    function updateApiKeyStatusBadge(allExhausted = false) {
-      const badge = document.getElementById("api-key-status-badge");
-      if (!badge) return;
-      const total = YOUTUBE_API_KEYS.length;
-      if (total === 0) { badge.innerHTML = `KEY <strong>없음</strong>`; return; }
-      if (allExhausted || exhaustedYtKeys.size >= total) { badge.innerHTML = `KEY <strong>소진</strong>`; return; }
-      badge.innerHTML = `KEY <strong>${currentYtKeyIndex + 1}/${total}</strong>`;
-    }
-
-    const ADMIN_EMAILS = [];
-    const SONG_TAGS = ["", "발라드", "댄스", "팝송", "애니", "기타"];
-    const hasYoutubeApiKey = YOUTUBE_API_KEYS.length > 0;
-    if (!hasYoutubeApiKey) document.getElementById("yt-notice").classList.add("show");
-    updateApiKeyStatusBadge();
-
-    window.showToast = function (msg) {
-      const box = document.getElementById("toast-box");
-      if (!box) return;
-      const el = document.createElement("div");
-      el.className = "toast";
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 260); }, 2400);
-    };
-
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const auth = getAuth(app);
     const googleProvider = new GoogleAuthProvider();
     googleProvider.setCustomParameters({ prompt: "select_account" });
 
-    function sanitizeId(raw) { return (raw || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, ""); }
-    function getUserChannelId(user) { return user?.uid ? sanitizeId(user.uid) : ""; }
+    let activeBjId = "", currentGoogleUser = null, allSongs = [], youtubeQueue = [], liveQueue = [];
+    let songsRef = null, ytRef = null, liveRef = null, wasLoggedIn = false;
 
-    let activeBjId = "", currentGoogleUser = null, songsRef = null, ytRequestsRef = null, liveRequestsRef = null, settingsRef = null, subscribedBjId = null;
-    let allSongs = [], youtubeQueue = [], liveQueue = [], isRequestsOpen = true;
-    let queueFilters = { youtube: "all", live: "all" }, songTagFilter = "all";
-    let wasLoggedIn = false, isTransitioningToDashboard = false, currentCandidateContext = null, editingSongId = null, isApplyingMemoSongs = false;
-    let rouletteRafId = null, rouletteCountdownInterval = null, rouletteWinnerSong = null, isRouletteSpinning = false;
-    let recentRouletteArtists = [], recentRouletteSongs = [];
-
-    function isAuthorizedAdmin(user) {
-      if (!user?.uid) return false;
-      const list = ADMIN_EMAILS.map((e) => e.trim().toLowerCase()).filter(Boolean);
-      return !list.length || list.includes((user.email || "").toLowerCase());
-    }
-    function canManageChannel() { return isAuthorizedAdmin(currentGoogleUser) && Boolean(activeBjId); }
-    function getQueueRef(type) { return type === "live" ? liveRequestsRef : ytRequestsRef; }
-    function getQueueList(type) { return type === "live" ? liveQueue : youtubeQueue; }
-    function getQueuePath(type) { return type === "live" ? "requests_live" : "requests_youtube"; }
-
-    function showLoggedInDashboard(withZoomAnimation) {
-      const gate = document.getElementById("login-gate");
-      const main = document.getElementById("app-main");
-      if (!gate || !main || isTransitioningToDashboard) return;
-
-      const revealMain = () => {
-        gate.classList.add("is-hidden");
-        gate.style.display = "none";
-        main.style.display = "flex";
-        main.classList.add("is-entering");
-        setTimeout(() => {
-          main.classList.remove("is-entering");
-          main.classList.add("is-visible");
-          main.style.opacity = "1";
-          main.style.transform = "scale(1)";
-          isTransitioningToDashboard = false;
-        }, 420);
-      };
-
-      if (withZoomAnimation) {
-        isTransitioningToDashboard = true;
-        window.WinterRoseLoader.play(1350, revealMain);
-      } else {
-        revealMain();
-      }
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
     }
 
-    function showLoggedOutGate() {
-      const gate = document.getElementById("login-gate");
-      const main = document.getElementById("app-main");
-      if (!gate || !main) return;
-      isTransitioningToDashboard = false;
-      main.classList.remove("is-visible", "is-entering");
-      main.style.display = "none";
-      gate.style.display = "flex";
-      gate.classList.remove("is-hidden", "is-success-zoom", "is-loading");
-    }
-
-    function detachChannelSubscriptions() {
+    function detachSubs() {
       if (songsRef) { off(songsRef); songsRef = null; }
-      if (ytRequestsRef) { off(ytRequestsRef); ytRequestsRef = null; }
-      if (liveRequestsRef) { off(liveRequestsRef); liveRequestsRef = null; }
-      if (settingsRef) { off(settingsRef); settingsRef = null; }
-      subscribedBjId = null; activeBjId = ""; allSongs = []; youtubeQueue = []; liveQueue = []; isRequestsOpen = true;
+      if (ytRef) { off(ytRef); ytRef = null; }
+      if (liveRef) { off(liveRef); liveRef = null; }
+      activeBjId = ""; allSongs = []; youtubeQueue = []; liveQueue = [];
     }
 
-    function syncChannelSubscriptions(user) {
-      const nextBjId = isAuthorizedAdmin(user) ? getUserChannelId(user) : "";
-      if (!nextBjId) { detachChannelSubscriptions(); return; }
-      if (subscribedBjId === nextBjId) return;
-      detachChannelSubscriptions();
-      activeBjId = nextBjId; subscribedBjId = nextBjId;
+    function syncSubs(user) {
+      const nextId = user?.uid ? user.uid.toLowerCase().replace(/[^a-z0-9_-]/g, "") : "";
+      if (!nextId) { detachSubs(); return; }
+      if (activeBjId === nextId) return;
+      detachSubs();
+      activeBjId = nextId;
       songsRef = ref(db, `streamers/${activeBjId}/songs`);
-      ytRequestsRef = ref(db, `streamers/${activeBjId}/requests_youtube`);
-      liveRequestsRef = ref(db, `streamers/${activeBjId}/requests_live`);
-      settingsRef = ref(db, `streamers/${activeBjId}/settings`);
-      onValue(settingsRef, (snap) => { const v = snap.val() || {}; isRequestsOpen = v.requestsOpen !== false; refreshUi(); });
-      onValue(songsRef, (snap) => { const v = snap.val(); allSongs = v ? Object.entries(v).map(([id, item]) => ({ id, ...item })) : []; refreshUi(); });
-      onValue(ytRequestsRef, (snap) => { const v = snap.val(); youtubeQueue = v ? Object.entries(v).map(([id, item]) => ({ id, queueType: "youtube", ...item })) : []; refreshUi(); });
-      onValue(liveRequestsRef, (snap) => { const v = snap.val(); liveQueue = v ? Object.entries(v).map(([id, item]) => ({ id, queueType: "live", ...item })) : []; refreshUi(); });
+      ytRef = ref(db, `streamers/${activeBjId}/requests_youtube`);
+      liveRef = ref(db, `streamers/${activeBjId}/requests_live`);
+      onValue(songsRef, (s) => { const v = s.val(); allSongs = v ? Object.values(v) : []; renderAll(); });
+      onValue(ytRef, (s) => { const v = s.val(); youtubeQueue = v ? Object.values(v) : []; renderAll(); });
+      onValue(liveRef, (s) => { const v = s.val(); liveQueue = v ? Object.values(v) : []; renderAll(); });
     }
 
-    function refreshUi() {
-      const allowed = canManageChannel();
-      document.getElementById("song-count").textContent = `${allowed ? allSongs.length : 0}곡`;
-      const ytPending = allowed ? youtubeQueue.filter((r) => !r.completed).length : 0;
-      const livePending = allowed ? liveQueue.filter((r) => !r.completed).length : 0;
-      document.getElementById("yt-queue-count").textContent = `유튜브 ${ytPending}곡 대기`;
-      document.getElementById("live-queue-count").textContent = `라이브 ${livePending}곡 대기`;
-      document.getElementById("yt-list-badge").textContent = `${ytPending}/${allowed ? youtubeQueue.length : 0}곡`;
-      document.getElementById("live-list-badge").textContent = `${livePending}/${allowed ? liveQueue.length : 0}곡`;
-      renderSongs();
-      renderQueue("youtube");
-      renderQueue("live");
+    function renderAll() {
+      document.getElementById("song-count").textContent = `${allSongs.length}곡`;
+      document.getElementById("yt-queue-count").textContent = `유튜브 ${youtubeQueue.length}곡`;
+      document.getElementById("live-queue-count").textContent = `라이브 ${liveQueue.length}곡`;
+      document.getElementById("yt-list-badge").textContent = `${youtubeQueue.length}곡`;
+      document.getElementById("live-list-badge").textContent = `${liveQueue.length}곡`;
+      window.renderSongs();
+      const ytUl = document.getElementById("youtube-request-list");
+      const liveUl = document.getElementById("live-request-list");
+      ytUl.innerHTML = youtubeQueue.map((r) => `<li><span>${r.memo || ""}</span></li>`).join("");
+      liveUl.innerHTML = liveQueue.map((r) => `<li><span>${r.memo || ""}</span></li>`).join("");
     }
 
-    window.startGoogleLogin = async function () {
+    window.renderSongs = function () {
+      const q = (document.getElementById("search-box").value || "").trim().toLowerCase();
+      const ul = document.getElementById("song-list");
+      const list = allSongs.filter((s) => (s.title || "").toLowerCase().includes(q));
+      ul.innerHTML = list.map((s) => `<li><span>${s.title || ""}</span></li>`).join("");
+    };
+
+    window.startGoogleLogin = async () => {
       try {
-        const result = await signInWithPopup(auth, googleProvider);
-        showToast(`${result.user.displayName || result.user.email} 님으로 로그인되었습니다.`);
+        await signInWithPopup(auth, googleProvider);
+        showToast("로그인되었습니다.");
       } catch {
-        showToast("Google 로그인에 실패했습니다.");
+        showToast("로그인에 실패했습니다.");
       }
     };
 
-    window.logoutGoogle = async function () {
+    window.logoutGoogle = async () => {
       await signOut(auth);
       wasLoggedIn = false;
-      detachChannelSubscriptions();
-      refreshUi();
-      showLoggedOutGate();
+      detachSubs();
+      renderAll();
+      document.getElementById("app-main").classList.remove("is-visible");
+      document.getElementById("login-gate").classList.remove("is-hidden");
     };
 
-    // 초기 진입 시에도 겨울 백장미 로딩을 한 번 재생
     window.addEventListener("DOMContentLoaded", () => {
-      window.WinterRoseLoader.play(1100);
+      window.AsciiRoseLoader.play(1350);
     });
 
     onAuthStateChanged(auth, (user) => {
       currentGoogleUser = user || null;
-      const allowed = isAuthorizedAdmin(user);
-      syncChannelSubscriptions(user);
-      refreshUi();
-      if (allowed && activeBjId) {
-        const firstLogin = !wasLoggedIn;
+      syncSubs(user);
+      renderAll();
+      const gate = document.getElementById("login-gate");
+      const main = document.getElementById("app-main");
+      if (currentGoogleUser && activeBjId) {
+        const first = !wasLoggedIn;
         wasLoggedIn = true;
-        showLoggedInDashboard(firstLogin);
+        const openMain = () => {
+          gate.classList.add("is-hidden");
+          main.classList.add("is-visible");
+        };
+        if (first) window.AsciiRoseLoader.play(1450, openMain);
+        else openMain();
       } else {
         wasLoggedIn = false;
-        showLoggedOutGate();
+        main.classList.remove("is-visible");
+        gate.classList.remove("is-hidden");
       }
     });
-
-    window.setQueueFilter = (type, mode) => { queueFilters[type] = mode; renderQueue(type); };
-    window.setSongTagFilter = (tag) => { songTagFilter = tag; renderSongs(); };
-    function escapeHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-    function renderSongs() {
-      const ul = document.getElementById("song-list");
-      if (!ul) return;
-      ul.innerHTML = "";
-      if (!canManageChannel()) return;
-      const q = (document.getElementById("search-box").value || "").trim().toLowerCase();
-      const list = allSongs.filter((s) => (s.title || "").toLowerCase().includes(q) && (songTagFilter === "all" || (songTagFilter === "fav" ? s.isFavorite : s.tag === songTagFilter)));
-      list.forEach((song) => {
-        const li = document.createElement("li");
-        li.innerHTML = `<div class="meta"><strong>${escapeHtml(song.title || "")}</strong></div>`;
-        ul.appendChild(li);
-      });
-    }
-    function renderQueue(type) {
-      const ul = document.getElementById(type === "live" ? "live-request-list" : "youtube-request-list");
-      if (!ul) return;
-      ul.innerHTML = "";
-      if (!canManageChannel()) return;
-      getQueueList(type).forEach((item) => {
-        const li = document.createElement("li");
-        li.innerHTML = `<div class="meta"><strong>${escapeHtml(item.memo || "")}</strong></div>`;
-        ul.appendChild(li);
-      });
-    }
   </script>
 </body>
 </html>
