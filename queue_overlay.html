@@ -138,6 +138,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
     }
 
     #roulette-panel {
@@ -146,6 +147,86 @@
 
     .view-panel.is-hidden {
       display: none;
+    }
+
+    /* 재생 정지/대기 시 대기열 패널 부드럽게 숨김 */
+    .overlay-wrap.show-xmas #queue-panel {
+      opacity: 0;
+      transform: scale(0.95) translateY(-6px);
+      filter: blur(4px);
+      pointer-events: none;
+    }
+
+    /* Merry Christmas 전환 화면 */
+    .xmas-panel {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      opacity: 0;
+      transform: scale(1.06) translateY(8px);
+      filter: blur(6px);
+      pointer-events: none;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
+    }
+
+    .overlay-wrap.show-xmas .xmas-panel {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      filter: blur(0px);
+    }
+
+    .xmas-icon {
+      font-size: 1.55rem;
+      margin-bottom: 6px;
+      filter: drop-shadow(0 0 12px rgba(186, 230, 253, 0.85));
+      animation: xmasFloat 2.8s ease-in-out infinite;
+    }
+
+    .xmas-title {
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      background: linear-gradient(
+        110deg,
+        #ffffff 0%,
+        #e0f2fe 28%,
+        #7dd3fc 50%,
+        #bae6fd 72%,
+        #ffffff 100%
+      );
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 16px rgba(125, 211, 252, 0.65));
+      animation: xmasShimmer 3.2s linear infinite;
+    }
+
+    .xmas-sub {
+      margin-top: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(224, 242, 254, 0.82);
+      text-shadow: 0 0 10px rgba(125, 211, 252, 0.45);
+    }
+
+    @keyframes xmasShimmer {
+      0% { background-position: 180% 0; }
+      100% { background-position: -40% 0; }
+    }
+
+    @keyframes xmasFloat {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-5px) rotate(4deg); }
     }
 
     .now-header {
@@ -689,8 +770,15 @@
   </style>
 </head>
 <body>
-  <div class="overlay-wrap is-idle" id="overlay-wrap">
+  <div class="overlay-wrap is-idle show-xmas" id="overlay-wrap">
     <canvas class="snow-canvas" id="snow-canvas" aria-hidden="true"></canvas>
+
+    <!-- 재생 정지 시 표시되는 Merry Christmas 화면 -->
+    <div class="xmas-panel" id="xmas-panel" aria-hidden="true">
+      <div class="xmas-icon">❄️</div>
+      <div class="xmas-title">Merry Christmas</div>
+      <div class="xmas-sub">Have a Warm &amp; Cozy Winter</div>
+    </div>
 
     <div class="view-panel" id="queue-panel">
       <div class="now-header">
@@ -867,6 +955,14 @@
       basePositionSec: 0,
       baseTimestampMs: Date.now()
     };
+
+    function updateXmasOverlayVisibility() {
+      const wrapEl = document.getElementById("overlay-wrap");
+      if (!wrapEl) return;
+      const isStopped = wrapEl.classList.contains("is-idle") || wrapEl.classList.contains("is-paused");
+      const isRoulette = wrapEl.classList.contains("is-roulette-mode");
+      wrapEl.classList.toggle("show-xmas", isStopped && !isRoulette);
+    }
 
     function formatTime(sec) {
       const s = Math.max(0, Math.floor(Number(sec) || 0));
@@ -1086,6 +1182,7 @@
       const playing = isTrackPlaying(val, isIdle);
       wrapEl.classList.toggle("is-idle", isIdle);
       wrapEl.classList.toggle("is-paused", !isIdle && !playing);
+      updateXmasOverlayVisibility();
 
       const titleChanged = lastNowPlayingTitle !== nextText;
       const hadPreviousTitle = lastNowPlayingTitle !== null;
@@ -1333,6 +1430,7 @@
       wrap.classList.remove("is-roulette-mode", "is-roulette-won");
       document.getElementById("roulette-panel").classList.add("is-hidden");
       document.getElementById("queue-panel").classList.remove("is-hidden");
+      updateXmasOverlayVisibility();
       updateMarqueeState();
     }
 
@@ -1357,6 +1455,7 @@
 
       wrap.classList.add("is-roulette-mode");
       wrap.classList.remove("is-roulette-won");
+      updateXmasOverlayVisibility();
       queuePanel.classList.add("is-hidden");
       roulettePanel.classList.remove("is-hidden");
 
