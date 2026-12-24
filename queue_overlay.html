@@ -16,7 +16,7 @@
       padding: 0;
       background: transparent;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #fff5f9;
+      color: #f0f9ff;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -33,15 +33,15 @@
       padding: 10px 15px 12px;
       border-radius: 20px;
       background:
-        radial-gradient(circle at 12% 10%, rgba(244, 114, 182, 0.24), transparent 52%),
-        radial-gradient(circle at 90% 88%, rgba(168, 85, 247, 0.24), transparent 55%),
-        radial-gradient(circle at 78% 18%, rgba(56, 189, 248, 0.12), transparent 45%),
-        rgba(12, 7, 22, 0.86);
-      border: 1.5px solid rgba(249, 168, 212, 0.45);
+        radial-gradient(circle at 12% 10%, rgba(186, 230, 253, 0.24), transparent 52%),
+        radial-gradient(circle at 90% 88%, rgba(56, 189, 248, 0.20), transparent 55%),
+        radial-gradient(circle at 78% 18%, rgba(224, 242, 254, 0.14), transparent 45%),
+        rgba(8, 17, 30, 0.86);
+      border: 1.5px solid rgba(186, 230, 253, 0.45);
       box-shadow:
         0 16px 40px rgba(0, 0, 0, 0.58),
-        0 0 28px rgba(244, 114, 182, 0.20),
-        inset 0 0 22px rgba(251, 207, 232, 0.08);
+        0 0 28px rgba(125, 211, 252, 0.22),
+        inset 0 0 22px rgba(224, 242, 254, 0.10);
       backdrop-filter: blur(14px);
       overflow: hidden;
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
@@ -57,12 +57,12 @@
       background: conic-gradient(
         from 0deg,
         transparent 0deg 65deg,
-        rgba(244, 114, 182, 0.28) 95deg,
-        rgba(168, 85, 247, 0.28) 130deg,
-        rgba(56, 189, 248, 0.20) 165deg,
+        rgba(224, 242, 254, 0.26) 95deg,
+        rgba(125, 211, 252, 0.24) 130deg,
+        rgba(56, 189, 248, 0.18) 165deg,
         transparent 200deg 360deg
       );
-      animation: auroraSweep 11s linear infinite;
+      animation: frostSweep 12s linear infinite;
       pointer-events: none;
       z-index: 0;
     }
@@ -73,14 +73,24 @@
       inset: 1.5px;
       border-radius: 18.5px;
       background:
-        radial-gradient(circle at 15% 12%, rgba(244, 114, 182, 0.18), transparent 50%),
-        radial-gradient(circle at 86% 84%, rgba(168, 85, 247, 0.18), transparent 52%),
-        rgba(14, 8, 25, 0.90);
+        radial-gradient(circle at 15% 12%, rgba(186, 230, 253, 0.16), transparent 50%),
+        radial-gradient(circle at 86% 84%, rgba(56, 189, 248, 0.14), transparent 52%),
+        rgba(10, 20, 36, 0.90);
       z-index: 0;
       pointer-events: none;
     }
 
-    @keyframes auroraSweep {
+    .snow-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.72;
+    }
+
+    @keyframes frostSweep {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
@@ -89,19 +99,19 @@
       border-color: #ffffff;
       box-shadow:
         0 18px 44px rgba(0, 0, 0, 0.62),
-        0 0 38px rgba(249, 168, 212, 0.55),
-        0 0 64px rgba(168, 85, 247, 0.35);
+        0 0 38px rgba(186, 230, 253, 0.58),
+        0 0 64px rgba(56, 189, 248, 0.35);
     }
 
     .overlay-wrap.is-roulette-mode {
-      border-color: rgba(251, 207, 232, 0.82);
+      border-color: rgba(224, 242, 254, 0.85);
       box-shadow:
         0 16px 42px rgba(0, 0, 0, 0.65),
-        0 0 42px rgba(244, 114, 182, 0.36);
+        0 0 42px rgba(125, 211, 252, 0.36);
     }
 
     .overlay-wrap.is-roulette-won {
-      border-color: #fbcfe8;
+      border-color: #e0f2fe;
       animation: wrapWinGlow 1.3s ease-in-out infinite alternate;
     }
 
@@ -109,14 +119,14 @@
       0% {
         box-shadow:
           0 16px 44px rgba(0, 0, 0, 0.68),
-          0 0 34px rgba(244, 114, 182, 0.55),
-          0 0 60px rgba(168, 85, 247, 0.32);
+          0 0 34px rgba(125, 211, 252, 0.55),
+          0 0 60px rgba(56, 189, 248, 0.32);
       }
       100% {
         box-shadow:
           0 18px 48px rgba(0, 0, 0, 0.72),
-          0 0 48px rgba(251, 207, 232, 0.80),
-          0 0 78px rgba(236, 72, 153, 0.45);
+          0 0 48px rgba(224, 242, 254, 0.85),
+          0 0 78px rgba(14, 165, 233, 0.45);
       }
     }
 
@@ -144,7 +154,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
     .now-label-group {
@@ -154,16 +164,16 @@
       font-size: 0.66rem;
       font-weight: 800;
       letter-spacing: 0.10em;
-      color: #fbcfe8;
-      text-shadow: 0 0 12px rgba(244, 114, 182, 0.6);
+      color: #e0f2fe;
+      text-shadow: 0 0 12px rgba(125, 211, 252, 0.65);
     }
 
     .live-disc {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #fbcfe8, #ec4899);
-      box-shadow: 0 0 10px #f472b6, 0 0 20px #ec4899;
+      background: linear-gradient(135deg, #ffffff, #38bdf8);
+      box-shadow: 0 0 10px #bae6fd, 0 0 20px #38bdf8;
       animation: discPulse 1.6s ease-in-out infinite;
     }
 
@@ -185,15 +195,15 @@
       height: 13px;
       padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(244, 114, 182, 0.14);
-      border: 1px solid rgba(249, 168, 212, 0.30);
+      background: rgba(125, 211, 252, 0.14);
+      border: 1px solid rgba(186, 230, 253, 0.30);
     }
 
     .eq-bar {
       width: 3px;
       height: 4px;
       border-radius: 999px;
-      background: linear-gradient(180deg, #ffffff, #f472b6, #a855f7);
+      background: linear-gradient(180deg, #ffffff, #bae6fd, #38bdf8);
       transition: height 0.07s linear, opacity 0.18s ease;
       will-change: height;
     }
@@ -208,14 +218,14 @@
       flex-shrink: 0;
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
+      gap: 10px;
+      margin-bottom: 6px;
     }
 
     .lp-stage {
       position: relative;
-      width: 40px;
-      height: 40px;
+      width: 62px;
+      height: 62px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -223,29 +233,29 @@
     }
 
     .vinyl-disc {
-      width: 38px;
-      height: 38px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       background:
         repeating-radial-gradient(
           circle at center,
-          rgba(255, 255, 255, 0.08) 0px,
-          rgba(255, 255, 255, 0.08) 1px,
-          rgba(16, 10, 26, 0.96) 1.5px,
-          rgba(26, 15, 38, 0.96) 3.2px
+          rgba(224, 242, 254, 0.08) 0px,
+          rgba(224, 242, 254, 0.08) 1px,
+          rgba(12, 22, 38, 0.96) 1.5px,
+          rgba(19, 34, 56, 0.96) 3.4px
         ),
         conic-gradient(
           from 35deg,
-          rgba(244, 114, 182, 0.28),
+          rgba(224, 242, 254, 0.30),
           transparent 70deg,
-          rgba(168, 85, 247, 0.24) 170deg,
+          rgba(56, 189, 248, 0.25) 170deg,
           transparent 260deg,
-          rgba(251, 207, 232, 0.24) 360deg
+          rgba(186, 230, 253, 0.26) 360deg
         );
-      border: 1.5px solid rgba(249, 168, 212, 0.62);
+      border: 1.5px solid rgba(186, 230, 253, 0.65);
       box-shadow:
-        0 0 14px rgba(244, 114, 182, 0.30),
-        inset 0 0 8px rgba(0, 0, 0, 0.75);
+        0 0 16px rgba(125, 211, 252, 0.34),
+        inset 0 0 10px rgba(0, 0, 0, 0.72);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -264,43 +274,43 @@
 
     .vinyl-label {
       position: relative;
-      width: 21px;
-      height: 21px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       overflow: hidden;
-      background: radial-gradient(circle at 35% 30%, #3b234a, #1d1029 75%);
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      box-shadow: 0 0 8px rgba(244, 114, 182, 0.38), inset 0 0 5px rgba(0, 0, 0, 0.65);
+      background: radial-gradient(circle at 35% 30%, #1e3a5f, #0c192c 75%);
+      border: 1.2px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 0 10px rgba(125, 211, 252, 0.42), inset 0 0 6px rgba(0, 0, 0, 0.60);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .sakura-svg {
-      width: 16px;
-      height: 16px;
+    .snowflake-svg {
+      width: 22px;
+      height: 22px;
       display: block;
-      filter: drop-shadow(0 0 3px rgba(244, 114, 182, 0.65));
+      filter: drop-shadow(0 0 4px rgba(186, 230, 253, 0.85));
     }
 
     .tone-arm {
       position: absolute;
-      top: 1px;
-      right: 0px;
-      width: 13px;
-      height: 2.5px;
+      top: 3px;
+      right: 1px;
+      width: 19px;
+      height: 3px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #fbcfe8, #f472b6);
-      box-shadow: 0 0 8px rgba(244, 114, 182, 0.6);
+      background: linear-gradient(90deg, #ffffff, #7dd3fc);
+      box-shadow: 0 0 8px rgba(125, 211, 252, 0.7);
       transform-origin: right center;
-      transform: rotate(34deg);
+      transform: rotate(36deg);
       transition: transform 0.35s ease;
       pointer-events: none;
       z-index: 3;
     }
 
     .overlay-wrap:not(.is-idle) .tone-arm {
-      transform: rotate(22deg);
+      transform: rotate(24deg);
     }
 
     @keyframes lpSpin {
@@ -308,15 +318,23 @@
       to { transform: rotate(360deg); }
     }
 
-    .now-card {
+    .now-info {
       flex: 1;
       min-width: 0;
-      height: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .now-card {
+      width: 100%;
+      height: 38px;
       padding: 0 10px;
       border-radius: 11px;
-      background: linear-gradient(120deg, rgba(244, 114, 182, 0.20), rgba(168, 85, 247, 0.16), rgba(25, 14, 38, 0.85));
-      border: 1px solid rgba(249, 168, 212, 0.34);
-      box-shadow: inset 0 0 16px rgba(244, 114, 182, 0.10);
+      background: linear-gradient(120deg, rgba(186, 230, 253, 0.20), rgba(56, 189, 248, 0.14), rgba(15, 29, 48, 0.85));
+      border: 1px solid rgba(186, 230, 253, 0.34);
+      box-shadow: inset 0 0 16px rgba(125, 211, 252, 0.10);
       display: flex;
       align-items: center;
       overflow: hidden;
@@ -336,7 +354,7 @@
       font-weight: 800;
       line-height: 1.25;
       color: #ffffff;
-      text-shadow: 0 0 14px rgba(244, 114, 182, 0.45);
+      text-shadow: 0 0 14px rgba(125, 211, 252, 0.45);
       white-space: nowrap;
       will-change: transform, opacity;
     }
@@ -359,13 +377,13 @@
     }
 
     @keyframes trackFadeIn {
-      0% { opacity: 0.25; color: #fbcfe8; }
+      0% { opacity: 0.25; color: #bae6fd; }
       100% { opacity: 1; color: #ffffff; }
     }
 
     .progress-wrap {
+      width: 100%;
       flex-shrink: 0;
-      margin-bottom: 4px;
     }
 
     .progress-track {
@@ -373,8 +391,8 @@
       width: 100%;
       height: 4px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.10);
-      border: 1px solid rgba(249, 168, 212, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(186, 230, 253, 0.24);
       overflow: hidden;
     }
 
@@ -382,8 +400,8 @@
       width: 0%;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #f472b6, #e879f9, #38bdf8);
-      box-shadow: 0 0 10px rgba(244, 114, 182, 0.65);
+      background: linear-gradient(90deg, #bae6fd, #38bdf8, #ffffff);
+      box-shadow: 0 0 10px rgba(125, 211, 252, 0.72);
       transition: width 0.12s linear;
       will-change: width;
     }
@@ -395,8 +413,8 @@
       margin-top: 2px;
       font-size: 0.61rem;
       font-weight: 600;
-      color: #e9d5ff;
-      opacity: 0.88;
+      color: #bae6fd;
+      opacity: 0.90;
       line-height: 1.1;
       font-variant-numeric: tabular-nums;
     }
@@ -406,11 +424,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       font-weight: 700;
       letter-spacing: 0.06em;
-      color: #e9d5ff;
-      margin-bottom: 4px;
+      color: #bae6fd;
+      margin-bottom: 3px;
       line-height: 1.15;
     }
 
@@ -423,23 +441,23 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      gap: 5px;
+      gap: 4px;
       overflow: hidden;
       transition: gap 0.2s ease;
     }
 
     li {
-      height: 26px;
+      height: 24px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       gap: 7px;
       padding: 0 9px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(244, 114, 182, 0.14);
-      font-size: 0.77rem;
-      color: #fff5f9;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(186, 230, 253, 0.16);
+      font-size: 0.76rem;
+      color: #f0f9ff;
       white-space: nowrap;
       overflow: hidden;
       transition: transform 0.2s ease, opacity 0.2s ease;
@@ -459,24 +477,24 @@
     }
 
     li:first-child {
-      background: rgba(244, 114, 182, 0.13);
-      border-color: rgba(249, 168, 212, 0.34);
+      background: rgba(125, 211, 252, 0.14);
+      border-color: rgba(186, 230, 253, 0.36);
     }
 
     .badge {
       flex-shrink: 0;
-      font-size: 0.59rem;
+      font-size: 0.58rem;
       font-weight: 800;
-      padding: 2px 6px;
+      padding: 1.5px 6px;
       border-radius: 6px;
       letter-spacing: 0.02em;
     }
 
     .badge-bgm {
-      background: rgba(244, 114, 182, 0.22);
-      color: #fbcfe8;
-      border: 1px solid rgba(249, 168, 212, 0.45);
-      box-shadow: 0 0 10px rgba(244, 114, 182, 0.18);
+      background: rgba(125, 211, 252, 0.22);
+      color: #e0f2fe;
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      box-shadow: 0 0 10px rgba(125, 211, 252, 0.18);
     }
 
     .badge-live {
@@ -488,9 +506,9 @@
 
     .empty {
       justify-content: center;
-      font-size: 0.75rem;
-      color: #cbb3c7;
-      opacity: 0.84;
+      font-size: 0.74rem;
+      color: #94a3b8;
+      opacity: 0.88;
       background: rgba(255, 255, 255, 0.02);
       border-style: dashed;
     }
@@ -507,14 +525,14 @@
       font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.08em;
-      color: #fbcfe8;
-      text-shadow: 0 0 14px rgba(244, 114, 182, 0.65);
+      color: #e0f2fe;
+      text-shadow: 0 0 14px rgba(125, 211, 252, 0.65);
       transition: transform 0.25s ease, color 0.25s ease, text-shadow 0.25s ease;
     }
 
     .roulette-badge.is-won-badge {
-      color: #fef08a;
-      text-shadow: 0 0 14px rgba(250, 204, 21, 0.75), 0 0 24px rgba(244, 114, 182, 0.75);
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(186, 230, 253, 0.90), 0 0 24px rgba(56, 189, 248, 0.78);
       animation: badgeCelebration 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
@@ -526,7 +544,7 @@
 
     .roulette-sub {
       font-size: 0.7rem;
-      color: #e9d5ff;
+      color: #bae6fd;
       font-weight: 700;
     }
 
@@ -536,9 +554,9 @@
       min-height: 0;
       padding: 10px 12px;
       border-radius: 13px;
-      background: radial-gradient(circle at 50% 35%, rgba(244, 114, 182, 0.28), rgba(24, 14, 36, 0.95) 82%);
-      border: 1.5px solid rgba(249, 168, 212, 0.48);
-      box-shadow: inset 0 0 20px rgba(168, 85, 247, 0.18);
+      background: radial-gradient(circle at 50% 35%, rgba(125, 211, 252, 0.26), rgba(14, 28, 48, 0.95) 82%);
+      border: 1.5px solid rgba(186, 230, 253, 0.48);
+      box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.18);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -548,13 +566,13 @@
     }
 
     .roulette-box.is-won {
-      border-color: #fef08a;
+      border-color: #ffffff;
       background:
-        radial-gradient(circle at 50% 30%, rgba(251, 207, 232, 0.38), rgba(236, 72, 153, 0.24) 48%, rgba(36, 14, 58, 0.96) 88%);
+        radial-gradient(circle at 50% 30%, rgba(224, 242, 254, 0.38), rgba(56, 189, 248, 0.24) 48%, rgba(12, 28, 52, 0.96) 88%);
       box-shadow:
-        0 0 28px rgba(244, 114, 182, 0.55),
-        0 0 46px rgba(168, 85, 247, 0.35),
-        inset 0 0 24px rgba(254, 240, 138, 0.22);
+        0 0 28px rgba(125, 211, 252, 0.58),
+        0 0 46px rgba(56, 189, 248, 0.35),
+        inset 0 0 24px rgba(224, 242, 254, 0.28);
       animation: winBoxFlash 0.85s ease-out forwards;
     }
 
@@ -583,7 +601,7 @@
       text-align: center;
       font-size: 0.94rem;
       font-weight: 700;
-      color: rgba(249, 168, 212, 0.38);
+      color: rgba(186, 230, 253, 0.40);
       pointer-events: none;
       white-space: nowrap;
       overflow: hidden;
@@ -607,7 +625,7 @@
       display: inline-block;
       font-size: 0.98rem;
       font-weight: 800;
-      color: #fff5f9;
+      color: #f0f9ff;
       white-space: nowrap;
       will-change: transform, opacity, filter;
     }
@@ -618,16 +636,16 @@
       background: linear-gradient(
         110deg,
         #ffffff 0%,
-        #fbcfe8 32%,
-        #fef08a 50%,
-        #f9a8d4 68%,
+        #e0f2fe 32%,
+        #7dd3fc 50%,
+        #bae6fd 68%,
         #ffffff 100%
       );
       background-size: 220% 100%;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 0 12px rgba(244, 114, 182, 0.72));
+      filter: drop-shadow(0 0 12px rgba(125, 211, 252, 0.80));
       animation: winTitlePop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards, winShimmer 2.2s linear 0.35s infinite;
     }
 
@@ -660,18 +678,20 @@
       display: inline-block;
       font-size: 0.76rem;
       font-weight: 700;
-      color: #fbcfe8;
+      color: #bae6fd;
       white-space: nowrap;
     }
 
     .roulette-footer.is-won-footer {
-      color: #fef08a;
-      text-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
+      color: #e0f2fe;
+      text-shadow: 0 0 10px rgba(125, 211, 252, 0.65);
     }
   </style>
 </head>
 <body>
   <div class="overlay-wrap is-idle" id="overlay-wrap">
+    <canvas class="snow-canvas" id="snow-canvas" aria-hidden="true"></canvas>
+
     <div class="view-panel" id="queue-panel">
       <div class="now-header">
         <div class="now-label-group">
@@ -691,43 +711,49 @@
         <div class="lp-stage" aria-hidden="true">
           <div class="vinyl-disc">
             <div class="vinyl-label">
-              <svg class="sakura-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-                <g transform="translate(32, 32)">
-                  <g id="sakura-petals">
-                    <path d="M 0,-5 C -6,-15 -14,-24 0,-29 C 14,-24 6,-15 0,-5 Z" fill="#ff7eb6" transform="rotate(0)" />
-                    <path d="M 0,-5 C -6,-15 -14,-24 0,-29 C 14,-24 6,-15 0,-5 Z" fill="#ff7eb6" transform="rotate(72)" />
-                    <path d="M 0,-5 C -6,-15 -14,-24 0,-29 C 14,-24 6,-15 0,-5 Z" fill="#ff7eb6" transform="rotate(144)" />
-                    <path d="M 0,-5 C -6,-15 -14,-24 0,-29 C 14,-24 6,-15 0,-5 Z" fill="#ff7eb6" transform="rotate(216)" />
-                    <path d="M 0,-5 C -6,-15 -14,-24 0,-29 C 14,-24 6,-15 0,-5 Z" fill="#ff7eb6" transform="rotate(288)" />
+              <svg class="snowflake-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                <g transform="translate(32, 32)" stroke="#e0f2fe" stroke-width="3.2" stroke-linecap="round">
+                  <line x1="0" y1="-22" x2="0" y2="22" />
+                  <line x1="-19" y1="-11" x2="19" y2="11" />
+                  <line x1="-19" y1="11" x2="19" y2="-11" />
+                  <g stroke="#7dd3fc" stroke-width="2.4">
+                    <polyline points="-5,-15 0,-11 5,-15" fill="none" />
+                    <polyline points="-5,15 0,11 5,15" fill="none" />
+                    <polyline points="-15,-5 -11,0 -15,5" fill="none" transform="rotate(-30)" />
+                    <polyline points="15,-5 11,0 15,5" fill="none" transform="rotate(-30)" />
+                    <polyline points="-15,-5 -11,0 -15,5" fill="none" transform="rotate(30)" />
+                    <polyline points="15,-5 11,0 15,5" fill="none" transform="rotate(30)" />
                   </g>
-                  <circle cx="0" cy="0" r="6.5" fill="#ff3366" />
-                  <circle cx="0" cy="0" r="3" fill="#ffdd59" />
+                  <circle cx="0" cy="0" r="4.5" fill="#ffffff" stroke="none" />
                 </g>
               </svg>
             </div>
           </div>
           <div class="tone-arm"></div>
         </div>
-        <div class="now-card">
-          <div class="marquee-viewport" id="marquee-viewport">
-            <div class="now-title" id="now-title">재생 대기 중</div>
-          </div>
-        </div>
-      </div>
 
-      <div class="progress-wrap">
-        <div class="progress-track">
-          <div class="progress-fill" id="progress-fill"></div>
-        </div>
-        <div class="progress-meta">
-          <span id="time-elapsed">00:00</span>
-          <span id="time-total">--:--</span>
+        <div class="now-info">
+          <div class="now-card">
+            <div class="marquee-viewport" id="marquee-viewport">
+              <div class="now-title" id="now-title">재생 대기 중</div>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="time-elapsed">00:00</span>
+              <span id="time-total">--:--</span>
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="queue-title">
         <span>NEXT QUEUE</span>
-        <span id="queue-count-label" style="color:#f9a8d4;">0곡</span>
+        <span id="queue-count-label" style="color:#7dd3fc;">0곡</span>
       </div>
       <ul id="queue-list">
         <li class="empty">대기 중인 곡이 없습니다.</li>
@@ -775,6 +801,51 @@
 
     const BASE_W = 390;
     const BASE_H = 210;
+
+    // 배경 눈 내리는 효과
+    (function initSnowfall() {
+      const canvas = document.getElementById("snow-canvas");
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = BASE_W * dpr;
+      canvas.height = BASE_H * dpr;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const flakes = Array.from({ length: 28 }, () => ({
+        x: Math.random() * BASE_W,
+        y: Math.random() * BASE_H,
+        r: 1.0 + Math.random() * 2.1,
+        vy: 0.25 + Math.random() * 0.55,
+        vx: (Math.random() - 0.5) * 0.25,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.35 + Math.random() * 0.55
+      }));
+
+      function drawSnow() {
+        ctx.clearRect(0, 0, BASE_W, BASE_H);
+        for (const f of flakes) {
+          f.phase += 0.015;
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.phase) * 0.18;
+
+          if (f.y > BASE_H + 4) {
+            f.y = -4;
+            f.x = Math.random() * BASE_W;
+          }
+          if (f.x > BASE_W + 4) f.x = -4;
+          if (f.x < -4) f.x = BASE_W + 4;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(224, 242, 254, ${f.alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(drawSnow);
+      }
+      requestAnimationFrame(drawSnow);
+    })();
 
     const eqBarEls = Array.from(document.querySelectorAll("#eq-bars .eq-bar"));
 
@@ -1110,7 +1181,7 @@
 
       const cx = width * 0.5;
       const cy = height * 0.5;
-      const colors = ["#fbcfe8", "#f472b6", "#fef08a", "#c084fc", "#67e8f9", "#ffffff"];
+      const colors = ["#ffffff", "#e0f2fe", "#bae6fd", "#7dd3fc", "#38bdf8", "#a5f3fc"];
 
       const particles = Array.from({ length: 42 }, (_, idx) => {
         const angle = (Math.PI * 2 * idx) / 42 + (Math.random() - 0.5) * 0.25;
@@ -1126,7 +1197,7 @@
           life: 0,
           maxLife: 45 + Math.random() * 45,
           color: colors[idx % colors.length],
-          shape: idx % 3 === 0 ? "star" : idx % 3 === 1 ? "petal" : "spark"
+          shape: idx % 3 === 0 ? "star" : idx % 3 === 1 ? "crystal" : "spark"
         };
       });
 
@@ -1153,12 +1224,12 @@
         ctx.restore();
       }
 
-      function drawPetal(x, y, radius, rot) {
+      function drawCrystal(x, y, radius, rot) {
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(rot);
         ctx.beginPath();
-        ctx.ellipse(0, 0, radius * 1.2, radius * 0.65, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, radius * 1.2, radius * 0.55, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -1176,7 +1247,7 @@
           if (curAlpha > 0.01) {
             ctx.save();
             ctx.globalAlpha = curAlpha;
-            ctx.strokeStyle = "#fbcfe8";
+            ctx.strokeStyle = "#bae6fd";
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.arc(cx, cy, curR, 0, Math.PI * 2);
@@ -1206,8 +1277,8 @@
 
           if (pt.shape === "star") {
             drawStar4(pt.x, pt.y, pt.size, pt.rot);
-          } else if (pt.shape === "petal") {
-            drawPetal(pt.x, pt.y, pt.size, pt.rot);
+          } else if (pt.shape === "crystal") {
+            drawCrystal(pt.x, pt.y, pt.size, pt.rot);
           } else {
             ctx.beginPath();
             ctx.arc(pt.x, pt.y, pt.size * 0.72, 0, Math.PI * 2);
@@ -1374,7 +1445,7 @@
         box.classList.add("is-won");
         badge.classList.add("is-won-badge");
         footer.classList.add("is-won-footer");
-        badge.textContent = "✨ 당첨 확정 ✨";
+        badge.textContent = "❄️ 당첨 확정 ❄️";
         sub.textContent = "선곡 완료!";
         footer.textContent = `🎉 ${winner}`;
 
