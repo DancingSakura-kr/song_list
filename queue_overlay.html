@@ -854,6 +854,8 @@
     let winFxRafId = null;
     let returnToQueueTimer = null;
     let syncRafId = null;
+    let lastHeartbeatMs = 0;
+    let heartbeatCheckTimer = null;
 
     let playbackState = {
       active: false,
@@ -876,13 +878,15 @@
       return num > 10000 ? num / 1000 : num;
     }
 
-    // 재생 중 여부 판별 강화 (불리언, 문자열, 유튜브 플레이어 상태 코드 대응)
+    // 재생 중 여부 판별 강화 (불리언, 문자열, 유튜브 플레이어 상태 코드, 기본값 false)
     function isTrackPlaying(val, isIdle) {
       if (isIdle || !val) return false;
+
       if (typeof val.isPlaying === "boolean") return val.isPlaying;
       if (typeof val.playing === "boolean") return val.playing;
       if (typeof val.paused === "boolean") return !val.paused;
       if (typeof val.isPaused === "boolean") return !val.isPaused;
+      if (typeof val.stopped === "boolean") return !val.stopped;
 
       const ps = val.playerState;
       if (typeof ps === "number") {
@@ -891,13 +895,34 @@
       }
 
       const status = String(val.status ?? val.state ?? val.playbackState ?? "").toLowerCase().trim();
-      if (["paused", "pause", "stopped", "stop", "ended", "idle", "waiting", "unstarted", "cued", "off"].includes(status)) {
+      if (["paused", "pause", "stopped", "stop", "ended", "idle", "waiting", "unstarted", "cued", "off", "ready"].includes(status)) {
         return false;
       }
       if (["playing", "play", "buffering"].includes(status)) {
         return true;
       }
-      return true;
+
+      // 별도 상태 키가 없으면 최근 3초 내 갱신 이력이 있을 때만 재생 중으로 간주
+      const updatedMs = Number(val.updatedAt || 0);
+      if (updatedMs > 0) {
+        return (Date.now() - updatedMs) < 3000;
+      }
+      return false;
+    }
+
+    function startHeartbeatWatcher() {
+      if (heartbeatCheckTimer) clearInterval(heartbeatCheckTimer);
+      heartbeatCheckTimer = setInterval(() => {
+        if (!playbackState.active || !playbackState.playing) return;
+        if (lastHeartbeatMs > 0 && Date.now() - lastHeartbeatMs > 3000) {
+          playbackState.basePositionSec = getCurrentPositionSec(Date.now());
+          playbackState.playing = false;
+          stopSyncLoop();
+          const wrapEl = document.getElementById("overlay-wrap");
+          if (wrapEl) wrapEl.classList.add("is-paused");
+          tickProgressAndEq(Date.now());
+        }
+      }, 500);
     }
 
     function applyHorizontalMarquee(viewportEl, textEl, options = {}) {
@@ -1064,6 +1089,10 @@
 
       if (durationSec > 0) {
         basePositionSec = Math.min(durationSec, basePositionSec);
+      }
+
+      if (playing) {
+        lastHeartbeatMs = Date.now();
       }
 
       playbackState = {
@@ -1476,6 +1505,7 @@
 
     fitOverlayAspectRatio();
     window.addEventListener("resize", fitOverlayAspectRatio);
+    startHeartbeatWatcher();
 
     if (bjId) {
       onValue(ref(db, `streamers/${bjId}/now_playing`), (snap) => {
